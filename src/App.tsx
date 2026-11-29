@@ -80,9 +80,22 @@ export function App() {
   const [reports, setReports] = useState<ReportItem[]>(loadStoredReports);
   const [messages, setMessages] = useState<ChatMessage[]>(loadStoredMessages);
 
-  // Filtros de Exploración
+  const days7 = getNext7Days();
+
+  // Filtros de Exploración (a partir de las 22:00 abre directamente el día siguiente)
   const [selectedCourtId, setSelectedCourtId] = useState<string>('biurdana');
-  const [selectedDate, setSelectedDate] = useState<string>(getTodayDateString());
+  const [selectedDate, setSelectedDate] = useState<string>(() => {
+    const hour = new Date().getHours();
+    if (hour >= 22 && days7.length > 1) {
+      return days7[1].dateString;
+    }
+    return getTodayDateString();
+  });
+
+  const selectedDayObj = days7.find((d) => d.dateString === selectedDate);
+  const selectedDateLabel = selectedDayObj
+    ? `${selectedDayObj.dayName === 'MAÑ' ? 'MAÑANA' : selectedDayObj.dayName} ${selectedDayObj.dayNumber} ${selectedDayObj.monthName}`
+    : selectedDate;
   const [activeSport, setActiveSport] = useState<SportType | 'all'>('all');
   const [viewMode, setViewMode] = useState<'cards' | 'map'>('cards');
   const [filterFavoritesOnly, setFilterFavoritesOnly] = useState<boolean>(false);
@@ -193,11 +206,12 @@ export function App() {
     };
   }, []);
 
-  const days7 = getNext7Days();
-
-  // Compromiso activo del usuario hoy
+  // Compromiso activo del usuario (en la fecha seleccionada o próximo)
   const userActiveCommitment = players.find(
-    (p) => p.nick === user.nick && p.status === 'committed' && p.targetDate === getTodayDateString()
+    (p) =>
+      p.nick === user.nick &&
+      p.status === 'committed' &&
+      (p.targetDate === selectedDate || p.targetDate >= getTodayDateString())
   );
 
   // Última confirmación en pista del usuario hoy
@@ -575,10 +589,15 @@ export function App() {
                     <span>Falta gente (WhatsApp)</span>
                   </button>
 
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    className="px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1 cursor-pointer transition"
+                    title="Fecha elegida en el selector de arriba (pulsa para cambiar)"
+                  >
                     <Calendar className="w-3 h-3 text-[#10b981]" />
-                    {selectedDate === getTodayDateString() ? 'Hoy' : selectedDate}
-                  </span>
+                    <span>{selectedDateLabel} · Elegido arriba</span>
+                  </button>
                 </div>
               </div>
 
@@ -777,6 +796,8 @@ export function App() {
         onClose={() => setIsJoinOpen(false)}
         court={selectedCourt}
         defaultSport={activeSport === 'all' ? 'futbol' : activeSport}
+        selectedDate={selectedDate}
+        selectedDateLabel={selectedDateLabel}
         user={user}
         onJoin={handleJoinRequested}
       />

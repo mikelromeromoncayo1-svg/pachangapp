@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { Court, SportType, UserProfile } from '../types';
+import { getTodayDateString } from '../utils/storage';
 import { X, Camera, Users } from 'lucide-react';
 
 interface JoinModalProps {
@@ -7,6 +8,8 @@ interface JoinModalProps {
   onClose: () => void;
   court: Court;
   defaultSport: SportType;
+  selectedDate: string;
+  selectedDateLabel: string;
   user: UserProfile;
   onJoin: (data: {
     sport: SportType;
@@ -20,7 +23,9 @@ interface JoinModalProps {
 }
 
 const TIME_SLOTS = [
-  '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'
+  '10:00', '11:00', '12:00', '16:00', '16:30',
+  '17:00', '17:30', '18:00', '18:30', '19:00',
+  '19:30', '20:00', '20:30', '21:00', '21:30',
 ];
 
 const QUICK_NOTES = [
@@ -30,18 +35,36 @@ const QUICK_NOTES = [
   '⚡ Buscamos 1-2 más',
 ];
 
+function isTimeSlotPassed(slot: string, selectedDate: string): boolean {
+  if (selectedDate !== getTodayDateString()) return false;
+  const [h, m] = slot.split(':').map(Number);
+  const now = new Date();
+  const slotMins = h * 60 + m;
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  return slotMins < nowMins - 15;
+}
+
 export const JoinModal: React.FC<JoinModalProps> = ({
   isOpen,
   onClose,
   court,
   defaultSport,
+  selectedDate,
+  selectedDateLabel,
   user,
   onJoin,
 }) => {
   if (!isOpen) return null;
 
+  const availableSlots = useMemo(
+    () => TIME_SLOTS.filter((t) => !isTimeSlotPassed(t, selectedDate)),
+    [selectedDate]
+  );
+
   const [sport, setSport] = useState<SportType>(defaultSport);
-  const [targetTime, setTargetTime] = useState<string>('18:00');
+  const [targetTime, setTargetTime] = useState<string>(
+    availableSlots.includes('18:00') ? '18:00' : availableSlots[0] || '18:00'
+  );
   const [nick, setNick] = useState<string>(user.nick);
   const [avatarUrl, setAvatarUrl] = useState<string>(user.avatarUrl);
   const [notes, setNotes] = useState<string>('');
@@ -132,24 +155,36 @@ export const JoinModal: React.FC<JoinModalProps> = ({
           {/* Hora prevista */}
           <div>
             <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-              Hora prevista de llegada (Hoy)
+              Hora prevista ({selectedDateLabel})
             </label>
-            <div className="grid grid-cols-5 gap-1.5">
-              {TIME_SLOTS.map((time) => (
-                <button
-                  key={time}
-                  type="button"
-                  onClick={() => setTargetTime(time)}
-                  className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                    targetTime === time
-                      ? 'bg-[#10b981] text-black border-[#10b981] shadow-md'
-                      : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
-                  }`}
-                >
-                  {time}
-                </button>
-              ))}
-            </div>
+            {availableSlots.length === 0 ? (
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
+                Ya pasaron todas las horas de hoy. Cierra esta ventana y elige otro día arriba (ej. Mañana).
+              </div>
+            ) : (
+              <div className="grid grid-cols-5 gap-1.5">
+                {TIME_SLOTS.map((time) => {
+                  const passed = isTimeSlotPassed(time, selectedDate);
+                  return (
+                    <button
+                      key={time}
+                      type="button"
+                      disabled={passed}
+                      onClick={() => setTargetTime(time)}
+                      className={`py-2 rounded-xl text-xs font-bold border transition ${
+                        passed
+                          ? 'bg-zinc-950 text-zinc-700 border-zinc-900 cursor-not-allowed line-through'
+                          : targetTime === time
+                          ? 'bg-[#10b981] text-black border-[#10b981] shadow-md cursor-pointer'
+                          : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700 cursor-pointer'
+                      }`}
+                    >
+                      {time}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Nick */}
