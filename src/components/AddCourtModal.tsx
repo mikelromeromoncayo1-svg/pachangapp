@@ -247,6 +247,11 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
     e.preventDefault();
     if (!name.trim()) return;
 
+    const defaultSportPhoto =
+      sports.length === 1 && sports[0] === 'basket'
+        ? './courts/default_basket.jpg'
+        : './courts/default_futbol.jpg';
+
     const newCourt: Court = {
       id: 'court_' + Date.now(),
       name: name.trim(),
@@ -260,7 +265,7 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
       sports,
       surface,
       lighting,
-      photoUrl: photoUrl || './courts/cuatrovientos.png',
+      photoUrl: photoUrl || defaultSportPhoto,
       mapsDirectUrl: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
       isCustom: true,
       createdBy: user.nick,
