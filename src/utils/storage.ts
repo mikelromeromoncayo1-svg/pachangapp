@@ -220,31 +220,38 @@ export function saveStoredPlayers(players: PlayerRecord[]): void {
 }
 
 // Perfil de Usuario
+export function hasRegisteredProfile(): boolean {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_PROFILE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export function loadUserProfile(): UserProfile {
   try {
     const raw = localStorage.getItem(STORAGE_PROFILE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
       if (!p.favoriteCourtIds) p.favoriteCourtIds = ['biurdana'];
-      if (p.isDeveloper === undefined) p.isDeveloper = true; // El usuario es el desarrollador
+      if (p.isDeveloper === undefined) p.isDeveloper = false;
       return p;
     }
   } catch {}
 
   const defaultUser: UserProfile = {
     id: 'user_' + Math.random().toString(36).substring(2, 9),
-    nick: 'Mikel_Pamplona',
+    nick: 'Jugador_Pamplona',
     avatarUrl: '⚡',
     reliabilityScore: 100,
     courtStats: {
-      biurdana: 2,
-      mendillorri: 1,
+      biurdana: 0,
+      mendillorri: 0,
       cuatrovientos: 0,
     },
     favoriteCourtIds: ['biurdana'],
-    isDeveloper: true,
+    isDeveloper: false,
   };
-  saveUserProfile(defaultUser);
   return defaultUser;
 }
 

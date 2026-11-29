@@ -3,6 +3,7 @@ import type { Court, PlayerRecord, SportType, UserProfile, ReportItem, ChatMessa
 import {
   loadStoredPlayers,
   saveStoredPlayers,
+  hasRegisteredProfile,
   loadUserProfile,
   saveUserProfile,
   loadStoredCourts,
@@ -29,6 +30,7 @@ import { GpsModal } from './components/GpsModal';
 import { CancelModal } from './components/CancelModal';
 import { ReplaceModal } from './components/ReplaceModal';
 import { AddCourtModal } from './components/AddCourtModal';
+import { OnboardingScreen } from './components/OnboardingScreen';
 import {
   Plus,
   Users,
@@ -74,6 +76,7 @@ export function App() {
   };
 
   // Datos base
+  const [isRegistered, setIsRegistered] = useState<boolean>(hasRegisteredProfile);
   const [courts, setCourts] = useState<Court[]>(loadStoredCourts);
   const [players, setPlayers] = useState<PlayerRecord[]>(loadStoredPlayers);
   const [user, setUser] = useState<UserProfile>(loadUserProfile);
@@ -480,6 +483,19 @@ export function App() {
   const activeCommitmentCourt = userActiveCommitment
     ? courts.find((c) => c.id === userActiveCommitment.courtId) || selectedCourt
     : selectedCourt;
+
+  if (!isRegistered) {
+    return (
+      <OnboardingScreen
+        onComplete={(newProfile, preferredSport) => {
+          setUser(newProfile);
+          saveUserProfile(newProfile);
+          setActiveSport(preferredSport);
+          setIsRegistered(true);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#090b0e] text-zinc-100 flex flex-col pb-28">

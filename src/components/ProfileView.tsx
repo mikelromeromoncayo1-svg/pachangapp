@@ -41,6 +41,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   // Tab del desarrollador
   const [devTab, setDevTab] = useState<'reports' | 'courts'>('reports');
+  const [showDevUnlock, setShowDevUnlock] = useState(false);
+  const [devPinInput, setDevPinInput] = useState('');
+  const [devPinError, setDevPinError] = useState(false);
+
+  const handleUnlockDev = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (devPinInput.trim() === '2026') {
+      onUpdateUser({ ...user, isDeveloper: true });
+      setShowDevUnlock(false);
+      setDevPinInput('');
+      setDevPinError(false);
+    } else {
+      setDevPinError(true);
+    }
+  };
 
   const customCourts = courts.filter((c) => c.isCustom);
 
@@ -417,6 +432,51 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 ))
               )}
             </div>
+          )}
+
+          <div className="pt-2 border-t border-zinc-800 flex justify-end">
+            <button
+              type="button"
+              onClick={() => onUpdateUser({ ...user, isDeveloper: false })}
+              className="text-[10px] font-bold text-zinc-500 hover:text-zinc-300 cursor-pointer"
+            >
+              Salir del modo DEV
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Acceso discreto al Modo Desarrollador para el creador */}
+      {!user.isDeveloper && (
+        <div className="pt-1 text-center">
+          {!showDevUnlock ? (
+            <button
+              type="button"
+              onClick={() => setShowDevUnlock(true)}
+              className="text-[10px] font-bold text-zinc-600 hover:text-zinc-400 uppercase tracking-wider cursor-pointer"
+            >
+              Acceso Desarrollador (DEV)
+            </button>
+          ) : (
+            <form onSubmit={handleUnlockDev} className="inline-flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 p-1.5 rounded-xl">
+              <input
+                type="password"
+                value={devPinInput}
+                onChange={(e) => {
+                  setDevPinInput(e.target.value);
+                  setDevPinError(false);
+                }}
+                placeholder="PIN DEV"
+                className="w-24 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#10b981]"
+              />
+              <button
+                type="submit"
+                className="px-2.5 py-1 rounded-lg bg-[#10b981] text-black font-black text-[10px] uppercase cursor-pointer"
+              >
+                Entrar
+              </button>
+              {devPinError && <span className="text-[10px] text-rose-400 font-bold">Incorrecto</span>}
+            </form>
           )}
         </div>
       )}
