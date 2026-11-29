@@ -93,8 +93,8 @@ export function loadStoredCourts(): Court[] {
           ...c,
           photoUrl:
             c.sports?.length === 1 && c.sports[0] === 'basket'
-              ? './courts/default_basket.jpg'
-              : './courts/default_futbol.jpg',
+              ? './courts/default_basket.jpg?v=2'
+              : './courts/default_futbol.jpg?v=2',
         };
       }
       return c;

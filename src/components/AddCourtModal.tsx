@@ -249,8 +249,8 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
 
     const defaultSportPhoto =
       sports.length === 1 && sports[0] === 'basket'
-        ? './courts/default_basket.jpg'
-        : './courts/default_futbol.jpg';
+        ? './courts/default_basket.jpg?v=2'
+        : './courts/default_futbol.jpg?v=2';
 
     const newCourt: Court = {
       id: 'court_' + Date.now(),
