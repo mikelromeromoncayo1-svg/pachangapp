@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Court, SportType, UserProfile } from '../types';
-import { X, Camera } from 'lucide-react';
+import { X, Camera, Users } from 'lucide-react';
 
 interface JoinModalProps {
   isOpen: boolean;
@@ -14,11 +14,20 @@ interface JoinModalProps {
     nick: string;
     avatarUrl?: string;
     notes?: string;
+    extraFriends?: number;
+    hasBall?: boolean;
   }) => void;
 }
 
 const TIME_SLOTS = [
   '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'
+];
+
+const QUICK_NOTES = [
+  '⚽ Llevo balón',
+  '🧤 Falta portero',
+  '🔥 Pachanga tranquila',
+  '⚡ Buscamos 1-2 más',
 ];
 
 export const JoinModal: React.FC<JoinModalProps> = ({
@@ -36,6 +45,20 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   const [nick, setNick] = useState<string>(user.nick);
   const [avatarUrl, setAvatarUrl] = useState<string>(user.avatarUrl);
   const [notes, setNotes] = useState<string>('');
+  const [extraFriends, setExtraFriends] = useState<number>(0);
+  const [hasBall, setHasBall] = useState<boolean>(false);
+
+  const handleQuickNote = (preset: string) => {
+    if (preset.includes('balón')) {
+      setHasBall(!hasBall);
+    }
+    setNotes((prev) => {
+      if (prev.includes(preset)) {
+        return prev.replace(preset, '').replace(/\s*\/\s*$/, '').replace(/^\s*\/\s*/, '').trim();
+      }
+      return prev.trim() ? `${prev.trim()} / ${preset}` : preset;
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,6 +70,8 @@ export const JoinModal: React.FC<JoinModalProps> = ({
       nick: nick.trim(),
       avatarUrl: avatarUrl || undefined,
       notes: notes.trim() || undefined,
+      extraFriends,
+      hasBall,
     });
     onClose();
   };
@@ -175,11 +200,54 @@ export const JoinModal: React.FC<JoinModalProps> = ({
             </div>
           </div>
 
-          {/* Notas */}
+          {/* Acompañantes (+amigos) */}
+          <div>
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[#10b981]" />
+              ¿Vas con amigos que no tienen la app?
+            </label>
+            <div className="grid grid-cols-5 gap-1.5">
+              {[0, 1, 2, 3, 4].map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  onClick={() => setExtraFriends(count)}
+                  className={`py-2 rounded-xl text-xs font-black border transition cursor-pointer ${
+                    extraFriends === count
+                      ? 'bg-[#10b981] text-black border-[#10b981] shadow-md'
+                      : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
+                  }`}
+                >
+                  {count === 0 ? 'Solo yo' : `+${count}`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Notas + Mensajes predeterminados */}
           <div>
             <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-              Comentario o aviso para los demás
+              Aviso rápido o comentario
             </label>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {QUICK_NOTES.map((preset) => {
+                const isActive = notes.includes(preset);
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => handleQuickNote(preset)}
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#10b981]/20 border-[#10b981] text-[#10b981]'
+                        : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                );
+              })}
+            </div>
             <input
               type="text"
               value={notes}

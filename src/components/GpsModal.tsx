@@ -38,7 +38,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
   const [confirmed, setConfirmed] = useState(false);
   const [pointsSummary, setPointsSummary] = useState<{ delta: number; label: string } | null>(null);
 
-  const CHECK_RADIUS_METERS = 250; // radio de 250m para cubrir la pista y alrededores
+  const CHECK_RADIUS_METERS = 150; // radio de 150m calibrado para cubrir la pista y sus bancos/alrededores
 
   const checkLocation = () => {
     setLoading(true);

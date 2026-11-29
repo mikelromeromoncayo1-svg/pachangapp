@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { ChatMessage, UserProfile } from '../types';
 import { cleanChatMessage } from '../utils/storage';
-import { Send, AlertCircle, ShieldCheck } from 'lucide-react';
+import { Send, AlertCircle, ShieldCheck, Flag } from 'lucide-react';
 
 interface CourtChatProps {
   courtId: string;
@@ -9,6 +9,7 @@ interface CourtChatProps {
   user: UserProfile;
   messages: ChatMessage[];
   onSendMessage: (msg: ChatMessage) => void;
+  onReportUser?: (targetNick: string, messageText: string) => void;
 }
 
 const QUICK_CHIPS = [
@@ -25,9 +26,11 @@ export const CourtChat: React.FC<CourtChatProps> = ({
   user,
   messages,
   onSendMessage,
+  onReportUser,
 }) => {
   const [inputText, setInputText] = useState('');
   const [warning, setWarning] = useState<string | null>(null);
+  const [reportedMsgIds, setReportedMsgIds] = useState<string[]>([]);
   const lastSendTimeRef = useRef<number>(0);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
@@ -145,9 +148,30 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                   }`}
                 >
                   {!isMe && (
-                    <span className="text-[10px] font-black uppercase text-[#10b981] block mb-0.5">
-                      {msg.senderNick}
-                    </span>
+                    <div className="flex items-center justify-between gap-2 mb-0.5">
+                      <span className="text-[10px] font-black uppercase text-[#10b981]">
+                        {msg.senderNick}
+                      </span>
+                      {onReportUser && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (reportedMsgIds.includes(msg.id)) return;
+                            onReportUser(msg.senderNick, msg.text);
+                            setReportedMsgIds((prev) => [...prev, msg.id]);
+                          }}
+                          className={`text-[9px] flex items-center gap-0.5 cursor-pointer transition ${
+                            reportedMsgIds.includes(msg.id)
+                              ? 'text-amber-400 font-bold'
+                              : 'text-zinc-500 hover:text-amber-400'
+                          }`}
+                          title="Reportar mensaje al desarrollador"
+                        >
+                          <Flag className="w-2.5 h-2.5" />
+                          {reportedMsgIds.includes(msg.id) && <span>Reportado</span>}
+                        </button>
+                      )}
+                    </div>
                   )}
                   <p className="m-0 leading-relaxed break-words">{msg.text}</p>
                   <span

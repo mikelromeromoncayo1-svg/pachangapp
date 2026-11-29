@@ -37,8 +37,13 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
             return matchesCourt && matchesSport;
           });
 
-          const confirmedCount = courtPlayers.filter((p) => p.status === 'confirmed').length;
-          const totalCount = courtPlayers.length;
+          const confirmedCount = courtPlayers
+            .filter((p) => p.status === 'confirmed')
+            .reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0);
+          const totalCount = courtPlayers.reduce(
+            (sum, p) => sum + 1 + (p.extraFriends || 0),
+            0
+          );
 
           return (
             <button

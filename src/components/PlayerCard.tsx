@@ -1,6 +1,6 @@
 import React from 'react';
 import type { PlayerRecord } from '../types';
-import { CheckCircle2, Clock, Award, Flame, Info, MessageSquare, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Award, Flame, Info, MessageSquare, XCircle, Users } from 'lucide-react';
 
 interface PlayerCardProps {
   player: PlayerRecord;
@@ -92,6 +92,21 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                 <Award className="w-3 h-3 text-[#10b981]" />
                 <span>{player.courtAttendanceCount} JUGADOS AQUÍ</span>
               </button>
+
+              {/* Acompañantes (+amigos) */}
+              {player.extraFriends && player.extraFriends > 0 ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-950/60 text-[#10b981] border border-[#10b981]/40 text-[10px] font-black uppercase tracking-wider">
+                  <Users className="w-3 h-3" />
+                  +{player.extraFriends} {player.extraFriends === 1 ? 'amigo' : 'amigos'} ({1 + player.extraFriends} total)
+                </span>
+              ) : null}
+
+              {/* Lleva balón */}
+              {player.hasBall && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/30 text-[10px] font-black uppercase tracking-wider">
+                  ⚽ Lleva balón
+                </span>
+              )}
             </div>
           </div>
         </div>

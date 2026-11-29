@@ -1,6 +1,7 @@
 import React from 'react';
 import type { SportType } from '../types';
 import type { DayOption } from '../utils/storage';
+import type { WeatherDay } from '../utils/weather';
 import { Map, LayoutGrid, Star } from 'lucide-react';
 
 interface ExploreHeaderProps {
@@ -13,6 +14,7 @@ interface ExploreHeaderProps {
   onSelectViewMode: (mode: 'cards' | 'map') => void;
   filterFavoritesOnly: boolean;
   onToggleFavoritesOnly: () => void;
+  weatherByDate?: Record<string, WeatherDay>;
 }
 
 export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
@@ -25,19 +27,21 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
   onSelectViewMode,
   filterFavoritesOnly,
   onToggleFavoritesOnly,
+  weatherByDate = {},
 }) => {
   return (
     <div className="space-y-3">
-      {/* 1. Selector de Fecha (Carrusel de 7 Días) */}
+      {/* 1. Selector de Fecha (Carrusel de 7 Días + Clima de Pamplona) */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
         {days.map((day) => {
           const isSelected = day.dateString === selectedDate;
+          const weather = weatherByDate[day.dateString];
           return (
             <button
               key={day.dateString}
               type="button"
               onClick={() => onSelectDate(day.dateString)}
-              className={`flex flex-col items-center justify-center min-w-[56px] py-2 px-2 rounded-2xl border transition-all cursor-pointer shrink-0 ${
+              className={`flex flex-col items-center justify-center min-w-[60px] py-2 px-2 rounded-2xl border transition-all cursor-pointer shrink-0 ${
                 isSelected
                   ? 'bg-gradient-to-b from-[#10b981] to-emerald-600 text-black border-[#10b981] shadow-lg shadow-[#10b981]/25 scale-105 font-black'
                   : 'bg-[#0f1318] text-zinc-400 border-zinc-800/80 hover:border-zinc-700 hover:text-white'
@@ -53,13 +57,25 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
               <span className="text-sm font-black mt-0.5 leading-none">
                 {day.dayNumber}
               </span>
-              <span
-                className={`text-[8px] font-bold uppercase mt-1 ${
-                  isSelected ? 'text-black/70' : 'text-zinc-500'
-                }`}
-              >
-                {day.monthName}
-              </span>
+              {weather ? (
+                <div className="flex items-center gap-0.5 mt-1 text-[9px] font-bold leading-none">
+                  <span>{weather.icon}</span>
+                  <span>{weather.tempMax}°</span>
+                  {weather.rainProb >= 30 && (
+                    <span className={isSelected ? 'text-black/80' : 'text-sky-400'}>
+                      💧{weather.rainProb}%
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <span
+                  className={`text-[8px] font-bold uppercase mt-1 ${
+                    isSelected ? 'text-black/70' : 'text-zinc-500'
+                  }`}
+                >
+                  {day.monthName}
+                </span>
+              )}
             </button>
           );
         })}

@@ -96,7 +96,10 @@ export const CourtMap: React.FC<CourtMapProps> = ({
     courts.forEach((court) => {
       const isSelected = court.id === selectedCourtId;
       const courtPlayers = players.filter((p) => p.courtId === court.id);
-      const confirmedCount = courtPlayers.filter((p) => p.status === 'confirmed').length;
+      const totalCount = courtPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0);
+      const confirmedCount = courtPlayers
+        .filter((p) => p.status === 'confirmed')
+        .reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0);
 
       // Pin deportivo estilizado en verde esmeralda y negro
       const customIcon = L.divIcon({
@@ -137,7 +140,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
             📍 ${court.neighborhood}
           </div>
           <div style="font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 8px; background: #131720; padding: 6px; border-radius: 8px;">
-            👥 ${courtPlayers.length} apuntados hoy ${
+            👥 ${totalCount} apuntados hoy ${
               confirmedCount > 0 ? `<br><span style="color: #34d399;">⚡ ${confirmedCount} en la pista</span>` : ''
             }
           </div>

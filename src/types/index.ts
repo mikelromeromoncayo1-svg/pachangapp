@@ -35,6 +35,8 @@ export interface PlayerRecord {
   reliabilityScore: number; // puntos de fiabilidad
   courtAttendanceCount: number; // asistencias confirmadas en esta cancha
   notes?: string;
+  extraFriends?: number; // cuántos amigos lleva (+1, +2, etc.)
+  hasBall?: boolean; // si lleva balón de juego
 }
 
 export interface UserProfile {

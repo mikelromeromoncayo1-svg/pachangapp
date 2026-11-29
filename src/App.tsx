@@ -35,7 +35,23 @@ import {
   Calendar,
   Sparkles,
   Clock,
+  Share2,
 } from 'lucide-react';
+import { fetchPamplonaWeather, type WeatherDay } from './utils/weather';
+import {
+  isCloudEnabled,
+  supabase,
+  fetchCloudCourts,
+  upsertCloudCourt,
+  deleteCloudCourt,
+  fetchCloudPlayers,
+  upsertCloudPlayer,
+  deleteCloudPlayer,
+  fetchCloudMessages,
+  insertCloudMessage,
+  fetchCloudReports,
+  upsertCloudReport,
+} from './utils/supabase';
 
 const STORAGE_ACTIVE_TAB_KEY = 'pachangapp_active_tab_v1';
 
@@ -100,8 +116,82 @@ export function App() {
     nick: string;
     avatarUrl?: string;
     notes?: string;
+    extraFriends?: number;
+    hasBall?: boolean;
     courtId: string;
   } | null>(null);
+  const [weatherByDate, setWeatherByDate] = useState<Record<string, WeatherDay>>({});
+
+  // Cargar previsión del tiempo de Pamplona (7 días gratis con Open-Meteo)
+  useEffect(() => {
+    fetchPamplonaWeather().then((data) => {
+      if (Object.keys(data).length > 0) setWeatherByDate(data);
+    });
+  }, []);
+
+  // Sincronización en tiempo real con Supabase (si está configurado)
+  useEffect(() => {
+    if (!isCloudEnabled || !supabase) return;
+
+    const loadAllCloud = async () => {
+      const [cCourts, cPlayers, cMessages, cReports] = await Promise.all([
+        fetchCloudCourts(),
+        fetchCloudPlayers(),
+        fetchCloudMessages(),
+        fetchCloudReports(),
+      ]);
+      if (cCourts && cCourts.length > 0) {
+        setCourts(cCourts);
+        saveStoredCourts(cCourts);
+      }
+      if (cPlayers) {
+        setPlayers(cPlayers);
+        saveStoredPlayers(cPlayers);
+      }
+      if (cMessages) {
+        setMessages(cMessages);
+        saveStoredMessages(cMessages);
+      }
+      if (cReports) {
+        setReports(cReports);
+        saveStoredReports(cReports);
+      }
+    };
+
+    loadAllCloud();
+
+    const channel = supabase
+      .channel('pachangapp-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, () => {
+        fetchCloudPlayers().then((d) => {
+          if (d) {
+            setPlayers(d);
+            saveStoredPlayers(d);
+          }
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'courts' }, () => {
+        fetchCloudCourts().then((d) => {
+          if (d && d.length > 0) {
+            setCourts(d);
+            saveStoredCourts(d);
+          }
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
+        fetchCloudMessages().then((d) => {
+          if (d) {
+            setMessages(d);
+            saveStoredMessages(d);
+          }
+        });
+      })
+      .subscribe();
+
+    return () => {
+      supabase?.removeChannel(channel);
+    };
+  }, []);
 
   const days7 = getNext7Days();
 
@@ -181,6 +271,8 @@ export function App() {
     const updatedReports = [autoReport, ...reports];
     setReports(updatedReports);
     saveStoredReports(updatedReports);
+    upsertCloudCourt(newCourt);
+    upsertCloudReport(autoReport);
   };
 
   // Eliminar / Rechazar cancha (para DEV)
@@ -188,6 +280,7 @@ export function App() {
     const updated = courts.filter((c) => c.id !== courtId);
     setCourts(updated);
     saveStoredCourts(updated);
+    deleteCloudCourt(courtId);
     if (selectedCourtId === courtId) {
       setSelectedCourtId(updated[0]?.id || 'biurdana');
     }
@@ -200,6 +293,8 @@ export function App() {
     nick: string;
     avatarUrl?: string;
     notes?: string;
+    extraFriends?: number;
+    hasBall?: boolean;
     courtId: string;
   }) => {
     const newRecord: PlayerRecord = {
@@ -215,7 +310,14 @@ export function App() {
       reliabilityScore: user.reliabilityScore,
       courtAttendanceCount: user.courtStats[data.courtId] || 0,
       notes: data.notes,
+      extraFriends: data.extraFriends || 0,
+      hasBall: data.hasBall || false,
     };
+
+    const previousToRemove = players.filter(
+      (p) => p.nick === user.nick && p.status === 'committed' && p.targetDate === selectedDate
+    );
+    previousToRemove.forEach((p) => deleteCloudPlayer(p.id));
 
     const cleaned = players.filter(
       (p) => !(p.nick === user.nick && p.status === 'committed' && p.targetDate === selectedDate)
@@ -224,20 +326,23 @@ export function App() {
     const updatedPlayers = [newRecord, ...cleaned];
     setPlayers(updatedPlayers);
     saveStoredPlayers(updatedPlayers);
+    upsertCloudPlayer(newRecord);
 
+    const friendsText = data.extraFriends && data.extraFriends > 0 ? ` (+${data.extraFriends} amigos)` : '';
     // Mensaje automático en el chat de la cancha
     const sysMsg: ChatMessage = {
       id: 'msg_sys_' + Date.now(),
       courtId: data.courtId,
       senderNick: data.nick,
       senderAvatar: data.avatarUrl || user.avatarUrl,
-      text: `⚽ Se ha apuntado para las ${data.targetTime}${data.notes ? ` ("${data.notes}")` : ''}`,
+      text: `⚽ Se ha apuntado para las ${data.targetTime}${friendsText}${data.notes ? ` ("${data.notes}")` : ''}`,
       timestamp: Date.now(),
       isSystem: true,
     };
     const updatedMessages = [...messages, sysMsg];
     setMessages(updatedMessages);
     saveStoredMessages(updatedMessages);
+    insertCloudMessage(sysMsg);
 
     if (data.nick !== user.nick) {
       const updatedUser = { ...user, nick: data.nick };
@@ -252,6 +357,8 @@ export function App() {
     nick: string;
     avatarUrl?: string;
     notes?: string;
+    extraFriends?: number;
+    hasBall?: boolean;
   }) => {
     if (userActiveCommitment && selectedDate === getTodayDateString()) {
       setPendingNewCommitment({
@@ -271,6 +378,7 @@ export function App() {
     const updatedPlayers = players.filter((p) => p.id !== playerId);
     setPlayers(updatedPlayers);
     saveStoredPlayers(updatedPlayers);
+    deleteCloudPlayer(playerId);
 
     const newScore = Math.max(0, user.reliabilityScore - 2);
     const updatedUser = { ...user, reliabilityScore: newScore };
@@ -281,7 +389,9 @@ export function App() {
   const handleChangeTime = (playerId: string, newTime: string) => {
     const updatedPlayers = players.map((p) => {
       if (p.id === playerId) {
-        return { ...p, targetTime: newTime };
+        const updated = { ...p, targetTime: newTime };
+        upsertCloudPlayer(updated);
+        return updated;
       }
       return p;
     });
@@ -296,13 +406,15 @@ export function App() {
   ) => {
     const updatedPlayers = players.map((p) => {
       if (p.id === playerId) {
-        return {
+        const updated = {
           ...p,
           status: 'confirmed' as const,
           confirmedAt: Date.now(),
           reliabilityScore: Math.max(0, p.reliabilityScore + pointsDelta),
           courtAttendanceCount: (p.courtAttendanceCount || 0) + 1,
         };
+        upsertCloudPlayer(updated);
+        return updated;
       }
       return p;
     });
@@ -327,6 +439,7 @@ export function App() {
     const updated = [...messages, msg];
     setMessages(updated);
     saveStoredMessages(updated);
+    insertCloudMessage(msg);
   };
 
   const handleSendReport = (rep: Omit<ReportItem, 'id' | 'createdAt' | 'status'>) => {
@@ -339,6 +452,7 @@ export function App() {
     const updated = [newReport, ...reports];
     setReports(updated);
     saveStoredReports(updated);
+    upsertCloudReport(newReport);
   };
 
   const handleResolveReport = (reportId: string) => {
@@ -375,6 +489,7 @@ export function App() {
               onSelectViewMode={setViewMode}
               filterFavoritesOnly={filterFavoritesOnly}
               onToggleFavoritesOnly={() => setFilterFavoritesOnly(!filterFavoritesOnly)}
+              weatherByDate={weatherByDate}
             />
 
             {/* Aviso de Cooldown si ya confirmó recientemente */}
@@ -412,22 +527,59 @@ export function App() {
               court={selectedCourt}
               isFavorite={user.favoriteCourtIds.includes(selectedCourt.id)}
               onToggleFavorite={() => handleToggleFavorite(selectedCourt.id)}
+              onReportCourt={(c) =>
+                handleSendReport({
+                  userId: user.id,
+                  userNick: user.nick,
+                  courtId: c.id,
+                  category: 'cancha_rota',
+                  message: `Reporte rápido sobre la cancha "${c.name}": desperfecto o datos por revisar.`,
+                })
+              }
             />
 
             {/* Tablón de la Cancha Seleccionada */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between px-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-[#10b981]" />
                   <span className="text-xs font-black uppercase tracking-widest text-zinc-300">
                     QUIÉNES VAN // {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '')}
                   </span>
+                  <span className="px-2 py-0.5 rounded-lg bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30 text-[10px] font-black">
+                    {sortedPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)} PERSONAS
+                  </span>
                 </div>
 
-                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-[#10b981]" />
-                  {selectedDate === getTodayDateString() ? 'Hoy' : selectedDate}
-                </span>
+                <div className="flex items-center gap-2">
+                  {/* Botón WhatsApp: "Falta gente" */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const total = sortedPlayers.reduce(
+                        (sum, p) => sum + 1 + (p.extraFriends || 0),
+                        0
+                      );
+                      const shareUrl = `${window.location.origin}${window.location.pathname}?court=${selectedCourt.id}`;
+                      const dayLabel = selectedDate === getTodayDateString() ? 'HOY' : selectedDate;
+                      const msg =
+                        total > 0
+                          ? `⚽🏀 ¡Pachanga en ${selectedCourt.name} (${dayLabel})! Ya somos ${total} apuntados. ¿Alguien se baja? 👉 ${shareUrl}`
+                          : `⚽🏀 ¿Bajamos a jugar a ${selectedCourt.name} (${dayLabel})? Apúntate aquí para ver quién va 👉 ${shareUrl}`;
+                      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                    }}
+                    className="px-2.5 py-1 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-[#10b981] border border-[#10b981]/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition active:scale-95 cursor-pointer"
+                    title="Avisar por WhatsApp si falta gente para completar equipo"
+                  >
+                    <Share2 className="w-3 h-3" />
+                    <span>Falta gente (WhatsApp)</span>
+                  </button>
+
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-[#10b981]" />
+                    {selectedDate === getTodayDateString() ? 'Hoy' : selectedDate}
+                  </span>
+                </div>
               </div>
 
               {sortedPlayers.length === 0 ? (
@@ -564,6 +716,15 @@ export function App() {
               user={user}
               messages={messages}
               onSendMessage={handleSendMessage}
+              onReportUser={(targetNick, msgText) =>
+                handleSendReport({
+                  userId: user.id,
+                  userNick: user.nick,
+                  courtId: userActiveCommitment ? userActiveCommitment.courtId : selectedCourt.id,
+                  category: 'mal_comportamiento',
+                  message: `Reporte en chat contra "${targetNick}": "${msgText}"`,
+                })
+              }
             />
           </div>
         )}

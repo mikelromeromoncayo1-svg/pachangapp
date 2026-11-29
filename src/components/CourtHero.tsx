@@ -1,19 +1,29 @@
 import React, { useState } from 'react';
 import type { Court } from '../types';
-import { MapPin, Navigation, Star, Share2, Check } from 'lucide-react';
+import { MapPin, Navigation, Star, Share2, Check, Flag } from 'lucide-react';
 
 interface CourtHeroProps {
   court: Court;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  onReportCourt?: (court: Court) => void;
 }
 
 export const CourtHero: React.FC<CourtHeroProps> = ({
   court,
   isFavorite,
   onToggleFavorite,
+  onReportCourt,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [reported, setReported] = useState(false);
+
+  const handleReport = () => {
+    if (!onReportCourt || reported) return;
+    onReportCourt(court);
+    setReported(true);
+    setTimeout(() => setReported(false), 3000);
+  };
 
   const handleShare = async () => {
     try {
@@ -142,6 +152,21 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
           <span>{court.surface}</span>
           <span>•</span>
           <span>{court.lighting ? '💡 Iluminación nocturna' : 'Sin focos'}</span>
+          {onReportCourt && (
+            <button
+              type="button"
+              onClick={handleReport}
+              className={`ml-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                reported
+                  ? 'bg-emerald-950/60 border-[#10b981]/50 text-[#10b981]'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-amber-400 hover:border-amber-500/40'
+              }`}
+              title="Avisar de desperfectos o datos erróneos en esta pista"
+            >
+              <Flag className="w-2.5 h-2.5" />
+              <span>{reported ? 'Enviado' : 'Reportar'}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

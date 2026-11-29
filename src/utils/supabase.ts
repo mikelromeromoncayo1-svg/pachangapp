@@ -1,0 +1,80 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Court, PlayerRecord, ChatMessage, ReportItem } from '../types';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+export const isCloudEnabled = Boolean(supabaseUrl && supabaseAnonKey);
+
+export const supabase: SupabaseClient | null = isCloudEnabled
+  ? createClient(supabaseUrl!, supabaseAnonKey!)
+  : null;
+
+// --- CANCHAS ---
+export async function fetchCloudCourts(): Promise<Court[] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from('courts').select('data');
+  if (error || !data) return null;
+  return data.map((row) => row.data as Court);
+}
+
+export async function upsertCloudCourt(court: Court): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('courts').upsert({ id: court.id, data: court });
+}
+
+export async function deleteCloudCourt(courtId: string): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('courts').delete().eq('id', courtId);
+}
+
+// --- JUGADORES / COMPROMISOS ---
+export async function fetchCloudPlayers(): Promise<PlayerRecord[] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from('players').select('data');
+  if (error || !data) return null;
+  return data.map((row) => row.data as PlayerRecord);
+}
+
+export async function upsertCloudPlayer(player: PlayerRecord): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('players').upsert({ id: player.id, data: player });
+}
+
+export async function deleteCloudPlayer(playerId: string): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('players').delete().eq('id', playerId);
+}
+
+// --- CHAT DE CANCHA ---
+export async function fetchCloudMessages(): Promise<ChatMessage[] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('messages')
+    .select('data')
+    .order('created_at', { ascending: true })
+    .limit(200);
+  if (error || !data) return null;
+  return data.map((row) => row.data as ChatMessage);
+}
+
+export async function insertCloudMessage(msg: ChatMessage): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('messages').insert({ id: msg.id, data: msg });
+}
+
+// --- REPORTES DEV ---
+export async function fetchCloudReports(): Promise<ReportItem[] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('reports')
+    .select('data')
+    .order('created_at', { ascending: false });
+  if (error || !data) return null;
+  return data.map((row) => row.data as ReportItem);
+}
+
+export async function upsertCloudReport(report: ReportItem): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('reports').upsert({ id: report.id, data: report });
+}
