@@ -184,7 +184,7 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
       sports,
       surface,
       lighting,
-      photoUrl: photoUrl || '/courts/cuatrovientos.png',
+      photoUrl: photoUrl || './courts/cuatrovientos.png',
       mapsDirectUrl: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
       isCustom: true,
       createdBy: user.nick,

@@ -17,14 +17,14 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
 
   const handleShare = async () => {
     try {
-      const shareUrl = `${window.location.origin}/?court=${court.id}`;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?court=${court.id}`;
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
       // Fallback para navegadores antiguos
       const dummy = document.createElement('input');
-      dummy.value = `${window.location.origin}/?court=${court.id}`;
+      dummy.value = `${window.location.origin}${window.location.pathname}?court=${court.id}`;
       document.body.appendChild(dummy);
       dummy.select();
       document.execCommand('copy');

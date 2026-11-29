@@ -2,7 +2,7 @@
   "name": "Pachangas Pamplona",
   "short_name": "Pachangas",
   "description": "Apúntate a las canchas de Biurdana, Mendillorri y Cuatrovientos. Street fútbol y basket con GPS.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0d0f12",
   "theme_color": "#0d0f12",
