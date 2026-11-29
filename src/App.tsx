@@ -156,6 +156,8 @@ export function App() {
       if (cCourts && cCourts.length > 0) {
         setCourts(cCourts);
         saveStoredCourts(cCourts);
+      } else if (cCourts && cCourts.length === 0) {
+        courts.forEach((c) => upsertCloudCourt(c));
       }
       if (cPlayers) {
         setPlayers(cPlayers);

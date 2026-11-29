@@ -1,8 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Court, PlayerRecord, ChatMessage, ReportItem } from '../types';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const supabaseUrl =
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) ||
+  'https://djexvbpcwvlsdzhnepic.supabase.co';
+const supabaseAnonKey =
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+  'sb_publishable_hnVRFw9N6Lj_5w_BEMQbnw_gzV5rolY';
 
 export const isCloudEnabled = Boolean(supabaseUrl && supabaseAnonKey);
 

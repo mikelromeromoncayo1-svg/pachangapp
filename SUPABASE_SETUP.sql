@@ -36,6 +36,12 @@ create policy "Public access players" on public.players for all using (true) wit
 create policy "Public access messages" on public.messages for all using (true) with check (true);
 create policy "Public access reports" on public.reports for all using (true) with check (true);
 
+grant usage on schema public to anon, authenticated;
+grant all on public.courts to anon, authenticated;
+grant all on public.players to anon, authenticated;
+grant all on public.messages to anon, authenticated;
+grant all on public.reports to anon, authenticated;
+
 -- Activar Realtime para actualizaciones en vivo entre móviles
 alter publication supabase_realtime add table public.courts;
 alter publication supabase_realtime add table public.players;
