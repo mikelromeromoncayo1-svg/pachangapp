@@ -88,6 +88,15 @@ export function loadStoredCourts(): Court[] {
           address: official.address,
         };
       }
+      if (c.isCustom && c.photoUrl && c.photoUrl.includes('cuatrovientos')) {
+        return {
+          ...c,
+          photoUrl:
+            c.sports?.length === 1 && c.sports[0] === 'basket'
+              ? './courts/default_basket.jpg'
+              : './courts/default_futbol.jpg',
+        };
+      }
       return c;
     });
 
