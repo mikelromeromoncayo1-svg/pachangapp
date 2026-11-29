@@ -47,6 +47,10 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
   // Coordenadas fijas en el centro del mapa
   const [lat, setLat] = useState<number>(savedDraft?.lat || initialCenter.lat);
   const [lng, setLng] = useState<number>(savedDraft?.lng || initialCenter.lng);
+  const [isDetectingAddress, setIsDetectingAddress] = useState(false);
+
+  const manualAddressRef = useRef(Boolean(savedDraft?.address));
+  const manualNeighborhoodRef = useRef(false);
 
   const miniMapContainerRef = useRef<HTMLDivElement>(null);
   const miniMapInstanceRef = useRef<L.Map | null>(null);
@@ -128,6 +132,78 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
       miniMapInstanceRef.current = map;
     }
   }, []);
+
+  // Autocompletar calle y barrio según la ubicación de la chincheta (Nominatim OpenStreetMap)
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      try {
+        setIsDetectingAddress(true);
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=es`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const addr = data?.address;
+        if (!addr) return;
+
+        // Autocompletar dirección o calle si el usuario no la editó manualmente
+        if (!manualAddressRef.current) {
+          const street =
+            addr.road ||
+            addr.pedestrian ||
+            addr.footway ||
+            addr.park ||
+            addr.leisure ||
+            addr.amenity ||
+            '';
+          const num = addr.house_number ? `, ${addr.house_number}` : '';
+          const detectedAddress = `${street}${num}`.trim();
+          if (detectedAddress) {
+            setAddress(detectedAddress);
+          }
+        }
+
+        // Autocompletar barrio si el usuario no lo seleccionó manualmente
+        if (!manualNeighborhoodRef.current) {
+          const rawSuburb = (
+            addr.suburb ||
+            addr.neighbourhood ||
+            addr.quarter ||
+            addr.city_district ||
+            ''
+          )
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+
+          if (rawSuburb) {
+            const matched = PAMPLONA_NEIGHBORHOODS.find((b) => {
+              const normB = b
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+              return (
+                normB.includes(rawSuburb) ||
+                rawSuburb.includes(normB.split(' ')[0]) ||
+                (rawSuburb.includes('txantrea') && normB.includes('chantrea')) ||
+                (rawSuburb.includes('rotxapea') && normB.includes('rochapea')) ||
+                (rawSuburb.includes('mendebaldea') && normB.includes('ermitagana'))
+              );
+            });
+            if (matched) {
+              setNeighborhood(matched);
+            }
+          }
+        }
+      } catch {
+        // Silenciar errores de red si está offline
+      } finally {
+        setIsDetectingAddress(false);
+      }
+    }, 550);
+
+    return () => clearTimeout(timer);
+  }, [lat, lng]);
 
   const handleZoomIn = () => {
     miniMapInstanceRef.current?.zoomIn();
@@ -363,7 +439,10 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
                 </label>
                 <select
                   value={neighborhood}
-                  onChange={(e) => setNeighborhood(e.target.value)}
+                  onChange={(e) => {
+                    manualNeighborhoodRef.current = true;
+                    setNeighborhood(e.target.value);
+                  }}
                   className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white font-medium focus:outline-none focus:border-[#10b981]"
                 >
                   {PAMPLONA_NEIGHBORHOODS.map((b) => (
@@ -375,14 +454,22 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
               </div>
 
               <div>
-                <label className="block font-black uppercase tracking-wider text-zinc-300 mb-1">
-                  Dirección o calle
+                <label className="block font-black uppercase tracking-wider text-zinc-300 mb-1 flex items-center justify-between">
+                  <span>Dirección o calle</span>
+                  {isDetectingAddress && (
+                    <span className="text-[9px] text-[#10b981] font-bold animate-pulse">
+                      Detectando...
+                    </span>
+                  )}
                 </label>
                 <input
                   type="text"
                   value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Ej: C. Pintor Ciga"
+                  onChange={(e) => {
+                    manualAddressRef.current = e.target.value.trim().length > 0;
+                    setAddress(e.target.value);
+                  }}
+                  placeholder="Se rellena según el mapa..."
                   className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 font-medium focus:outline-none focus:border-[#10b981]"
                 />
               </div>
@@ -419,20 +506,33 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
               </div>
             </div>
 
-            {/* Iluminación */}
-            <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+            {/* Iluminación (2 botones claros SÍ / NO) */}
+            <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800">
               <span className="font-bold text-zinc-200">¿Tiene focos de luz por la noche?</span>
-              <button
-                type="button"
-                onClick={() => setLighting(!lighting)}
-                className={`px-3 py-1 rounded-lg font-black uppercase text-xs transition cursor-pointer ${
-                  lighting
-                    ? 'bg-[#10b981] text-black shadow-md'
-                    : 'bg-zinc-800 text-zinc-400'
-                }`}
-              >
-                {lighting ? 'Sí, iluminada' : 'No tiene luz'}
-              </button>
+              <div className="flex items-center gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setLighting(true)}
+                  className={`px-3 py-1.5 rounded-lg font-black uppercase text-xs transition cursor-pointer ${
+                    lighting
+                      ? 'bg-[#10b981] text-black shadow-md'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  💡 SÍ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLighting(false)}
+                  className={`px-3 py-1.5 rounded-lg font-black uppercase text-xs transition cursor-pointer ${
+                    !lighting
+                      ? 'bg-zinc-700 text-white shadow-md'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  NO
+                </button>
+              </div>
             </div>
           </div>
 
