@@ -14,7 +14,7 @@ export const INITIAL_COURTS: Court[] = [
     sports: ['futbol', 'basket'],
     surface: 'Hormigón pulido deportivo',
     lighting: true,
-    photoUrl: './courts/biurdana_court_v2.jpg?v=3',
+    photoUrl: './courts/biurdana_real.jpg',
     mapsDirectUrl: 'https://maps.app.goo.gl/f2j49ehpbey6PCJc9',
   },
   {
@@ -30,7 +30,7 @@ export const INITIAL_COURTS: Court[] = [
     sports: ['futbol', 'basket'],
     surface: 'Asfalto deportivo pintado',
     lighting: true,
-    photoUrl: './courts/mendillorri_court_v2.jpg?v=3',
+    photoUrl: './courts/mendillorri_real.jpg',
     mapsDirectUrl: 'https://maps.app.goo.gl/T6ccBai1xQY47iEw8',
   },
   {

@@ -14,8 +14,26 @@ export const Header: React.FC<HeaderProps> = ({ user, onOpenInfo, onOpenProfile 
       <div className="max-w-xl mx-auto flex items-center justify-between">
         {/* Brand: PachangAPP */}
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10b981] to-emerald-700 text-black flex items-center justify-center font-black text-xl tracking-tighter shadow-md shadow-[#10b981]/20">
-            ⚡
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10b981] via-emerald-500 to-[#064e3b] text-black flex items-center justify-center shadow-lg shadow-[#10b981]/30 border border-emerald-400/50 relative overflow-hidden">
+            <svg viewBox="0 0 36 36" className="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+              {/* P deportiva con corte de rayo electrizante */}
+              <path
+                d="M10 29L13.5 7H22.5C27.2 7 29.8 9.8 29.1 14.3C28.4 18.8 25.2 21.5 20.3 21.5H15.8L14.6 29H10Z"
+                fill="#090b0e"
+              />
+              <path
+                d="M16.5 16.8H20.2C22.4 16.8 23.8 15.8 24.1 14C24.4 12.2 23.3 11.4 21.1 11.4H17.4L16.5 16.8Z"
+                fill="#10b981"
+              />
+              {/* Destello eléctrico cruzando el palo de la P */}
+              <path
+                d="M14.5 5L8.5 16.5H13.5L10.5 27L19 14.5H14L17 5H14.5Z"
+                fill="#ffffff"
+                stroke="#090b0e"
+                strokeWidth="0.8"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
           <div>
             <div className="flex items-center gap-1.5">

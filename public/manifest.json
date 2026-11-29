@@ -9,7 +9,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='128' fill='%230d0f12'/><circle cx='256' cy='256' r='180' fill='%23e2f952'/><text x='256' y='320' font-size='220' font-family='sans-serif' font-weight='900' text-anchor='middle' fill='%230d0f12'>P</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='9' fill='%2310b981'/><path d='M10 29L13.5 7H22.5C27.2 7 29.8 9.8 29.1 14.3C28.4 18.8 25.2 21.5 20.3 21.5H15.8L14.6 29H10Z' fill='%23090b0e'/><path d='M16.5 16.8H20.2C22.4 16.8 23.8 15.8 24.1 14C24.4 12.2 23.3 11.4 21.1 11.4H17.4L16.5 16.8Z' fill='%2310b981'/><path d='M14.5 5L8.5 16.5H13.5L10.5 27L19 14.5H14L17 5H14.5Z' fill='%23ffffff'/></svg>",
       "sizes": "192x192 512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
