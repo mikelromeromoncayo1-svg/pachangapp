@@ -1,0 +1,266 @@
+import React, { useEffect, useRef, useState } from 'react';
+import type { Court, PlayerRecord } from '../types';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { Plus } from 'lucide-react';
+
+interface CourtMapProps {
+  courts: Court[];
+  selectedCourtId: string;
+  onSelectCourt: (courtId: string) => void;
+  players: PlayerRecord[];
+  onOpenAddCourt: () => void;
+  onViewportChange?: (center: { lat: number; lng: number }, zoom: number) => void;
+}
+
+export const CourtMap: React.FC<CourtMapProps> = ({
+  courts,
+  selectedCourtId,
+  onSelectCourt,
+  players,
+  onOpenAddCourt,
+  onViewportChange,
+}) => {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const markersRef = useRef<{ [courtId: string]: L.Marker }>({});
+  // Satélite activado por defecto como solicitó el usuario para mejor vista de pistas
+  const [mapLayerType, setMapLayerType] = useState<'streets' | 'satellite'>('satellite');
+
+  // URL de capas de mapas 100% libres sin marcas de agua ni API keys:
+  // - streets: OpenStreetMap (limpio, en español, sin API key)
+  // - satellite: Esri World Imagery (satélite real de alta resolución, nítido y gratuito)
+  const TILE_URLS = {
+    streets: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  };
+
+  useEffect(() => {
+    if (!mapContainerRef.current) return;
+
+    if (!mapInstanceRef.current) {
+      const map = L.map(mapContainerRef.current, {
+        center: [42.818, -1.644],
+        zoom: 14,
+        zoomControl: false,
+      });
+
+      const tileLayer = L.tileLayer(TILE_URLS[mapLayerType], {
+        attribution:
+          mapLayerType === 'streets'
+            ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            : '&copy; Esri World Imagery',
+        maxZoom: 19,
+      }).addTo(map);
+
+      tileLayerRef.current = tileLayer;
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+      // Notificar cambio de visor (centro y zoom) para que Añadir Cancha empiece en la misma toma
+      map.on('moveend', () => {
+        const center = map.getCenter();
+        const zoom = map.getZoom();
+        onViewportChange?.({ lat: center.lat, lng: center.lng }, zoom);
+      });
+
+      mapInstanceRef.current = map;
+    }
+  }, []);
+
+  // Cambiar capa satélite / callejero
+  useEffect(() => {
+    if (!mapInstanceRef.current || !tileLayerRef.current) return;
+    mapInstanceRef.current.removeLayer(tileLayerRef.current);
+
+    const newLayer = L.tileLayer(TILE_URLS[mapLayerType], {
+      attribution:
+        mapLayerType === 'streets'
+          ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          : '&copy; Esri World Imagery',
+      maxZoom: 19,
+    }).addTo(mapInstanceRef.current);
+
+    tileLayerRef.current = newLayer;
+  }, [mapLayerType]);
+
+  // Actualizar marcadores
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    // Limpiar marcadores viejos
+    Object.values(markersRef.current).forEach((m) => m.remove());
+    markersRef.current = {};
+
+    courts.forEach((court) => {
+      const isSelected = court.id === selectedCourtId;
+      const courtPlayers = players.filter((p) => p.courtId === court.id);
+      const confirmedCount = courtPlayers.filter((p) => p.status === 'confirmed').length;
+
+      // Pin deportivo estilizado en verde esmeralda y negro
+      const customIcon = L.divIcon({
+        className: 'custom-court-marker',
+        html: `
+          <div class="relative cursor-pointer transition-transform duration-300 ${
+            isSelected ? 'scale-125 z-50' : 'scale-100 z-10 hover:scale-110'
+          }">
+            <div class="w-10 h-10 rounded-2xl ${
+              isSelected
+                ? 'bg-[#10b981] text-black ring-4 ring-[#10b981]/50 shadow-2xl'
+                : 'bg-zinc-900 text-white border-2 border-[#10b981] shadow-lg'
+            } flex items-center justify-center font-black text-sm">
+              ${court.sports.includes('futbol') ? '⚽' : '🏀'}
+            </div>
+            ${
+              confirmedCount > 0
+                ? `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-zinc-950 animate-pulse"></span>`
+                : ''
+            }
+          </div>
+        `,
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+      });
+
+      const marker = L.marker([court.coordinates.lat, court.coordinates.lng], {
+        icon: customIcon,
+      }).addTo(map);
+
+      // Popup informativo estilo Google Maps
+      marker.bindPopup(`
+        <div style="font-family: inherit; color: #f4f4f5; background: #090b0e; padding: 10px; border-radius: 16px; border: 1px solid #1e2530; min-width: 200px;">
+          <div style="font-weight: 900; text-transform: uppercase; font-size: 13px; color: #10b981; margin-bottom: 2px;">
+            ${court.name}
+          </div>
+          <div style="font-size: 10px; color: #94a3b8; margin-bottom: 8px;">
+            📍 ${court.neighborhood}
+          </div>
+          <div style="font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 8px; background: #131720; padding: 6px; border-radius: 8px;">
+            👥 ${courtPlayers.length} apuntados hoy ${
+              confirmedCount > 0 ? `<br><span style="color: #34d399;">⚡ ${confirmedCount} en la pista</span>` : ''
+            }
+          </div>
+          <div style="display: flex; gap: 4px;">
+            <button id="btn-select-${court.id}" style="flex: 1; background: #10b981; color: #000; font-weight: 900; font-size: 11px; padding: 6px 8px; border-radius: 8px; border: none; cursor: pointer; text-transform: uppercase;">
+              Ver Cancha
+            </button>
+            <button id="btn-share-${court.id}" style="background: #1e2530; color: #10b981; font-size: 11px; padding: 6px 8px; border-radius: 8px; border: 1px solid #27303f; cursor: pointer;" title="Copiar enlace directo">
+              🔗
+            </button>
+            <a href="${court.mapsDirectUrl}" target="_blank" style="background: #1e2530; color: #fff; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none; display: flex; align-items: center; justify-content: center;" title="Abrir en Google Maps">
+              ↗
+            </a>
+          </div>
+        </div>
+      `);
+
+      marker.on('click', () => {
+        onSelectCourt(court.id);
+        map.flyTo([court.coordinates.lat, court.coordinates.lng], 15, {
+          duration: 0.8,
+        });
+      });
+
+      markersRef.current[court.id] = marker;
+    });
+
+    const handlePopupClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && target.id) {
+        if (target.id.startsWith('btn-select-')) {
+          const id = target.id.replace('btn-select-', '');
+          onSelectCourt(id);
+        } else if (target.id.startsWith('btn-share-')) {
+          const id = target.id.replace('btn-share-', '');
+          const shareUrl = `${window.location.origin}/?court=${id}`;
+          navigator.clipboard.writeText(shareUrl).then(() => {
+            target.innerText = '✓';
+            setTimeout(() => {
+              target.innerText = '🔗';
+            }, 2000);
+          });
+        }
+      }
+    };
+
+    document.addEventListener('click', handlePopupClick);
+    return () => {
+      document.removeEventListener('click', handlePopupClick);
+    };
+  }, [courts, selectedCourtId, players]);
+
+  // Si cambia la cancha seleccionada desde fuera, volar a ella
+  useEffect(() => {
+    const selected = courts.find((c) => c.id === selectedCourtId);
+    if (selected && mapInstanceRef.current) {
+      mapInstanceRef.current.flyTo(
+        [selected.coordinates.lat, selected.coordinates.lng],
+        15,
+        { duration: 0.8 }
+      );
+      const marker = markersRef.current[selected.id];
+      if (marker) {
+        marker.openPopup();
+      }
+    }
+  }, [selectedCourtId]);
+
+  return (
+    <div className="relative w-full h-[360px] sm:h-[420px] rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl">
+      {/* Contenedor Leaflet */}
+      <div ref={mapContainerRef} className="w-full h-full z-0 bg-[#090b0e]" />
+
+      {/* Controles flotantes superiores */}
+      <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
+        {/* Switcher Satélite / Callejero */}
+        <div className="pointer-events-auto flex items-center gap-1 bg-zinc-950/90 backdrop-blur-md p-1 rounded-xl border border-zinc-800 shadow-lg text-[10px] font-black uppercase">
+          <button
+            type="button"
+            onClick={() => setMapLayerType('satellite')}
+            className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+              mapLayerType === 'satellite'
+                ? 'bg-[#10b981] text-black shadow-md'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            Satélite
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapLayerType('streets')}
+            className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+              mapLayerType === 'streets'
+                ? 'bg-[#10b981] text-black shadow-md'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            Callejero
+          </button>
+        </div>
+
+        {/* Botón Añadir Cancha */}
+        <button
+          type="button"
+          onClick={onOpenAddCourt}
+          className="pointer-events-auto px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-900 text-white border border-[#10b981]/50 shadow-xl backdrop-blur-md flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition active:scale-95 cursor-pointer"
+        >
+          <Plus className="w-4 h-4 text-[#10b981] stroke-[3]" />
+          <span>Añadir Cancha</span>
+        </button>
+      </div>
+
+      {/* Leyenda inferior izquierda */}
+      <div className="absolute bottom-3 left-3 z-10 p-2 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-zinc-800 text-[10px] text-zinc-300 flex items-center gap-2.5">
+        <span className="flex items-center gap-1 font-bold">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
+          Seleccionada
+        </span>
+        <span className="flex items-center gap-1 font-bold">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+          En pista
+        </span>
+      </div>
+    </div>
+  );
+};

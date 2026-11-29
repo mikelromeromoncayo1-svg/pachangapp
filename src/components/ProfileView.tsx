@@ -1,0 +1,425 @@
+import React, { useState, useRef } from 'react';
+import type { UserProfile, Court, ReportItem } from '../types';
+import { compressImageFile } from '../utils/storage';
+import {
+  Camera,
+  Flame,
+  Award,
+  Send,
+  CheckCircle2,
+  Check,
+  Trash2,
+} from 'lucide-react';
+
+interface ProfileViewProps {
+  user: UserProfile;
+  courts: Court[];
+  reports: ReportItem[];
+  onUpdateUser: (updated: UserProfile) => void;
+  onSendReport: (report: Omit<ReportItem, 'id' | 'createdAt' | 'status'>) => void;
+  onResolveReport: (reportId: string) => void;
+  onDeleteCourt: (courtId: string) => void;
+}
+
+export const ProfileView: React.FC<ProfileViewProps> = ({
+  user,
+  courts,
+  reports,
+  onUpdateUser,
+  onSendReport,
+  onResolveReport,
+  onDeleteCourt,
+}) => {
+  const [nick, setNick] = useState(user.nick);
+  const [isSavedNotice, setIsSavedNotice] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Formulario de reporte
+  const [reportCategory, setReportCategory] = useState<ReportItem['category']>('sugerencia');
+  const [reportMessage, setReportMessage] = useState('');
+  const [reportSentNotice, setReportSentNotice] = useState(false);
+
+  // Tab del desarrollador
+  const [devTab, setDevTab] = useState<'reports' | 'courts'>('reports');
+
+  const customCourts = courts.filter((c) => c.isCustom);
+
+  // Manejar subida de foto de galería / cámara del móvil
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const compressedBase64 = await compressImageFile(file, 350, 0.85);
+      const updated = { ...user, avatarUrl: compressedBase64 };
+      onUpdateUser(updated);
+      showNotice();
+    } catch (err) {
+      console.error('Error al procesar foto', err);
+    }
+  };
+
+  const handleSaveNick = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nick.trim()) return;
+    const updated = { ...user, nick: nick.trim() };
+    onUpdateUser(updated);
+    showNotice();
+  };
+
+  const showNotice = () => {
+    setIsSavedNotice(true);
+    setTimeout(() => setIsSavedNotice(false), 2500);
+  };
+
+  const handleSubmitReport = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reportMessage.trim()) return;
+
+    onSendReport({
+      userId: user.id,
+      userNick: user.nick,
+      category: reportCategory,
+      message: reportMessage.trim(),
+    });
+
+    setReportMessage('');
+    setReportSentNotice(true);
+    setTimeout(() => setReportSentNotice(false), 3000);
+  };
+
+  const handleDeleteCourtConfirm = (court: Court) => {
+    if (window.confirm(`¿Seguro que deseas rechazar y eliminar la cancha "${court.name}"? Esta acción la borrará del mapa y de la app.`)) {
+      onDeleteCourt(court.id);
+    }
+  };
+
+  const totalPlayed = Object.values(user.courtStats).reduce((a, b) => a + b, 0);
+
+  return (
+    <div className="space-y-4 pb-8">
+      {/* Tarjeta Principal de Perfil */}
+      <div className="p-5 rounded-3xl bg-zinc-900 border border-zinc-800 shadow-xl space-y-4">
+        <div className="flex items-center gap-4">
+          {/* Avatar con botón de galería */}
+          <div className="relative group shrink-0">
+            <div className="w-18 h-18 rounded-3xl overflow-hidden bg-zinc-800 border-2 border-[#10b981] shadow-xl flex items-center justify-center text-3xl">
+              {user.avatarUrl.length > 4 ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={user.nick}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span>{user.avatarUrl || '⚡'}</span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="absolute -bottom-1 -right-1 p-2 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-black shadow-lg transition active:scale-95 cursor-pointer"
+              title="Subir foto de mi galería o cámara"
+            >
+              <Camera className="w-4 h-4 stroke-[2.5]" />
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePhotoUpload}
+            />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <form onSubmit={handleSaveNick} className="space-y-1">
+              <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
+                Tu Nick de Jugador
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  required
+                  value={nick}
+                  onChange={(e) => setNick(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-white font-black text-sm uppercase tracking-wide focus:outline-none focus:border-[#10b981]"
+                />
+                <button
+                  type="submit"
+                  className="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-[#10b981] border border-zinc-700 transition cursor-pointer"
+                >
+                  Guardar
+                </button>
+              </div>
+            </form>
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="mt-2 text-[11px] font-black uppercase text-[#10b981] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              Cambiar foto desde mi galería
+            </button>
+          </div>
+        </div>
+
+        {isSavedNotice && (
+          <div className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4" />
+            ¡Perfil actualizado correctamente!
+          </div>
+        )}
+
+        {/* Puntos y Nivel de Fiabilidad */}
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
+          <div className="p-3 rounded-2xl bg-zinc-950/70 border border-zinc-800 text-center space-y-1">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-400">
+              <Flame className="w-3.5 h-3.5 text-[#10b981] fill-[#10b981]" />
+              Puntos Fiabilidad
+            </div>
+            <div className="text-xl font-black text-[#10b981]">
+              {user.reliabilityScore} PTS
+            </div>
+            <span className="text-[10px] font-bold text-zinc-400 block">
+              {user.reliabilityScore >= 120
+                ? '🌟 Leyenda Local'
+                : user.reliabilityScore >= 95
+                ? '⚡ Muy Cumplidor'
+                : '👍 En juego'}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-2xl bg-zinc-950/70 border border-zinc-800 text-center space-y-1">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-400">
+              <Award className="w-3.5 h-3.5 text-cyan-400" />
+              Partidos Jugados
+            </div>
+            <div className="text-xl font-black text-cyan-400">
+              {totalPlayed}
+            </div>
+            <span className="text-[10px] font-bold text-zinc-400 block">
+              Confirmados con GPS
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Historial de Canchas Jugadas Confirmadas */}
+      <div className="p-4 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-2.5">
+        <h3 className="text-xs font-black uppercase tracking-wider text-zinc-300 m-0">
+          Historial por Cancha en Pamplona
+        </h3>
+
+        <div className="space-y-1.5">
+          {courts.map((court) => {
+            const count = user.courtStats[court.id] || 0;
+            return (
+              <div
+                key={court.id}
+                className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80 text-xs"
+              >
+                <div>
+                  <span className="font-bold text-white block">{court.name}</span>
+                  <span className="text-[10px] text-zinc-400">{court.neighborhood}</span>
+                </div>
+                <span className="px-2.5 py-1 rounded-lg bg-zinc-800 text-[#10b981] font-black text-xs border border-zinc-700">
+                  {count} {count === 1 ? 'partido' : 'partidos'}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Buzón de Reportes / Sugerencias de Usuarios */}
+      <div className="p-4 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-3">
+        <div>
+          <h3 className="text-xs font-black uppercase tracking-wider text-white m-0 flex items-center gap-1.5">
+            <Send className="w-3.5 h-3.5 text-[#10b981]" />
+            Buzón de Sugerencias y Reportes
+          </h3>
+          <p className="text-[11px] text-zinc-400 mt-0.5 m-0">
+            ¿Falta una cancha? ¿Aro o red rota? Cuéntaselo al desarrollador
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmitReport} className="space-y-2.5 text-xs">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setReportCategory('sugerencia')}
+              className={`py-1.5 px-2 rounded-xl border font-bold text-[11px] transition cursor-pointer ${
+                reportCategory === 'sugerencia'
+                  ? 'bg-[#10b981] text-black border-[#10b981]'
+                  : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+              }`}
+            >
+              💡 Sugerir Cancha / Mejora
+            </button>
+            <button
+              type="button"
+              onClick={() => setReportCategory('cancha_rota')}
+              className={`py-1.5 px-2 rounded-xl border font-bold text-[11px] transition cursor-pointer ${
+                reportCategory === 'cancha_rota'
+                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                  : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+              }`}
+            >
+              ⚠️ Estado de Cancha / Daño
+            </button>
+          </div>
+
+          <textarea
+            required
+            rows={3}
+            value={reportMessage}
+            onChange={(e) => setReportMessage(e.target.value)}
+            placeholder="Escribe aquí tu sugerencia o describe el problema..."
+            className="w-full px-3 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-[#10b981] resize-none"
+          />
+
+          <button
+            type="submit"
+            className="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-[#10b981] font-black text-xs uppercase tracking-wider border border-zinc-700 transition cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <Send className="w-3.5 h-3.5" />
+            Enviar mensaje al desarrollador
+          </button>
+        </form>
+
+        {reportSentNotice && (
+          <div className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4" />
+            ¡Mensaje enviado al buzón del desarrollador!
+          </div>
+        )}
+      </div>
+
+      {/* PANEL EXCLUSIVO DEL DESARROLLADOR */}
+      {user.isDeveloper && (
+        <div className="p-4 rounded-3xl bg-zinc-950 border-2 border-[#10b981]/50 shadow-2xl space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-[#10b981] text-black font-black text-xs">
+                DEV
+              </span>
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wider text-white m-0">
+                  Panel de Administrador / Desarrollador
+                </h3>
+                <p className="text-[10px] text-[#10b981] m-0">
+                  Solo visible para ti (Mikel)
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setDevTab('reports')}
+                className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase transition cursor-pointer ${
+                  devTab === 'reports'
+                    ? 'bg-[#10b981] text-black'
+                    : 'bg-zinc-800 text-zinc-400'
+                }`}
+              >
+                Reportes ({reports.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setDevTab('courts')}
+                className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase transition cursor-pointer ${
+                  devTab === 'courts'
+                    ? 'bg-[#10b981] text-black'
+                    : 'bg-zinc-800 text-zinc-400'
+                }`}
+              >
+                Canchas ({customCourts.length})
+              </button>
+            </div>
+          </div>
+
+          {devTab === 'reports' ? (
+            <div className="space-y-2">
+              {reports.length === 0 ? (
+                <p className="text-xs text-zinc-500 text-center py-4 m-0">
+                  No hay reportes pendientes en el buzón.
+                </p>
+              ) : (
+                reports.map((rep) => (
+                  <div
+                    key={rep.id}
+                    className="p-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-black text-[#10b981] uppercase text-[10px]">
+                        {rep.category.replace('_', ' ')} // Por {rep.userNick}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onResolveReport(rep.id)}
+                        className="p-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-emerald-400 transition"
+                        title="Marcar como atendido"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <p className="text-zinc-200 leading-normal m-0">{rep.message}</p>
+                    <span className="text-[9px] text-zinc-500 block">
+                      {new Date(rep.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {customCourts.length === 0 ? (
+                <p className="text-xs text-zinc-500 text-center py-4 m-0">
+                  Ningún usuario ha propuesto canchas nuevas aún.
+                </p>
+              ) : (
+                customCourts.map((c) => (
+                  <div
+                    key={c.id}
+                    className="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs space-y-2"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <span className="font-bold text-white text-sm block">{c.name}</span>
+                        <span className="text-[10px] text-[#10b981] font-black uppercase">
+                          {c.neighborhood}
+                        </span>
+                      </div>
+
+                      {/* Botón de Borrar / Rechazar Cancha */}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCourtConfirm(c)}
+                        className="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition cursor-pointer"
+                        title="Rechazar y eliminar esta cancha"
+                      >
+                        <Trash2 className="w-3 h-3 text-rose-400" />
+                        <span>Rechazar</span>
+                      </button>
+                    </div>
+
+                    <p className="text-[11px] text-zinc-400 m-0">
+                      Coordenadas: {c.coordinates.lat.toFixed(4)}, {c.coordinates.lng.toFixed(4)}
+                    </p>
+                    <p className="text-[10px] text-zinc-500 m-0">
+                      Añadida por: <strong className="text-zinc-400">{c.createdBy || 'Usuario'}</strong>
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

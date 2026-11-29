@@ -1,0 +1,678 @@
+import { useState, useEffect } from 'react';
+import type { Court, PlayerRecord, SportType, UserProfile, ReportItem, ChatMessage } from './types';
+import {
+  loadStoredPlayers,
+  saveStoredPlayers,
+  loadUserProfile,
+  saveUserProfile,
+  loadStoredCourts,
+  saveStoredCourts,
+  loadStoredReports,
+  saveStoredReports,
+  loadStoredMessages,
+  saveStoredMessages,
+  getTodayDateString,
+  getNext7Days,
+} from './utils/storage';
+import { Header } from './components/Header';
+import { ExploreHeader } from './components/ExploreHeader';
+import { CourtSelector } from './components/CourtSelector';
+import { CourtHero } from './components/CourtHero';
+import { CourtMap } from './components/CourtMap';
+import { PlayerCard } from './components/PlayerCard';
+import { CourtChat } from './components/CourtChat';
+import { ProfileView } from './components/ProfileView';
+import { BottomNav, type ActiveTab } from './components/BottomNav';
+import { JoinModal } from './components/JoinModal';
+import { InfoModal } from './components/InfoModal';
+import { GpsModal } from './components/GpsModal';
+import { CancelModal } from './components/CancelModal';
+import { ReplaceModal } from './components/ReplaceModal';
+import { AddCourtModal } from './components/AddCourtModal';
+import {
+  Plus,
+  Users,
+  Calendar,
+  Sparkles,
+  Clock,
+} from 'lucide-react';
+
+const STORAGE_ACTIVE_TAB_KEY = 'pachangapp_active_tab_v1';
+
+export function App() {
+  // Estado de navegación con persistencia en localStorage para no perder la pestaña al apagar pantalla
+  const [activeTab, setActiveTabState] = useState<ActiveTab>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_ACTIVE_TAB_KEY);
+      return (saved as ActiveTab) || 'explore';
+    } catch {
+      return 'explore';
+    }
+  });
+
+  const setActiveTab = (tab: ActiveTab) => {
+    setActiveTabState(tab);
+    try {
+      localStorage.setItem(STORAGE_ACTIVE_TAB_KEY, tab);
+    } catch {}
+  };
+
+  // Datos base
+  const [courts, setCourts] = useState<Court[]>(loadStoredCourts);
+  const [players, setPlayers] = useState<PlayerRecord[]>(loadStoredPlayers);
+  const [user, setUser] = useState<UserProfile>(loadUserProfile);
+  const [reports, setReports] = useState<ReportItem[]>(loadStoredReports);
+  const [messages, setMessages] = useState<ChatMessage[]>(loadStoredMessages);
+
+  // Filtros de Exploración
+  const [selectedCourtId, setSelectedCourtId] = useState<string>('biurdana');
+  const [selectedDate, setSelectedDate] = useState<string>(getTodayDateString());
+  const [activeSport, setActiveSport] = useState<SportType | 'all'>('all');
+  const [viewMode, setViewMode] = useState<'cards' | 'map'>('cards');
+  const [filterFavoritesOnly, setFilterFavoritesOnly] = useState<boolean>(false);
+
+  // Visor del mapa en Explorar para transferir la misma toma satélite a Añadir Cancha
+  const [mapViewport, setMapViewport] = useState<{ center: { lat: number; lng: number }; zoom: number }>({
+    center: { lat: 42.818, lng: -1.644 },
+    zoom: 14,
+  });
+
+  // Leer parámetro ?court=id si alguien comparte enlace directo
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const courtParam = params.get('court');
+      if (courtParam && courts.some((c) => c.id === courtParam)) {
+        setSelectedCourtId(courtParam);
+      }
+    } catch {}
+  }, [courts]);
+
+  // Modales
+  const [isJoinOpen, setIsJoinOpen] = useState(false);
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [isAddCourtOpen, setIsAddCourtOpen] = useState(false);
+  const [gpsModalTarget, setGpsModalTarget] = useState<PlayerRecord | null>(null);
+  const [cancelModalTarget, setCancelModalTarget] = useState<PlayerRecord | null>(null);
+  const [pendingNewCommitment, setPendingNewCommitment] = useState<{
+    sport: SportType;
+    targetTime: string;
+    nick: string;
+    avatarUrl?: string;
+    notes?: string;
+    courtId: string;
+  } | null>(null);
+
+  const days7 = getNext7Days();
+
+  // Compromiso activo del usuario hoy
+  const userActiveCommitment = players.find(
+    (p) => p.nick === user.nick && p.status === 'committed' && p.targetDate === getTodayDateString()
+  );
+
+  // Última confirmación en pista del usuario hoy
+  const userLastConfirmed = players.find(
+    (p) => p.nick === user.nick && p.status === 'confirmed' && p.confirmedAt && p.targetDate === getTodayDateString()
+  );
+
+  // Regla de 4 horas tras confirmar con GPS
+  const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
+  const isCooldownActive =
+    userLastConfirmed &&
+    userLastConfirmed.confirmedAt &&
+    Date.now() - userLastConfirmed.confirmedAt < FOUR_HOURS_MS;
+
+  const cooldownRemainingHours = userLastConfirmed?.confirmedAt
+    ? Math.ceil((userLastConfirmed.confirmedAt + FOUR_HOURS_MS - Date.now()) / (1000 * 60 * 60))
+    : 0;
+
+  // Canchas visibles según favoritos
+  const visibleCourts = filterFavoritesOnly
+    ? courts.filter((c) => user.favoriteCourtIds.includes(c.id))
+    : courts;
+
+  const selectedCourt =
+    courts.find((c) => c.id === selectedCourtId) || courts[0] || visibleCourts[0];
+
+  // Jugadores filtrados para la cancha actual, fecha y deporte activo
+  const filteredPlayers = players.filter((p) => {
+    const matchesCourt = p.courtId === selectedCourt.id;
+    const matchesDate = p.targetDate === selectedDate;
+    const matchesSport = activeSport === 'all' || p.sport === activeSport;
+    return matchesCourt && matchesDate && matchesSport;
+  });
+
+  const sortedPlayers = [...filteredPlayers].sort((a, b) => {
+    if (a.status === 'confirmed' && b.status !== 'confirmed') return -1;
+    if (a.status !== 'confirmed' && b.status === 'confirmed') return 1;
+    return a.targetTime.localeCompare(b.targetTime);
+  });
+
+  // Toggle de favorito
+  const handleToggleFavorite = (courtId: string) => {
+    const isFav = user.favoriteCourtIds.includes(courtId);
+    const updatedFavs = isFav
+      ? user.favoriteCourtIds.filter((id) => id !== courtId)
+      : [...user.favoriteCourtIds, courtId];
+
+    const updatedUser = { ...user, favoriteCourtIds: updatedFavs };
+    setUser(updatedUser);
+    saveUserProfile(updatedUser);
+  };
+
+  // Añadir cancha
+  const handleAddCourt = (newCourt: Court) => {
+    const updated = [newCourt, ...courts];
+    setCourts(updated);
+    saveStoredCourts(updated);
+    setSelectedCourtId(newCourt.id);
+
+    // Notificación automática al buzón del desarrollador
+    const autoReport: ReportItem = {
+      id: 'rep_' + Date.now(),
+      userId: user.id,
+      userNick: user.nick,
+      courtId: newCourt.id,
+      category: 'sugerencia',
+      message: `¡Nueva cancha añadida! "${newCourt.name}" en ${newCourt.neighborhood}. Creada por ${user.nick}.`,
+      createdAt: Date.now(),
+      status: 'pendiente',
+    };
+    const updatedReports = [autoReport, ...reports];
+    setReports(updatedReports);
+    saveStoredReports(updatedReports);
+  };
+
+  // Eliminar / Rechazar cancha (para DEV)
+  const handleDeleteCourt = (courtId: string) => {
+    const updated = courts.filter((c) => c.id !== courtId);
+    setCourts(updated);
+    saveStoredCourts(updated);
+    if (selectedCourtId === courtId) {
+      setSelectedCourtId(updated[0]?.id || 'biurdana');
+    }
+  };
+
+  // Ejecución de compromiso
+  const executeJoin = (data: {
+    sport: SportType;
+    targetTime: string;
+    nick: string;
+    avatarUrl?: string;
+    notes?: string;
+    courtId: string;
+  }) => {
+    const newRecord: PlayerRecord = {
+      id: 'player_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+      nick: data.nick,
+      avatarUrl: data.avatarUrl || user.avatarUrl,
+      courtId: data.courtId,
+      sport: data.sport,
+      targetTime: data.targetTime,
+      targetDate: selectedDate,
+      timestamp: Date.now(),
+      status: 'committed',
+      reliabilityScore: user.reliabilityScore,
+      courtAttendanceCount: user.courtStats[data.courtId] || 0,
+      notes: data.notes,
+    };
+
+    const cleaned = players.filter(
+      (p) => !(p.nick === user.nick && p.status === 'committed' && p.targetDate === selectedDate)
+    );
+
+    const updatedPlayers = [newRecord, ...cleaned];
+    setPlayers(updatedPlayers);
+    saveStoredPlayers(updatedPlayers);
+
+    // Mensaje automático en el chat de la cancha
+    const sysMsg: ChatMessage = {
+      id: 'msg_sys_' + Date.now(),
+      courtId: data.courtId,
+      senderNick: data.nick,
+      senderAvatar: data.avatarUrl || user.avatarUrl,
+      text: `⚽ Se ha apuntado para las ${data.targetTime}${data.notes ? ` ("${data.notes}")` : ''}`,
+      timestamp: Date.now(),
+      isSystem: true,
+    };
+    const updatedMessages = [...messages, sysMsg];
+    setMessages(updatedMessages);
+    saveStoredMessages(updatedMessages);
+
+    if (data.nick !== user.nick) {
+      const updatedUser = { ...user, nick: data.nick };
+      setUser(updatedUser);
+      saveUserProfile(updatedUser);
+    }
+  };
+
+  const handleJoinRequested = (data: {
+    sport: SportType;
+    targetTime: string;
+    nick: string;
+    avatarUrl?: string;
+    notes?: string;
+  }) => {
+    if (userActiveCommitment && selectedDate === getTodayDateString()) {
+      setPendingNewCommitment({
+        ...data,
+        courtId: selectedCourt.id,
+      });
+      return;
+    }
+
+    executeJoin({
+      ...data,
+      courtId: selectedCourt.id,
+    });
+  };
+
+  const handleConfirmCancel = (playerId: string) => {
+    const updatedPlayers = players.filter((p) => p.id !== playerId);
+    setPlayers(updatedPlayers);
+    saveStoredPlayers(updatedPlayers);
+
+    const newScore = Math.max(0, user.reliabilityScore - 2);
+    const updatedUser = { ...user, reliabilityScore: newScore };
+    setUser(updatedUser);
+    saveUserProfile(updatedUser);
+  };
+
+  const handleChangeTime = (playerId: string, newTime: string) => {
+    const updatedPlayers = players.map((p) => {
+      if (p.id === playerId) {
+        return { ...p, targetTime: newTime };
+      }
+      return p;
+    });
+    setPlayers(updatedPlayers);
+    saveStoredPlayers(updatedPlayers);
+  };
+
+  const handleConfirmGpsSuccess = (
+    playerId: string,
+    pointsDelta: number,
+    courtId: string
+  ) => {
+    const updatedPlayers = players.map((p) => {
+      if (p.id === playerId) {
+        return {
+          ...p,
+          status: 'confirmed' as const,
+          confirmedAt: Date.now(),
+          reliabilityScore: Math.max(0, p.reliabilityScore + pointsDelta),
+          courtAttendanceCount: (p.courtAttendanceCount || 0) + 1,
+        };
+      }
+      return p;
+    });
+
+    setPlayers(updatedPlayers);
+    saveStoredPlayers(updatedPlayers);
+
+    const currentCount = user.courtStats[courtId] || 0;
+    const updatedUser: UserProfile = {
+      ...user,
+      reliabilityScore: Math.max(0, user.reliabilityScore + pointsDelta),
+      courtStats: {
+        ...user.courtStats,
+        [courtId]: currentCount + 1,
+      },
+    };
+    setUser(updatedUser);
+    saveUserProfile(updatedUser);
+  };
+
+  const handleSendMessage = (msg: ChatMessage) => {
+    const updated = [...messages, msg];
+    setMessages(updated);
+    saveStoredMessages(updated);
+  };
+
+  const handleSendReport = (rep: Omit<ReportItem, 'id' | 'createdAt' | 'status'>) => {
+    const newReport: ReportItem = {
+      ...rep,
+      id: 'rep_' + Date.now(),
+      createdAt: Date.now(),
+      status: 'pendiente',
+    };
+    const updated = [newReport, ...reports];
+    setReports(updated);
+    saveStoredReports(updated);
+  };
+
+  const handleResolveReport = (reportId: string) => {
+    const updated = reports.filter((r) => r.id !== reportId);
+    setReports(updated);
+    saveStoredReports(updated);
+  };
+
+  const activeCommitmentCourt = userActiveCommitment
+    ? courts.find((c) => c.id === userActiveCommitment.courtId) || selectedCourt
+    : selectedCourt;
+
+  return (
+    <div className="min-h-screen bg-[#090b0e] text-zinc-100 flex flex-col pb-28">
+      {/* Navbar Superior */}
+      <Header
+        user={user}
+        onOpenInfo={() => setIsInfoOpen(true)}
+        onOpenProfile={() => setActiveTab('profile')}
+      />
+
+      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-3 space-y-4">
+        {/* ==================== TAB 1: EXPLORAR ==================== */}
+        {activeTab === 'explore' && (
+          <div className="space-y-4 animate-in fade-in duration-200">
+            {/* Header de Exploración: 7 Días, Modo Mapa/Lista, Deporte, Favs */}
+            <ExploreHeader
+              days={days7}
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+              activeSport={activeSport}
+              onSelectSport={setActiveSport}
+              viewMode={viewMode}
+              onSelectViewMode={setViewMode}
+              filterFavoritesOnly={filterFavoritesOnly}
+              onToggleFavoritesOnly={() => setFilterFavoritesOnly(!filterFavoritesOnly)}
+            />
+
+            {/* Aviso de Cooldown si ya confirmó recientemente */}
+            {isCooldownActive && selectedDate === getTodayDateString() && (
+              <div className="p-3 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-300">
+                <Clock className="w-4 h-4 text-[#10b981] shrink-0" />
+                <span>
+                  Has confirmado asistencia recientemente. Podrás apuntarte a otra pachanga en <strong>{cooldownRemainingHours} horas</strong>.
+                </span>
+              </div>
+            )}
+
+            {/* Vista MAPA vs Vista TARJETAS */}
+            {viewMode === 'map' ? (
+              <CourtMap
+                courts={visibleCourts}
+                selectedCourtId={selectedCourt.id}
+                onSelectCourt={setSelectedCourtId}
+                players={players.filter((p) => p.targetDate === selectedDate)}
+                onOpenAddCourt={() => setIsAddCourtOpen(true)}
+                onViewportChange={(center, zoom) => setMapViewport({ center, zoom })}
+              />
+            ) : (
+              <CourtSelector
+                courts={visibleCourts}
+                selectedCourtId={selectedCourt.id}
+                onSelectCourt={setSelectedCourtId}
+                players={players.filter((p) => p.targetDate === selectedDate)}
+                activeSport={activeSport}
+              />
+            )}
+
+            {/* Ficha Visual de la Cancha Seleccionada con Foto Real y botón Fav */}
+            <CourtHero
+              court={selectedCourt}
+              isFavorite={user.favoriteCourtIds.includes(selectedCourt.id)}
+              onToggleFavorite={() => handleToggleFavorite(selectedCourt.id)}
+            />
+
+            {/* Tablón de la Cancha Seleccionada */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <div className="flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-[#10b981]" />
+                  <span className="text-xs font-black uppercase tracking-widest text-zinc-300">
+                    QUIÉNES VAN // {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '')}
+                  </span>
+                </div>
+
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
+                  <Calendar className="w-3 h-3 text-[#10b981]" />
+                  {selectedDate === getTodayDateString() ? 'Hoy' : selectedDate}
+                </span>
+              </div>
+
+              {sortedPlayers.length === 0 ? (
+                <div className="py-10 px-4 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center space-y-3">
+                  <div className="w-14 h-14 rounded-2xl bg-zinc-900 flex items-center justify-center mx-auto text-3xl shadow-inner border border-zinc-800">
+                    {activeSport === 'futbol' ? '⚽' : activeSport === 'basket' ? '🏀' : '🔥'}
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black uppercase tracking-wider text-white">
+                      Nadie apuntado todavía para este día
+                    </h3>
+                    <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-1">
+                      Sé el primero en avisar a la gente del barrio para jugar una pachanga.
+                    </p>
+                  </div>
+                  <button
+                    disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
+                    onClick={() => setIsJoinOpen(true)}
+                    className="px-5 py-2.5 bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition active:scale-95 cursor-pointer disabled:opacity-50"
+                  >
+                    Apuntarme a {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '')}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {sortedPlayers.map((player) => (
+                    <PlayerCard
+                      key={player.id}
+                      player={player}
+                      courtName={selectedCourt.name}
+                      isCurrentUser={player.nick === user.nick}
+                      onConfirmAtLocation={(p) => setGpsModalTarget(p)}
+                      onOpenCancelModal={(p) => setCancelModalTarget(p)}
+                      onOpenInfo={() => setIsInfoOpen(true)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Espacio Publicitario */}
+            <div className="p-3.5 rounded-2xl bg-[#0c0f14] border border-dashed border-zinc-800 text-center space-y-1">
+              <div className="flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#10b981]">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>ESPACIO DE ANUNCIOS & PATROCINIO LOCAL</span>
+              </div>
+              <p className="text-xs text-zinc-200 font-bold">
+                ¿Tienes una tienda deportiva o club en Pamplona?
+              </p>
+              <p className="text-[10px] text-zinc-400 m-0">
+                Llega a cientos de deportistas de tu barrio. Aquí se sitúa el banner oficial.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAB 2: MIS CITAS & CHAT ==================== */}
+        {activeTab === 'commitments' && (
+          <div className="space-y-4 animate-in fade-in duration-200">
+            {/* Tarjeta de Compromiso Activo */}
+            {userActiveCommitment ? (
+              <div className="p-4 rounded-3xl bg-[#0c0f14] border-2 border-[#10b981] shadow-xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#10b981] text-black text-[10px] font-black uppercase tracking-wider">
+                    Tu Cita de Hoy
+                  </span>
+                  <span className="text-xs font-black text-white">
+                    {userActiveCommitment.sport === 'futbol' ? '⚽ Fútbol' : '🏀 Basket'}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-black text-white uppercase tracking-tight m-0">
+                    {activeCommitmentCourt.name}
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    {activeCommitmentCourt.neighborhood} • {activeCommitmentCourt.address}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800">
+                  <span className="text-xs text-zinc-300 font-bold flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-[#10b981]" />
+                    Hora prevista:
+                  </span>
+                  <span className="text-sm font-black text-[#10b981]">
+                    {userActiveCommitment.targetTime}
+                  </span>
+                </div>
+
+                {/* Botones de acción */}
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    onClick={() => setCancelModalTarget(userActiveCommitment)}
+                    className="w-1/2 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-750 text-zinc-300 text-xs font-bold transition border border-zinc-700 cursor-pointer"
+                  >
+                    Gestionar / Cancelar
+                  </button>
+
+                  <button
+                    onClick={() => setGpsModalTarget(userActiveCommitment)}
+                    className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-lg transition active:scale-95 cursor-pointer"
+                  >
+                    Confirmar en Pista (GPS)
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="py-10 px-4 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-zinc-900 flex items-center justify-center mx-auto text-3xl border border-zinc-800">
+                  📅
+                </div>
+                <div>
+                  <h3 className="text-sm font-black uppercase tracking-wider text-white">
+                    No tienes ningún compromiso activo hoy
+                  </h3>
+                  <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-1">
+                    Ve a la sección "Explorar", elige tu cancha preferida y apúntate con tu nick.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveTab('explore')}
+                  className="px-5 py-2.5 bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition active:scale-95 cursor-pointer"
+                >
+                  Explorar Canchas de Pamplona
+                </button>
+              </div>
+            )}
+
+            {/* Chat de Cancha */}
+            <CourtChat
+              courtId={userActiveCommitment ? userActiveCommitment.courtId : selectedCourt.id}
+              courtName={userActiveCommitment ? activeCommitmentCourt.name : selectedCourt.name}
+              user={user}
+              messages={messages}
+              onSendMessage={handleSendMessage}
+            />
+          </div>
+        )}
+
+        {/* ==================== TAB 3: PERFIL & DESARROLLADOR ==================== */}
+        {activeTab === 'profile' && (
+          <div className="animate-in fade-in duration-200">
+            <ProfileView
+              user={user}
+              courts={courts}
+              reports={reports}
+              onUpdateUser={(updated) => {
+                setUser(updated);
+                saveUserProfile(updated);
+              }}
+              onSendReport={handleSendReport}
+              onResolveReport={handleResolveReport}
+              onDeleteCourt={handleDeleteCourt}
+            />
+          </div>
+        )}
+      </main>
+
+      {/* Botón Flotante Inferior de Acción (Visible sólo en Explorar) */}
+      {activeTab === 'explore' && (
+        <div className="fixed bottom-14 inset-x-0 z-30 bg-[#090b0e]/95 backdrop-blur-md border-t border-zinc-800 p-2.5 shadow-xl">
+          <div className="max-w-xl mx-auto">
+            <button
+              disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
+              onClick={() => setIsJoinOpen(true)}
+              className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black text-sm uppercase tracking-wider shadow-xl shadow-[#10b981]/20 flex items-center justify-center gap-2 transition active:scale-98 cursor-pointer disabled:opacity-50"
+            >
+              <Plus className="w-5 h-5 stroke-[3]" />
+              <span>Me apunto a {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '')}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Barra de Navegación Inferior (3 Pestañas) */}
+      <BottomNav
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        hasActiveCommitment={Boolean(userActiveCommitment)}
+      />
+
+      {/* Modales */}
+      <JoinModal
+        isOpen={isJoinOpen}
+        onClose={() => setIsJoinOpen(false)}
+        court={selectedCourt}
+        defaultSport={activeSport === 'all' ? 'futbol' : activeSport}
+        user={user}
+        onJoin={handleJoinRequested}
+      />
+
+      {pendingNewCommitment && userActiveCommitment && (
+        <ReplaceModal
+          isOpen={true}
+          onClose={() => setPendingNewCommitment(null)}
+          existingCommitment={userActiveCommitment}
+          existingCourt={activeCommitmentCourt}
+          newCourt={courts.find((c) => c.id === pendingNewCommitment.courtId) || selectedCourt}
+          newTime={pendingNewCommitment.targetTime}
+          onConfirmReplace={() => {
+            executeJoin(pendingNewCommitment);
+            setPendingNewCommitment(null);
+          }}
+        />
+      )}
+
+      {cancelModalTarget && (
+        <CancelModal
+          isOpen={true}
+          onClose={() => setCancelModalTarget(null)}
+          player={cancelModalTarget}
+          court={courts.find((c) => c.id === cancelModalTarget.courtId) || selectedCourt}
+          onConfirmCancel={handleConfirmCancel}
+          onChangeTime={handleChangeTime}
+        />
+      )}
+
+      {isAddCourtOpen && (
+        <AddCourtModal
+          isOpen={true}
+          onClose={() => setIsAddCourtOpen(false)}
+          user={user}
+          onAddCourt={handleAddCourt}
+          initialCenter={mapViewport.center}
+          initialZoom={mapViewport.zoom}
+        />
+      )}
+
+      <InfoModal
+        isOpen={isInfoOpen}
+        onClose={() => setIsInfoOpen(false)}
+      />
+
+      {gpsModalTarget && (
+        <GpsModal
+          isOpen={true}
+          onClose={() => setGpsModalTarget(null)}
+          player={gpsModalTarget}
+          court={courts.find((c) => c.id === gpsModalTarget.courtId) || selectedCourt}
+          onConfirmSuccess={handleConfirmGpsSuccess}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;

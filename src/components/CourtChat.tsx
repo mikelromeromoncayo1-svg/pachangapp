@@ -1,0 +1,210 @@
+import React, { useState, useRef, useEffect } from 'react';
+import type { ChatMessage, UserProfile } from '../types';
+import { cleanChatMessage } from '../utils/storage';
+import { Send, AlertCircle, ShieldCheck } from 'lucide-react';
+
+interface CourtChatProps {
+  courtId: string;
+  courtName: string;
+  user: UserProfile;
+  messages: ChatMessage[];
+  onSendMessage: (msg: ChatMessage) => void;
+}
+
+const QUICK_CHIPS = [
+  '¡Llevo balón! 🏀',
+  '¡Ya estoy en la pista! 📍',
+  'Llego en 10 min ⏱️',
+  '¿Cuántos somos para jugar? 👥',
+  'Busco pareja para 3x3 🔥',
+];
+
+export const CourtChat: React.FC<CourtChatProps> = ({
+  courtId,
+  courtName,
+  user,
+  messages,
+  onSendMessage,
+}) => {
+  const [inputText, setInputText] = useState('');
+  const [warning, setWarning] = useState<string | null>(null);
+  const lastSendTimeRef = useRef<number>(0);
+  const chatBottomRef = useRef<HTMLDivElement>(null);
+
+  // Filtrar mensajes de esta cancha
+  const courtMessages = messages.filter((m) => m.courtId === courtId);
+
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [courtMessages.length]);
+
+  const handleSend = (textToSend?: string) => {
+    const raw = textToSend || inputText;
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+
+    // Limitador anti-spam: 1.5s entre mensajes
+    const now = Date.now();
+    if (now - lastSendTimeRef.current < 1500) {
+      setWarning('Por favor, no spamees. Espera un momento antes de volver a escribir.');
+      return;
+    }
+    lastSendTimeRef.current = now;
+
+    // Filtro de lenguaje respetuoso
+    const { cleanText, hadProfanity } = cleanChatMessage(trimmed);
+
+    if (hadProfanity) {
+      setWarning('Aviso de moderación: Se ha filtrado lenguaje ofensivo. En la cancha se juega limpio y con respeto.');
+    } else {
+      setWarning(null);
+    }
+
+    const newMessage: ChatMessage = {
+      id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+      courtId,
+      senderNick: user.nick,
+      senderAvatar: user.avatarUrl,
+      text: cleanText,
+      timestamp: Date.now(),
+    };
+
+    onSendMessage(newMessage);
+    if (!textToSend) setInputText('');
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  return (
+    <div className="rounded-3xl bg-zinc-900 border border-zinc-800 shadow-xl overflow-hidden flex flex-col h-[420px]">
+      {/* Header del Chat */}
+      <div className="p-3.5 bg-zinc-950/80 border-b border-zinc-800 flex items-center justify-between">
+        <div>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-xs font-black uppercase tracking-wider text-white m-0">
+              Chat de Cancha // {courtName.replace('Pistas de ', '').replace('Canchas de ', '')}
+            </h3>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          </div>
+          <p className="text-[10px] text-zinc-400 font-medium m-0 mt-0.5">
+            Coordina partidillos, balones y llegadas
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1 text-[10px] font-bold text-zinc-400 px-2 py-1 rounded-lg bg-zinc-800/80 border border-zinc-700">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#10b981]" />
+          <span>Filtro anti-spam</span>
+        </div>
+      </div>
+
+      {/* Lista de mensajes */}
+      <div className="flex-1 p-3.5 overflow-y-auto space-y-2.5">
+        {courtMessages.length === 0 ? (
+          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-zinc-500">
+            <span className="text-2xl mb-1">💬</span>
+            <span className="text-xs font-bold text-zinc-400">
+              No hay mensajes todavía en esta cancha
+            </span>
+            <span className="text-[11px] text-zinc-500 mt-0.5">
+              ¡Di hola o pulsa un botón rápido abajo para animar la pachanga!
+            </span>
+          </div>
+        ) : (
+          courtMessages.map((msg) => {
+            const isMe = msg.senderNick === user.nick;
+            const timeStr = new Date(msg.timestamp).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            });
+
+            return (
+              <div
+                key={msg.id}
+                className={`flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'}`}
+              >
+                {!isMe && (
+                  <div className="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-sm shrink-0 overflow-hidden">
+                    {msg.senderAvatar && msg.senderAvatar.length > 4 ? (
+                      <img src={msg.senderAvatar} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      msg.senderAvatar || '⚽'
+                    )}
+                  </div>
+                )}
+
+                <div
+                  className={`max-w-[80%] rounded-2xl px-3 py-2 text-xs shadow-md ${
+                    isMe
+                      ? 'bg-[#10b981] text-black font-semibold rounded-br-none'
+                      : 'bg-zinc-800 text-zinc-100 rounded-bl-none border border-zinc-700'
+                  }`}
+                >
+                  {!isMe && (
+                    <span className="text-[10px] font-black uppercase text-[#10b981] block mb-0.5">
+                      {msg.senderNick}
+                    </span>
+                  )}
+                  <p className="m-0 leading-relaxed break-words">{msg.text}</p>
+                  <span
+                    className={`text-[9px] block text-right mt-1 font-bold ${
+                      isMe ? 'text-black/60' : 'text-zinc-500'
+                    }`}
+                  >
+                    {timeStr}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        )}
+        <div ref={chatBottomRef} />
+      </div>
+
+      {/* Alerta de moderación / anti-spam */}
+      {warning && (
+        <div className="px-3 py-1.5 bg-amber-500/10 border-t border-amber-500/20 text-amber-300 text-[10px] flex items-center gap-1.5">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+          <span>{warning}</span>
+        </div>
+      )}
+
+      {/* Botones de mensajes rápidos */}
+      <div className="px-3 py-1.5 bg-zinc-950/60 border-t border-zinc-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {QUICK_CHIPS.map((chip) => (
+          <button
+            key={chip}
+            type="button"
+            onClick={() => handleSend(chip)}
+            className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-zinc-300 text-[10px] font-bold whitespace-nowrap border border-zinc-700 transition cursor-pointer active:scale-95 shrink-0"
+          >
+            {chip}
+          </button>
+        ))}
+      </div>
+
+      {/* Input box */}
+      <div className="p-2.5 bg-zinc-950/90 border-t border-zinc-800 flex items-center gap-2">
+        <input
+          type="text"
+          value={inputText}
+          onChange={(e) => setInputText(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Escribe un mensaje para la cancha..."
+          className="flex-1 px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-[#10b981]"
+        />
+        <button
+          type="button"
+          onClick={() => handleSend()}
+          className="p-2 rounded-xl bg-[#10b981] hover:bg-[#34d399] text-black transition cursor-pointer active:scale-95 shrink-0"
+        >
+          <Send className="w-4 h-4 stroke-[2.5]" />
+        </button>
+      </div>
+    </div>
+  );
+};

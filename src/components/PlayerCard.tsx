@@ -1,0 +1,150 @@
+import React from 'react';
+import type { PlayerRecord } from '../types';
+import { CheckCircle2, Clock, Award, Flame, Info, MessageSquare, XCircle } from 'lucide-react';
+
+interface PlayerCardProps {
+  player: PlayerRecord;
+  courtName: string;
+  isCurrentUser: boolean;
+  onConfirmAtLocation: (player: PlayerRecord) => void;
+  onOpenCancelModal?: (player: PlayerRecord) => void;
+  onOpenInfo: () => void;
+}
+
+export const PlayerCard: React.FC<PlayerCardProps> = ({
+  player,
+  isCurrentUser,
+  onConfirmAtLocation,
+  onOpenCancelModal,
+  onOpenInfo,
+}) => {
+  const isConfirmed = player.status === 'confirmed';
+
+  return (
+    <div
+      className={`p-3.5 rounded-2xl border transition-all ${
+        isConfirmed
+          ? 'bg-gradient-to-r from-[#0c1410] to-[#0f1914] border-[#10b981]/40 shadow-lg shadow-[#10b981]/5'
+          : 'bg-[#0c0f14] border-zinc-800/80 hover:border-zinc-700'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        {/* Left: Avatar & Nick */}
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            {player.avatarUrl && player.avatarUrl.length > 4 ? (
+              <img
+                src={player.avatarUrl}
+                alt={player.nick}
+                className={`w-12 h-12 rounded-2xl object-cover border-2 ${
+                  isConfirmed ? 'border-[#10b981]' : 'border-zinc-700'
+                }`}
+              />
+            ) : (
+              <div
+                className={`w-12 h-12 rounded-2xl bg-zinc-800 border-2 flex items-center justify-center text-2xl ${
+                  isConfirmed ? 'border-[#10b981]' : 'border-zinc-700'
+                }`}
+              >
+                {player.avatarUrl || (player.sport === 'futbol' ? '⚽' : '🏀')}
+              </div>
+            )}
+
+            {/* Sport Indicator Mini Badge */}
+            <span className="absolute -bottom-1 -right-1 text-xs bg-black rounded-lg px-1 py-0.5 border border-zinc-700 font-bold">
+              {player.sport === 'futbol' ? '⚽' : '🏀'}
+            </span>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-black text-white text-sm uppercase tracking-wide">
+                {player.nick}
+              </span>
+              {isCurrentUser && (
+                <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#10b981] text-black">
+                  TÚ
+                </span>
+              )}
+            </div>
+
+            {/* Badges de Reputación y Asistencias */}
+            <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
+              {/* Puntos de Fiabilidad */}
+              <button
+                type="button"
+                onClick={onOpenInfo}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[#10b981] border border-zinc-700 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
+                title="Puntos de fiabilidad (pulsa para info)"
+              >
+                <Flame className="w-3 h-3 fill-[#10b981]" />
+                <span>{player.reliabilityScore} PTS</span>
+                <Info className="w-2.5 h-2.5 opacity-60 ml-0.5" />
+              </button>
+
+              {/* Asistencias en esta Cancha */}
+              <button
+                type="button"
+                onClick={onOpenInfo}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
+                title="Veces confirmadas jugadas en esta cancha"
+              >
+                <Award className="w-3 h-3 text-[#10b981]" />
+                <span>{player.courtAttendanceCount} JUGADOS AQUÍ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Estado & Hora */}
+        <div className="text-right flex flex-col items-end">
+          {isConfirmed ? (
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#10b981] text-black text-xs font-black uppercase tracking-wider shadow-sm">
+              <CheckCircle2 className="w-3.5 h-3.5 text-black" />
+              <span>EN PISTA</span>
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-900 text-zinc-200 border border-zinc-700 text-xs font-black tracking-wider">
+              <Clock className="w-3.5 h-3.5 text-[#10b981]" />
+              <span>{player.targetTime}</span>
+            </div>
+          )}
+
+          <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mt-1">
+            {isConfirmed ? 'Confirmado GPS' : 'Comprometido'}
+          </span>
+        </div>
+      </div>
+
+      {/* Notas / Mensaje adicional */}
+      {player.notes && (
+        <div className="mt-2.5 text-xs text-zinc-300 bg-black/50 px-3 py-2 rounded-xl border border-zinc-800 flex items-start gap-2">
+          <MessageSquare className="w-3.5 h-3.5 text-[#10b981] shrink-0 mt-0.5" />
+          <span className="font-medium">"{player.notes}"</span>
+        </div>
+      )}
+
+      {/* Barra de acción para el usuario actual si aún no ha confirmado en el sitio */}
+      {isCurrentUser && !isConfirmed && (
+        <div className="mt-3 pt-2.5 border-t border-zinc-800 flex items-center justify-between gap-2">
+          <button
+            onClick={() => onOpenCancelModal && onOpenCancelModal(player)}
+            className="px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-750 text-zinc-400 hover:text-white font-bold text-xs rounded-xl border border-zinc-700 transition cursor-pointer flex items-center gap-1"
+            title="Cancelar o cambiar hora de tu cita"
+          >
+            <XCircle className="w-3.5 h-3.5 text-zinc-400" />
+            <span>Gestionar / Cancelar</span>
+          </button>
+
+          <button
+            onClick={() => onConfirmAtLocation(player)}
+            className="px-3.5 py-1.5 bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-md transition active:scale-95 cursor-pointer flex items-center gap-1.5"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            Confirmar en pista (GPS)
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
