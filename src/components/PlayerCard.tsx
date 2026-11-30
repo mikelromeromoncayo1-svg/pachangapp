@@ -77,7 +77,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[#10b981] border border-zinc-700 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
                 title="Puntos de fiabilidad (pulsa para info)"
               >
-                <Flame className="w-3 h-3 fill-[#10b981]" />
+                <Flame className="w-3 h-3 fill-[#f97316] text-[#f97316]" />
                 <span>{player.reliabilityScore} PTS</span>
                 <Info className="w-2.5 h-2.5 opacity-60 ml-0.5" />
               </button>

@@ -47,7 +47,7 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
   return (
     <div className="relative rounded-3xl overflow-hidden border border-zinc-800 bg-[#0c0f14] shadow-2xl">
       {/* Background Court Photo with athletic gradient overlay */}
-      <div className="relative h-48 sm:h-56 w-full overflow-hidden">
+      <div className="court-hero-photo relative h-48 sm:h-56 w-full overflow-hidden">
         <img
           src={court.photoUrl}
           alt={court.name}

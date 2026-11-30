@@ -56,8 +56,27 @@ import {
 } from './utils/supabase';
 
 const STORAGE_ACTIVE_TAB_KEY = 'pachangapp_active_tab_v1';
+const STORAGE_THEME_KEY = 'pachangapp_theme_v1';
 
 export function App() {
+  // Modo Día / Noche persistido en localStorage
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY);
+      return saved === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('light', theme === 'light');
+    try {
+      localStorage.setItem(STORAGE_THEME_KEY, theme);
+    } catch {}
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   // Estado de navegación con persistencia en localStorage para no perder la pestaña al apagar pantalla
   const [activeTab, setActiveTabState] = useState<ActiveTab>(() => {
     try {
@@ -502,6 +521,8 @@ export function App() {
       {/* Navbar Superior */}
       <Header
         user={user}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onOpenInfo={() => setIsInfoOpen(true)}
         onOpenProfile={() => setActiveTab('profile')}
       />

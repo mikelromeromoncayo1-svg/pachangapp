@@ -82,7 +82,7 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
 
               {confirmedCount > 0 ? (
                 <span className="text-[9px] text-[#10b981] font-black uppercase mt-1.5 flex items-center gap-1">
-                  <Zap className="w-2.5 h-2.5 fill-[#10b981]" />
+                  <Zap className="w-2.5 h-2.5 fill-[#f97316] text-[#f97316]" />
                   {confirmedCount} en pista
                 </span>
               ) : (

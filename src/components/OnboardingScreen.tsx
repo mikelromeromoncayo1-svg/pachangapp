@@ -67,7 +67,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
               />
               <path
                 d="M14.5 5L8.5 16.5H13.5L10.5 27L19 14.5H14L17 5H14.5Z"
-                fill="#ffffff"
+                fill="#f97316"
                 stroke="#090b0e"
                 strokeWidth="0.8"
                 strokeLinejoin="round"

@@ -1,7 +1,145 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
-    @apply bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-slate-950;
+  :root {
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    --bg-app: #080a0d;
+    --bg-surface: #0f1318;
+    --bg-elevated: #151a22;
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
   }
+
+  html.light {
+    --bg-app: #f3f5f8;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f8fafc;
+    --border-hairline: rgba(15, 23, 42, 0.08);
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Micro-interacciones táctiles en botones y enlaces */
+button,
+a {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity, filter;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Ocultar scrollbars en carrusel horizontal */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==================== MODO DÍA (LIGHT MODE) REFINADO ==================== */
+html.light .min-h-screen.bg-\[\#090b0e\],
+html.light .bg-\[\#090b0e\],
+html.light .bg-\[\#090b0e\]\/95 {
+  background-color: var(--bg-app) !important;
+  color: var(--text-primary) !important;
+}
+
+html.light header.bg-\[\#090b0e\]\/95,
+html.light nav.bg-\[\#090b0e\]\/95,
+html.light .fixed.bg-\[\#090b0e\]\/95 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(16px);
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light .bg-\[\#0c0f14\],
+html.light .bg-\[\#0f1318\],
+html.light .bg-zinc-900,
+html.light .bg-zinc-950,
+html.light .bg-zinc-950\/80,
+html.light .bg-zinc-950\/90,
+html.light .bg-slate-900,
+html.light .bg-slate-800 {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+html.light .bg-zinc-800,
+html.light .bg-zinc-800\/80,
+html.light .bg-zinc-800\/90 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-black\/50 {
+  background-color: #f8fafc !important;
+}
+
+html.light .border-zinc-800,
+html.light .border-zinc-800\/80,
+html.light .border-zinc-700,
+html.light .border-zinc-700\/60,
+html.light .border-slate-700 {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light .text-white:not(.keep-white),
+html.light .text-zinc-100,
+html.light .text-zinc-200,
+html.light .text-slate-100 {
+  color: #0f172a !important;
+}
+
+html.light .text-zinc-300,
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-zinc-400,
+html.light .text-zinc-500,
+html.light .text-slate-400 {
+  color: #64748b !important;
+}
+
+/* Mantener blanco sobre fotos oscuras del hero de cancha */
+html.light .court-hero-photo .text-white {
+  color: #ffffff !important;
+}
+html.light .court-hero-photo .text-zinc-300 {
+  color: #e2e8f0 !important;
+}
+html.light .court-hero-photo .bg-black\/80,
+html.light .court-hero-photo .bg-black\/70 {
+  background-color: rgba(9, 11, 14, 0.78) !important;
+  color: #ffffff !important;
+}
+html.light .court-hero-photo .bg-black\/70 .text-zinc-300,
+html.light .court-hero-photo .bg-black\/70 span {
+  color: #f8fafc !important;
+}
+
+/* Mantener texto oscuro legible dentro de botones verdes/ámbar */
+html.light .bg-\[\#10b981\],
+html.light .bg-amber-400 {
+  color: #090b0e !important;
 }
