@@ -123,81 +123,6 @@ export function saveStoredCourts(courts: Court[]): void {
 }
 
 // Jugadores
-const DEFAULT_PLAYERS: PlayerRecord[] = [
-  {
-    id: 'demo-1',
-    nick: 'Mikel_Basket',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    courtId: 'biurdana',
-    sport: 'basket',
-    targetTime: '17:30',
-    targetDate: getTodayDateString(),
-    timestamp: Date.now() - 30 * 60 * 1000,
-    status: 'confirmed',
-    confirmedAt: Date.now() - 15 * 60 * 1000,
-    reliabilityScore: 125,
-    courtAttendanceCount: 14,
-    notes: 'Llevo balón Spalding y somos 2 para 3x3',
-  },
-  {
-    id: 'demo-2',
-    nick: 'Iñaki_Gol',
-    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    courtId: 'biurdana',
-    sport: 'futbol',
-    targetTime: '18:00',
-    targetDate: getTodayDateString(),
-    timestamp: Date.now() - 15 * 60 * 1000,
-    status: 'committed',
-    reliabilityScore: 98,
-    courtAttendanceCount: 8,
-    notes: 'Buscamos portero y 2 jugadores',
-  },
-  {
-    id: 'demo-3',
-    nick: 'Sara_Triple',
-    avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-    courtId: 'mendillorri',
-    sport: 'basket',
-    targetTime: '18:15',
-    targetDate: getTodayDateString(),
-    timestamp: Date.now() - 20 * 60 * 1000,
-    status: 'committed',
-    reliabilityScore: 110,
-    courtAttendanceCount: 19,
-    notes: 'Para partidillo mixto',
-  },
-  {
-    id: 'demo-4',
-    nick: 'Aitor_9',
-    avatarUrl: '',
-    courtId: 'mendillorri',
-    sport: 'futbol',
-    targetTime: '17:00',
-    targetDate: getTodayDateString(),
-    timestamp: Date.now() - 45 * 60 * 1000,
-    status: 'confirmed',
-    confirmedAt: Date.now() - 20 * 60 * 1000,
-    reliabilityScore: 85,
-    courtAttendanceCount: 5,
-    notes: 'Pachanga rápida de futbito',
-  },
-  {
-    id: 'demo-5',
-    nick: 'Rubén_SanJorge',
-    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-    courtId: 'cuatrovientos',
-    sport: 'futbol',
-    targetTime: '18:30',
-    targetDate: getTodayDateString(),
-    timestamp: Date.now() - 10 * 60 * 1000,
-    status: 'committed',
-    reliabilityScore: 140,
-    courtAttendanceCount: 22,
-    notes: 'Siempre jugamos aquí los viernes',
-  },
-];
-
 export function filterValidPlayers(list: PlayerRecord[]): PlayerRecord[] {
   const today = getTodayDateString();
   return list.filter((p) => {
@@ -274,28 +199,6 @@ export function saveUserProfile(profile: UserProfile): void {
 }
 
 // Buzón de Reportes para Desarrollador
-const INITIAL_REPORTS: ReportItem[] = [
-  {
-    id: 'rep-1',
-    userId: 'usr-demo-1',
-    userNick: 'Aitor_9',
-    courtId: 'mendillorri',
-    category: 'cancha_rota',
-    message: 'Una de las redes de la canasta de Mendillorri está suelta, pero el aro y el tablero están bien.',
-    createdAt: Date.now() - 3600 * 1000 * 4,
-    status: 'pendiente',
-  },
-  {
-    id: 'rep-2',
-    userId: 'usr-demo-2',
-    userNick: 'Sara_Triple',
-    category: 'sugerencia',
-    message: '¿Podríais añadir las canchas de Iturrama cerca del polideportivo? Suele haber mucha gente.',
-    createdAt: Date.now() - 3600 * 1000 * 12,
-    status: 'pendiente',
-  },
-];
-
 export function loadStoredReports(): ReportItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_REPORTS_KEY);
@@ -314,34 +217,7 @@ export function saveStoredReports(reports: ReportItem[]): void {
   }
 }
 
-// Chat de Canchas (con mensajes de prueba realistas de Pamplona)
-const DEFAULT_MESSAGES: ChatMessage[] = [
-  {
-    id: 'msg-1',
-    courtId: 'biurdana',
-    senderNick: 'Mikel_Basket',
-    senderAvatar: '⚡',
-    text: '¡Buenas! Vamos a estar en Biurdana desde las 17:30 con balón para echar un 3x3.',
-    timestamp: Date.now() - 40 * 60 * 1000,
-  },
-  {
-    id: 'msg-2',
-    courtId: 'biurdana',
-    senderNick: 'Iñaki_Gol',
-    senderAvatar: '⚽',
-    text: 'A las 18:00 nos ponemos en la pista de fútbol sala. Traed botas de suela plana.',
-    timestamp: Date.now() - 25 * 60 * 1000,
-  },
-  {
-    id: 'msg-3',
-    courtId: 'mendillorri',
-    senderNick: 'Sara_Triple',
-    senderAvatar: '🏀',
-    text: '¿Alguien para echar unas canastas en Mendillorri sobre las 18:15?',
-    timestamp: Date.now() - 15 * 60 * 1000,
-  },
-];
-
+// Chat de Canchas
 export function loadStoredMessages(): ChatMessage[] {
   try {
     const raw = localStorage.getItem(STORAGE_MESSAGES_KEY);
