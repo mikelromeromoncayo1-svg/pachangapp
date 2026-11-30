@@ -3,6 +3,7 @@ import type { Court, PlayerRecord, SportType, UserProfile, ReportItem, ChatMessa
 import {
   loadStoredPlayers,
   saveStoredPlayers,
+  filterValidPlayers,
   hasRegisteredProfile,
   loadUserProfile,
   saveUserProfile,
@@ -182,8 +183,9 @@ export function App() {
         courts.forEach((c) => upsertCloudCourt(c));
       }
       if (cPlayers) {
-        setPlayers(cPlayers);
-        saveStoredPlayers(cPlayers);
+        const validCloud = filterValidPlayers(cPlayers);
+        setPlayers(validCloud);
+        saveStoredPlayers(validCloud);
       }
       if (cMessages) {
         setMessages(cMessages);
@@ -202,8 +204,9 @@ export function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, () => {
         fetchCloudPlayers().then((d) => {
           if (d) {
-            setPlayers(d);
-            saveStoredPlayers(d);
+            const validCloud = filterValidPlayers(d);
+            setPlayers(validCloud);
+            saveStoredPlayers(validCloud);
           }
         });
       })
@@ -806,17 +809,17 @@ export function App() {
         )}
       </main>
 
-      {/* Botón Flotante Inferior de Acción (Visible sólo en Explorar) */}
+      {/* Botón Flotante Minimalista de Acción (Visible sólo en Explorar) */}
       {activeTab === 'explore' && (
-        <div className="fixed bottom-14 inset-x-0 z-30 bg-[#090b0e]/95 backdrop-blur-md border-t border-zinc-800 p-2.5 shadow-xl">
+        <div className="fixed bottom-[68px] inset-x-0 z-30 px-4 pointer-events-none">
           <div className="max-w-xl mx-auto">
             <button
               disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
               onClick={() => setIsJoinOpen(true)}
-              className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black text-sm uppercase tracking-wider shadow-xl shadow-[#10b981]/20 flex items-center justify-center gap-2 transition active:scale-98 cursor-pointer disabled:opacity-50"
+              className="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#10b981] to-emerald-500 hover:brightness-110 text-black font-display font-black text-sm uppercase tracking-wider shadow-2xl shadow-[#10b981]/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Plus className="w-5 h-5 stroke-[3]" />
-              <span>Me apunto a {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '')}</span>
+              <span>Me apunto a {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}</span>
             </button>
           </div>
         </div>

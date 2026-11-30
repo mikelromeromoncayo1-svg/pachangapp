@@ -2,11 +2,11 @@ import type { Court, PlayerRecord, UserProfile, ReportItem, ChatMessage } from '
 import { INITIAL_COURTS } from '../data/courts';
 import { isExpired } from './geo';
 
-const STORAGE_PLAYERS_KEY = 'pachangapp_players_v2';
+const STORAGE_PLAYERS_KEY = 'pachangapp_players_v3';
 const STORAGE_PROFILE_KEY = 'pachangapp_profile_v2';
 const STORAGE_COURTS_KEY = 'pachangapp_courts_v3';
-const STORAGE_REPORTS_KEY = 'pachangapp_reports_v2';
-const STORAGE_MESSAGES_KEY = 'pachangapp_messages_v2';
+const STORAGE_REPORTS_KEY = 'pachangapp_reports_v3';
+const STORAGE_MESSAGES_KEY = 'pachangapp_messages_v3';
 
 export function getTodayDateString(): string {
   const d = new Date();
@@ -198,25 +198,26 @@ const DEFAULT_PLAYERS: PlayerRecord[] = [
   },
 ];
 
+export function filterValidPlayers(list: PlayerRecord[]): PlayerRecord[] {
+  const today = getTodayDateString();
+  return list.filter((p) => {
+    if (p.targetDate === today) {
+      return !isExpired(p.targetTime, p.targetDate);
+    }
+    return p.targetDate > today;
+  });
+}
+
 export function loadStoredPlayers(): PlayerRecord[] {
   try {
     const raw = localStorage.getItem(STORAGE_PLAYERS_KEY);
     if (!raw) {
-      saveStoredPlayers(DEFAULT_PLAYERS);
-      return DEFAULT_PLAYERS;
+      return [];
     }
     const players: PlayerRecord[] = JSON.parse(raw);
-    const valid = players.filter((p) => {
-      // Si es hoy, chequeamos expiración
-      if (p.targetDate === getTodayDateString()) {
-        return !isExpired(p.targetTime, p.targetDate);
-      }
-      // Si es fecha futura, es válido
-      return p.targetDate >= getTodayDateString();
-    });
-    return valid;
+    return filterValidPlayers(players);
   } catch {
-    return DEFAULT_PLAYERS;
+    return [];
   }
 }
 
@@ -298,13 +299,10 @@ const INITIAL_REPORTS: ReportItem[] = [
 export function loadStoredReports(): ReportItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_REPORTS_KEY);
-    if (!raw) {
-      saveStoredReports(INITIAL_REPORTS);
-      return INITIAL_REPORTS;
-    }
+    if (!raw) return [];
     return JSON.parse(raw);
   } catch {
-    return INITIAL_REPORTS;
+    return [];
   }
 }
 
@@ -347,13 +345,10 @@ const DEFAULT_MESSAGES: ChatMessage[] = [
 export function loadStoredMessages(): ChatMessage[] {
   try {
     const raw = localStorage.getItem(STORAGE_MESSAGES_KEY);
-    if (!raw) {
-      saveStoredMessages(DEFAULT_MESSAGES);
-      return DEFAULT_MESSAGES;
-    }
+    if (!raw) return [];
     return JSON.parse(raw);
   } catch {
-    return DEFAULT_MESSAGES;
+    return [];
   }
 }
 

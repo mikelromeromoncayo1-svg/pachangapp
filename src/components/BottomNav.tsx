@@ -15,55 +15,52 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   hasActiveCommitment,
 }) => {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-[#090b0e]/95 backdrop-blur-lg border-t border-zinc-800 shadow-2xl">
-      <div className="max-w-xl mx-auto flex items-center justify-around py-2 px-3">
-        {/* Tab 1: Explorar */}
+    <nav className="fixed bottom-0 inset-x-0 z-40 bg-[#090b0e]/95 backdrop-blur-xl border-t border-zinc-800/80">
+      <div className="max-w-xl mx-auto flex items-center justify-around py-1.5 px-4">
         <button
           type="button"
           onClick={() => onSelectTab('explore')}
-          className={`flex flex-col items-center justify-center py-1.5 px-4 rounded-2xl transition cursor-pointer ${
+          className={`flex flex-col items-center justify-center py-1.5 px-5 rounded-2xl cursor-pointer ${
             activeTab === 'explore'
-              ? 'text-[#10b981] scale-105'
+              ? 'text-[#10b981]'
               : 'text-zinc-400 hover:text-white'
           }`}
         >
-          <Compass className="w-5 h-5 stroke-[2.5]" />
-          <span className="text-[10px] font-black uppercase tracking-wider mt-1">
+          <Compass className={`w-5 h-5 ${activeTab === 'explore' ? 'stroke-[2.6]' : 'stroke-[2]'}`} />
+          <span className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
             Explorar
           </span>
         </button>
 
-        {/* Tab 2: Mis Citas & Chat */}
         <button
           type="button"
           onClick={() => onSelectTab('commitments')}
-          className={`relative flex flex-col items-center justify-center py-1.5 px-4 rounded-2xl transition cursor-pointer ${
+          className={`relative flex flex-col items-center justify-center py-1.5 px-5 rounded-2xl cursor-pointer ${
             activeTab === 'commitments'
-              ? 'text-[#10b981] scale-105'
+              ? 'text-[#10b981]'
               : 'text-zinc-400 hover:text-white'
           }`}
         >
           {hasActiveCommitment && (
-            <span className="absolute top-1 right-3 w-2.5 h-2.5 rounded-full bg-[#10b981] animate-ping" />
+            <span className="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-[#f97316] animate-ping" />
           )}
-          <CalendarCheck className="w-5 h-5 stroke-[2.5]" />
-          <span className="text-[10px] font-black uppercase tracking-wider mt-1">
+          <CalendarCheck className={`w-5 h-5 ${activeTab === 'commitments' ? 'stroke-[2.6]' : 'stroke-[2]'}`} />
+          <span className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
             Mis Citas
           </span>
         </button>
 
-        {/* Tab 3: Perfil */}
         <button
           type="button"
           onClick={() => onSelectTab('profile')}
-          className={`flex flex-col items-center justify-center py-1.5 px-4 rounded-2xl transition cursor-pointer ${
+          className={`flex flex-col items-center justify-center py-1.5 px-5 rounded-2xl cursor-pointer ${
             activeTab === 'profile'
-              ? 'text-[#10b981] scale-105'
+              ? 'text-[#10b981]'
               : 'text-zinc-400 hover:text-white'
           }`}
         >
-          <User className="w-5 h-5 stroke-[2.5]" />
-          <span className="text-[10px] font-black uppercase tracking-wider mt-1">
+          <User className={`w-5 h-5 ${activeTab === 'profile' ? 'stroke-[2.6]' : 'stroke-[2]'}`} />
+          <span className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
             Perfil
           </span>
         </button>

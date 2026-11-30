@@ -18,17 +18,18 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
   activeSport,
 }) => {
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <div className="flex items-center justify-between px-1">
-        <span className="text-[11px] font-black uppercase tracking-widest text-zinc-400">
-          SELECCIONAR CANCHA
+        <span className="font-display text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+          Canchas en Pamplona
         </span>
-        <span className="text-[11px] font-black text-[#10b981]">
-          {courts.length} CANCHAS
+        <span className="text-[11px] font-extrabold text-[#10b981]">
+          {courts.length} disponibles
         </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      {/* Carrusel horizontal limpio con snap (sin cortar nombres) */}
+      <div className="flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
         {courts.map((court) => {
           const isSelected = court.id === selectedCourtId;
           const courtPlayers = players.filter((p) => {
@@ -49,47 +50,54 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
             <button
               key={court.id}
               onClick={() => onSelectCourt(court.id)}
-              className={`group relative flex flex-col p-2.5 rounded-2xl border text-left transition-all cursor-pointer overflow-hidden ${
+              className={`group snap-start relative flex flex-col min-w-[200px] sm:min-w-[215px] rounded-3xl text-left transition-all cursor-pointer overflow-hidden ${
                 isSelected
-                  ? 'bg-[#0f1318] border-[#10b981] shadow-xl shadow-[#10b981]/15 ring-2 ring-[#10b981]/30'
-                  : 'bg-[#0c0f14] border-zinc-800 hover:border-zinc-700 hover:bg-[#12161e]'
+                  ? 'bg-[#0f1318] ring-2 ring-[#10b981] shadow-xl shadow-[#10b981]/15'
+                  : 'bg-[#0c0f14] border border-zinc-800/70 hover:border-zinc-700'
               }`}
             >
-              {/* Thumbnail preview con la foto real */}
-              <div className="relative h-16 w-full rounded-xl overflow-hidden mb-2 bg-zinc-800 border border-zinc-700/60">
+              {/* Imagen limpia con gradiente sutil */}
+              <div className="court-hero-photo relative h-24 w-full overflow-hidden bg-zinc-900">
                 <img
                   src={court.photoUrl}
                   alt={court.name}
                   className={`w-full h-full object-cover transition-transform duration-500 ${
-                    isSelected ? 'scale-110 brightness-100' : 'brightness-75 group-hover:brightness-95'
+                    isSelected ? 'scale-105 brightness-100' : 'brightness-85 group-hover:scale-105 group-hover:brightness-95'
                   }`}
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+
                 {totalCount > 0 && (
-                  <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/85 backdrop-blur-md text-[10px] font-black text-[#10b981] border border-[#10b981]/40 flex items-center gap-0.5 shadow-md">
+                  <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md text-[10px] font-black text-[#10b981] flex items-center gap-1 shadow-md">
                     <Users className="w-2.5 h-2.5" />
                     {totalCount}
                   </span>
                 )}
+
+                {confirmedCount > 0 && (
+                  <span className="absolute bottom-2 left-2.5 text-[9px] text-white font-black uppercase flex items-center gap-1 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded-full">
+                    <Zap className="w-2.5 h-2.5 fill-[#f97316] text-[#f97316]" />
+                    {confirmedCount} en pista
+                  </span>
+                )}
               </div>
 
-              <span className="text-xs font-black uppercase tracking-tight text-white truncate w-full">
-                {court.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}
-              </span>
-
-              <span className="text-[10px] text-zinc-400 font-medium truncate w-full mt-0.5">
-                {court.neighborhood}
-              </span>
-
-              {confirmedCount > 0 ? (
-                <span className="text-[9px] text-[#10b981] font-black uppercase mt-1.5 flex items-center gap-1">
-                  <Zap className="w-2.5 h-2.5 fill-[#f97316] text-[#f97316]" />
-                  {confirmedCount} en pista
+              <div className="p-3 flex flex-col gap-0.5">
+                <span className="font-display text-sm font-extrabold text-white truncate w-full leading-tight">
+                  {court.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}
                 </span>
-              ) : (
-                <span className="text-[9px] text-zinc-500 font-medium mt-1.5">
-                  {totalCount === 0 ? 'Sin gente aún' : `${totalCount} apuntados`}
-                </span>
-              )}
+
+                <div className="flex items-center justify-between gap-2 mt-0.5">
+                  <span className="text-[11px] text-zinc-400 font-medium truncate">
+                    {court.neighborhood}
+                  </span>
+                  {confirmedCount === 0 && (
+                    <span className="text-[10px] text-zinc-500 font-semibold shrink-0">
+                      {totalCount === 0 ? 'Libre' : `${totalCount} ap.`}
+                    </span>
+                  )}
+                </div>
+              </div>
             </button>
           );
         })}
