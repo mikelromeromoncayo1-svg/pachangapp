@@ -1,18 +1,32 @@
 import React, { useState, useRef } from 'react';
-import type { SportType, UserProfile } from '../types';
+import type { Court, SportType, UserProfile } from '../types';
 import { DEFAULT_AVATARS, compressImageFile } from '../utils/storage';
-import { Camera, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Camera, ArrowRight, ShieldCheck, Star } from 'lucide-react';
 
 interface OnboardingScreenProps {
+  courts: Court[];
   onComplete: (profile: UserProfile, preferredSport: SportType | 'all') => void;
 }
 
-export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
+export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ courts, onComplete }) => {
   const [nick, setNick] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('⚡');
   const [preferredSport, setPreferredSport] = useState<SportType | 'all'>('all');
+  const [favoriteCourtIds, setFavoriteCourtIds] = useState<string[]>(() =>
+    courts[0]?.id ? [courts[0].id] : ['biurdana']
+  );
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const toggleFavoriteCourt = (courtId: string) => {
+    setFavoriteCourtIds((prev) =>
+      prev.includes(courtId)
+        ? prev.length > 1
+          ? prev.filter((id) => id !== courtId)
+          : prev
+        : [...prev, courtId]
+    );
+  };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -43,7 +57,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
         mendillorri: 0,
         cuatrovientos: 0,
       },
-      favoriteCourtIds: ['biurdana'],
+      favoriteCourtIds,
       isDeveloper: false,
     };
 
@@ -201,6 +215,39 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
               </button>
             </div>
           </div>
+
+          {/* 4. Canchas favoritas */}
+          {courts.length > 0 && (
+            <div>
+              <label className="block text-xs font-black uppercase tracking-wider text-zinc-300 mb-1.5">
+                4. Tus canchas favoritas
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {courts.map((c) => {
+                  const isFav = favoriteCourtIds.includes(c.id);
+                  const shortName = c.name
+                    .replace('Canchas de ', '')
+                    .replace('Pistas Deportivas ', '')
+                    .replace('Pistas de ', '');
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => toggleFavoriteCourt(c.id)}
+                      className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                        isFav
+                          ? 'bg-[#10b981]/15 text-[#10b981] border-[#10b981]/60'
+                          : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-[#10b981] text-[#10b981]' : ''}`} />
+                      <span>{shortName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <button
             type="submit"

@@ -42,6 +42,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   // Tab del desarrollador
   const [devTab, setDevTab] = useState<'reports' | 'courts'>('reports');
   const [showDevUnlock, setShowDevUnlock] = useState(false);
+  const [devTapCount, setDevTapCount] = useState(0);
   const [devPinInput, setDevPinInput] = useState('');
   const [devPinError, setDevPinError] = useState(false);
 
@@ -446,16 +447,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
       )}
 
-      {/* Acceso discreto al Modo Desarrollador para el creador */}
+      {/* Acceso oculto al Modo Desarrollador (5 toques en el pie de página) */}
       {!user.isDeveloper && (
-        <div className="pt-1 text-center">
+        <div className="pt-2 text-center">
           {!showDevUnlock ? (
             <button
               type="button"
-              onClick={() => setShowDevUnlock(true)}
-              className="text-[10px] font-bold text-zinc-600 hover:text-zinc-400 uppercase tracking-wider cursor-pointer"
+              onClick={() => {
+                const next = devTapCount + 1;
+                if (next >= 5) {
+                  setShowDevUnlock(true);
+                  setDevTapCount(0);
+                } else {
+                  setDevTapCount(next);
+                }
+              }}
+              className="text-[10px] font-medium text-zinc-700 select-none cursor-default bg-transparent border-0"
             >
-              Acceso Desarrollador (DEV)
+              PachangAPP · Pamplona
             </button>
           ) : (
             <form onSubmit={handleUnlockDev} className="inline-flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 p-1.5 rounded-xl">

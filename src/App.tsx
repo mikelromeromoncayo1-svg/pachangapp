@@ -529,10 +529,14 @@ export function App() {
   if (!isRegistered) {
     return (
       <OnboardingScreen
+        courts={courts}
         onComplete={(newProfile, preferredSport) => {
           setUser(newProfile);
           saveUserProfile(newProfile);
           setActiveSport(preferredSport);
+          if (newProfile.favoriteCourtIds[0]) {
+            setSelectedCourtId(newProfile.favoriteCourtIds[0]);
+          }
           setIsRegistered(true);
         }}
       />
