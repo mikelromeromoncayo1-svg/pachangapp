@@ -81,9 +81,9 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
         })}
       </div>
 
-      {/* 2. Switcher de Vista (Segmented Control súper claro Lista vs Mapa) */}
+      {/* 2. Switcher de Vista + Favoritas (encuadre limpio en una sola fila) */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center bg-[#0c0f14] p-1 rounded-2xl border border-zinc-800 shadow-inner">
+        <div className="flex items-center bg-[#0c0f14] p-1 rounded-2xl border border-zinc-800 shadow-inner shrink-0">
           <button
             type="button"
             onClick={() => onSelectViewMode('cards')}
@@ -111,66 +111,60 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
           </button>
         </div>
 
-        {/* Filtro de Deporte */}
-        <div className="flex items-center gap-1 bg-[#0c0f14] p-1 rounded-2xl border border-zinc-800">
-          <button
-            type="button"
-            onClick={() => onSelectSport('all')}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black uppercase transition cursor-pointer ${
-              activeSport === 'all'
-                ? 'bg-zinc-800 text-white'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            Todos
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectSport('futbol')}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black uppercase transition cursor-pointer flex items-center gap-1 ${
-              activeSport === 'futbol'
-                ? 'bg-[#10b981] text-black'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <span>⚽</span> Fútbol
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectSport('basket')}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black uppercase transition cursor-pointer flex items-center gap-1 ${
-              activeSport === 'basket'
-                ? 'bg-[#10b981] text-black'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <span>🏀</span> Basket
-          </button>
-        </div>
-      </div>
-
-      {/* 3. Chip de filtro: Solo Favoritas */}
-      <div className="flex items-center justify-between px-1">
+        {/* Chip de filtro: Solo Favoritas */}
         <button
           type="button"
           onClick={onToggleFavoritesOnly}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+          className={`px-3 py-2 rounded-2xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 truncate ${
             filterFavoritesOnly
               ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-sm'
               : 'bg-[#0f1318] text-zinc-400 border border-zinc-800 hover:text-zinc-200'
           }`}
         >
           <Star
-            className={`w-3.5 h-3.5 ${
+            className={`w-3.5 h-3.5 shrink-0 ${
               filterFavoritesOnly ? 'fill-amber-400 text-amber-400' : 'text-zinc-400'
             }`}
           />
-          <span>Solo mis canchas favoritas</span>
+          <span className="truncate">Solo favoritas</span>
         </button>
+      </div>
 
-        <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
-          Pamplona
-        </span>
+      {/* 3. Filtro de Deporte a ancho completo (simétrico, sin desbordar jamás en móvil) */}
+      <div className="grid grid-cols-3 gap-1 bg-[#0c0f14] p-1 rounded-2xl border border-zinc-800">
+        <button
+          type="button"
+          onClick={() => onSelectSport('all')}
+          className={`py-1.5 px-2 rounded-xl text-[11px] font-black uppercase transition cursor-pointer text-center ${
+            activeSport === 'all'
+              ? 'bg-zinc-800 text-white shadow-sm'
+              : 'text-zinc-400 hover:text-white'
+          }`}
+        >
+          Todos
+        </button>
+        <button
+          type="button"
+          onClick={() => onSelectSport('futbol')}
+          className={`py-1.5 px-2 rounded-xl text-[11px] font-black uppercase transition cursor-pointer flex items-center justify-center gap-1 ${
+            activeSport === 'futbol'
+              ? 'bg-[#10b981] text-black shadow-sm'
+              : 'text-zinc-400 hover:text-white'
+          }`}
+        >
+          <span>⚽</span> Fútbol
+        </button>
+        <button
+          type="button"
+          onClick={() => onSelectSport('basket')}
+          className={`py-1.5 px-2 rounded-xl text-[11px] font-black uppercase transition cursor-pointer flex items-center justify-center gap-1 ${
+            activeSport === 'basket'
+              ? 'bg-[#10b981] text-black shadow-sm'
+              : 'text-zinc-400 hover:text-white'
+          }`}
+        >
+          <span>🏀</span> Basket
+        </button>
       </div>
     </div>
   );

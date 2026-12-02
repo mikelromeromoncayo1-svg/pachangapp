@@ -544,7 +544,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090b0e] text-zinc-100 flex flex-col pb-28">
+    <div className="min-h-screen bg-[#090b0e] text-zinc-100 flex flex-col pb-28 overflow-x-hidden">
       {/* Navbar Superior */}
       <Header
         user={user}
@@ -554,7 +554,7 @@ export function App() {
         onOpenProfile={() => setActiveTab('profile')}
       />
 
-      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-3 space-y-4">
+      <main className="flex-1 max-w-xl w-full mx-auto px-3 sm:px-4 py-3 space-y-4">
         {/* ==================== TAB 1: EXPLORAR ==================== */}
         {activeTab === 'explore' && (
           <div className="space-y-4 animate-in fade-in duration-200">

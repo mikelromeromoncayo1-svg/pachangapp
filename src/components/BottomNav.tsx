@@ -15,8 +15,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   hasActiveCommitment,
 }) => {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-[#090b0e]/95 backdrop-blur-xl border-t border-zinc-800/80">
-      <div className="max-w-xl mx-auto flex items-center justify-around py-1.5 px-4">
+    <nav className="fixed bottom-0 inset-x-0 z-40 bg-[#090b0e]/95 backdrop-blur-xl border-t border-zinc-800/80 pb-[env(safe-area-inset-bottom)]">
+      <div className="max-w-xl mx-auto grid grid-cols-3 py-1.5 px-2 sm:px-4">
         <button
           type="button"
           onClick={() => onSelectTab('explore')}

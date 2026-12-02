@@ -132,7 +132,7 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
               title="Reportar desperfecto o datos erróneos"
             >
               <Flag className={`w-3.5 h-3.5 ${reported ? 'text-[#10b981]' : 'text-[#f97316]'}`} />
-              <span>{reported ? 'Enviado' : 'Reportar'}</span>
+              <span className="hidden sm:inline">{reported ? 'Enviado' : 'Reportar'}</span>
             </button>
           )}
         </div>

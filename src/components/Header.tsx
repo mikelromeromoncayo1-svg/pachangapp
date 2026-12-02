@@ -18,11 +18,11 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenProfile,
 }) => {
   return (
-    <header className="sticky top-0 z-30 bg-[#090b0e]/95 backdrop-blur-xl border-b border-zinc-800/80 px-4 py-2.5 shadow-sm">
-      <div className="max-w-xl mx-auto flex items-center justify-between">
+    <header className="sticky top-0 z-30 bg-[#090b0e]/95 backdrop-blur-xl border-b border-zinc-800/80 px-3 sm:px-4 py-2.5 shadow-sm">
+      <div className="max-w-xl mx-auto flex items-center justify-between gap-2 min-w-0">
         {/* Brand: PachangAPP */}
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10b981] via-emerald-500 to-[#064e3b] text-black flex items-center justify-center shadow-lg shadow-[#10b981]/25 border border-emerald-400/40 relative overflow-hidden">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#10b981] via-emerald-500 to-[#064e3b] text-black flex items-center justify-center shadow-lg shadow-[#10b981]/25 border border-emerald-400/40 relative overflow-hidden">
             <svg viewBox="0 0 36 36" className="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
               {/* P deportiva con corte de rayo naranja eléctrico */}
               <path
@@ -43,23 +43,23 @@ export const Header: React.FC<HeaderProps> = ({
               />
             </svg>
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h1 className="font-display text-lg font-extrabold tracking-tight text-white m-0 uppercase leading-none">
+              <h1 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-white m-0 uppercase leading-none truncate">
                 Pachang<span className="text-[#10b981]">APP</span>
               </h1>
-              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-[#064e3b] text-emerald-300 uppercase tracking-wider border border-emerald-700/40 keep-white">
+              <span className="hidden sm:inline-block text-[9px] font-black px-1.5 py-0.5 rounded-md bg-[#064e3b] text-emerald-300 uppercase tracking-wider border border-emerald-700/40 keep-white">
                 PAMPLONA
               </span>
             </div>
-            <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider m-0 mt-0.5">
+            <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider m-0 mt-0.5 truncate">
               Street Fútbol & Basket
             </p>
           </div>
         </div>
 
         {/* Theme + Info + User Quick Bar */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {/* Modo Día / Noche */}
           <button
             type="button"
@@ -100,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="text-base leading-none">{user.avatarUrl || '⚡'}</span>
             )}
             <div className="text-left">
-              <div className="text-xs font-extrabold uppercase text-zinc-200 leading-tight max-w-[76px] truncate">
+              <div className="text-xs font-extrabold uppercase text-zinc-200 leading-tight max-w-[60px] sm:max-w-[88px] truncate">
                 {user.nick}
               </div>
               <div className="flex items-center gap-0.5 text-[10px] font-black text-[#10b981]">
