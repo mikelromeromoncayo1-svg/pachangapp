@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import type { Court, SportType, UserProfile } from '../types';
 import { getTodayDateString } from '../utils/storage';
 import { X, Camera, Users } from 'lucide-react';
@@ -8,6 +8,7 @@ interface JoinModalProps {
   onClose: () => void;
   court: Court;
   defaultSport: SportType;
+  defaultTime?: string;
   selectedDate: string;
   selectedDateLabel: string;
   user: UserProfile;
@@ -49,6 +50,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   onClose,
   court,
   defaultSport,
+  defaultTime,
   selectedDate,
   selectedDateLabel,
   user,
@@ -68,6 +70,12 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   const [notes, setNotes] = useState<string>('');
   const [extraFriends, setExtraFriends] = useState<number>(0);
   const [hasBall, setHasBall] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isOpen && defaultTime) {
+      setTargetTime(defaultTime);
+    }
+  }, [isOpen, defaultTime]);
 
   if (!isOpen) return null;
 

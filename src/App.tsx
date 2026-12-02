@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import type { Court, PlayerRecord, SportType, UserProfile, ReportItem, ChatMessage } from './types';
 import {
   loadStoredPlayers,
@@ -22,7 +22,6 @@ import { Header } from './components/Header';
 import { ExploreHeader } from './components/ExploreHeader';
 import { CourtSelector } from './components/CourtSelector';
 import { CourtHero } from './components/CourtHero';
-import { CourtMap } from './components/CourtMap';
 import { PlayerCard } from './components/PlayerCard';
 import { CourtChat } from './components/CourtChat';
 import { ProfileView } from './components/ProfileView';
@@ -32,8 +31,14 @@ import { InfoModal } from './components/InfoModal';
 import { GpsModal } from './components/GpsModal';
 import { CancelModal } from './components/CancelModal';
 import { ReplaceModal } from './components/ReplaceModal';
-import { AddCourtModal } from './components/AddCourtModal';
 import { OnboardingScreen } from './components/OnboardingScreen';
+
+const CourtMap = lazy(() =>
+  import('./components/CourtMap').then((m) => ({ default: m.CourtMap }))
+);
+const AddCourtModal = lazy(() =>
+  import('./components/AddCourtModal').then((m) => ({ default: m.AddCourtModal }))
+);
 import {
   Plus,
   Users,
@@ -41,6 +46,8 @@ import {
   Sparkles,
   Clock,
   Share2,
+  Download,
+  X,
 } from 'lucide-react';
 import { fetchPamplonaWeather, type WeatherDay } from './utils/weather';
 import {
@@ -145,6 +152,7 @@ export function App() {
 
   // Modales
   const [isJoinOpen, setIsJoinOpen] = useState(false);
+  const [joinDefaultTime, setJoinDefaultTime] = useState<string | undefined>(undefined);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isAddCourtOpen, setIsAddCourtOpen] = useState(false);
   const [gpsModalTarget, setGpsModalTarget] = useState<PlayerRecord | null>(null);
@@ -160,6 +168,46 @@ export function App() {
     courtId: string;
   } | null>(null);
   const [weatherByDate, setWeatherByDate] = useState<Record<string, WeatherDay>>({});
+
+  // Instalación PWA (Android beforeinstallprompt + detección iOS)
+  const [installPrompt, setInstallPrompt] = useState<(Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }) | null>(null);
+  const [installBannerDismissed, setInstallBannerDismissed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('pachangapp_install_dismissed_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const isStandalone =
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as { standalone?: boolean }).standalone === true);
+  const isIos =
+    typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> });
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const res = await installPrompt.userChoice;
+    if (res.outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
+
+  const dismissInstallBanner = () => {
+    setInstallBannerDismissed(true);
+    try {
+      localStorage.setItem('pachangapp_install_dismissed_v1', '1');
+    } catch {}
+  };
 
   // Cargar previsión del tiempo de Pamplona (7 días gratis con Open-Meteo)
   useEffect(() => {
@@ -291,6 +339,14 @@ export function App() {
     if (a.status !== 'confirmed' && b.status === 'confirmed') return 1;
     return a.targetTime.localeCompare(b.targetTime);
   });
+
+  // Resumen agrupado por hora para ver de un vistazo cuándo hay partido
+  const timeSummary = Object.entries(
+    filteredPlayers.reduce<Record<string, number>>((acc, p) => {
+      acc[p.targetTime] = (acc[p.targetTime] || 0) + 1 + (p.extraFriends || 0);
+      return acc;
+    }, {})
+  ).sort(([a], [b]) => a.localeCompare(b));
 
   // Toggle de favorito
   const handleToggleFavorite = (courtId: string) => {
@@ -582,16 +638,57 @@ export function App() {
               </div>
             )}
 
+            {/* Banner discreto para instalar como App en el móvil */}
+            {!isStandalone && !installBannerDismissed && (installPrompt || isIos) && (
+              <div className="px-3 py-2.5 rounded-2xl bg-emerald-950/40 border border-[#10b981]/30 flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Download className="w-4 h-4 text-[#10b981] shrink-0" />
+                  <span className="text-zinc-200 font-medium truncate">
+                    {installPrompt
+                      ? 'Instala PachangAPP en tu móvil'
+                      : 'iPhone: pulsa Compartir → Añadir a inicio'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {installPrompt && (
+                    <button
+                      type="button"
+                      onClick={handleInstallPwa}
+                      className="px-2.5 py-1 rounded-xl bg-[#10b981] text-black font-black text-[10px] uppercase cursor-pointer"
+                    >
+                      Instalar
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={dismissInstallBanner}
+                    className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                    title="Ocultar aviso"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Vista MAPA vs Vista TARJETAS */}
             {viewMode === 'map' ? (
-              <CourtMap
-                courts={visibleCourts}
-                selectedCourtId={selectedCourt.id}
-                onSelectCourt={setSelectedCourtId}
-                players={players.filter((p) => p.targetDate === selectedDate)}
-                onOpenAddCourt={() => setIsAddCourtOpen(true)}
-                onViewportChange={(center, zoom) => setMapViewport({ center, zoom })}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-[340px] rounded-3xl bg-[#0c0f14] border border-zinc-800 flex items-center justify-center text-xs text-zinc-400 font-bold">
+                    Cargando mapa de pistas...
+                  </div>
+                }
+              >
+                <CourtMap
+                  courts={visibleCourts}
+                  selectedCourtId={selectedCourt.id}
+                  onSelectCourt={setSelectedCourtId}
+                  players={players.filter((p) => p.targetDate === selectedDate)}
+                  onOpenAddCourt={() => setIsAddCourtOpen(true)}
+                  onViewportChange={(center, zoom) => setMapViewport({ center, zoom })}
+                />
+              </Suspense>
             ) : (
               <CourtSelector
                 courts={visibleCourts}
@@ -666,6 +763,28 @@ export function App() {
                   </button>
                 </div>
               </div>
+
+              {/* Resumen rápido por horas */}
+              {timeSummary.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  {timeSummary.map(([slot, count]) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
+                      onClick={() => {
+                        setJoinDefaultTime(slot);
+                        setIsJoinOpen(true);
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl bg-[#0f1318] hover:border-[#10b981]/60 border border-zinc-800 text-[11px] font-bold text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer transition disabled:opacity-50"
+                      title={`Apuntarte a las ${slot}`}
+                    >
+                      <span className="text-[#10b981] font-black">{slot}</span>
+                      <span className="text-zinc-400">· {count} {count === 1 ? 'pers.' : 'pers.'}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {sortedPlayers.length === 0 ? (
                 <div className="py-10 px-4 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center space-y-3">
@@ -860,9 +979,13 @@ export function App() {
       {/* Modales */}
       <JoinModal
         isOpen={isJoinOpen}
-        onClose={() => setIsJoinOpen(false)}
+        onClose={() => {
+          setIsJoinOpen(false);
+          setJoinDefaultTime(undefined);
+        }}
         court={selectedCourt}
         defaultSport={activeSport === 'all' ? 'futbol' : activeSport}
+        defaultTime={joinDefaultTime}
         selectedDate={selectedDate}
         selectedDateLabel={selectedDateLabel}
         user={user}
@@ -896,14 +1019,16 @@ export function App() {
       )}
 
       {isAddCourtOpen && (
-        <AddCourtModal
-          isOpen={true}
-          onClose={() => setIsAddCourtOpen(false)}
-          user={user}
-          onAddCourt={handleAddCourt}
-          initialCenter={mapViewport.center}
-          initialZoom={mapViewport.zoom}
-        />
+        <Suspense fallback={null}>
+          <AddCourtModal
+            isOpen={true}
+            onClose={() => setIsAddCourtOpen(false)}
+            user={user}
+            onAddCourt={handleAddCourt}
+            initialCenter={mapViewport.center}
+            initialZoom={mapViewport.zoom}
+          />
+        </Suspense>
       )}
 
       <InfoModal

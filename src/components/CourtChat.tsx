@@ -14,11 +14,10 @@ interface CourtChatProps {
 }
 
 const QUICK_CHIPS = [
-  '¡Llevo balón! 🏀',
+  '¡Llevo balón! ⚽🏀',
+  '¿Quién más se apunta? 👥',
+  '¡Por favor, puntualidad! ⏱️',
   '¡Ya estoy en la pista! 📍',
-  'Llego en 10 min ⏱️',
-  '¿Cuántos somos para jugar? 👥',
-  'Busco pareja para 3x3 🔥',
 ];
 
 export const CourtChat: React.FC<CourtChatProps> = ({
@@ -238,7 +237,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
             key={chip}
             type="button"
             onClick={() => handleSend(chip)}
-            className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-zinc-300 text-[10px] font-bold whitespace-nowrap border border-zinc-700 transition cursor-pointer active:scale-95 shrink-0"
+            className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold whitespace-nowrap border border-zinc-700 transition cursor-pointer active:scale-95 shrink-0"
           >
             {chip}
           </button>
