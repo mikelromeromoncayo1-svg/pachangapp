@@ -9,6 +9,7 @@ import {
   saveUserProfile,
   loadStoredCourts,
   saveStoredCourts,
+  syncOfficialCourts,
   loadStoredReports,
   saveStoredReports,
   loadStoredMessages,
@@ -228,8 +229,16 @@ export function App() {
         fetchCloudReports(),
       ]);
       if (cCourts && cCourts.length > 0) {
-        setCourts(cCourts);
-        saveStoredCourts(cCourts);
+        const syncedCourts = syncOfficialCourts(cCourts);
+        setCourts(syncedCourts);
+        saveStoredCourts(syncedCourts);
+        // Si Supabase tenía una foto antigua (ej. cuatrovientos.png), actualizarla en la nube
+        syncedCourts.forEach((sc) => {
+          const raw = cCourts.find((rc) => rc.id === sc.id);
+          if (raw && raw.photoUrl !== sc.photoUrl) {
+            upsertCloudCourt(sc);
+          }
+        });
       } else if (cCourts && cCourts.length === 0) {
         courts.forEach((c) => upsertCloudCourt(c));
       }
@@ -269,8 +278,9 @@ export function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'courts' }, () => {
         fetchCloudCourts().then((d) => {
           if (d && d.length > 0) {
-            setCourts(d);
-            saveStoredCourts(d);
+            const synced = syncOfficialCourts(d);
+            setCourts(synced);
+            saveStoredCourts(synced);
           }
         });
       })

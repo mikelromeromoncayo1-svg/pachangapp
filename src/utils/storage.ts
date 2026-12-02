@@ -52,6 +52,42 @@ export function getNext7Days(): DayOption[] {
 
 export const DEFAULT_AVATARS = ['⚽', '🏀', '🔥', '⚡', '🏆', '👟', '🐺', '🦁', '🎯', '🚀'];
 
+// Sincronizar canchas oficiales para garantizar fotos y coordenadas actualizadas sin problemas de caché ni datos viejos en nube
+export function syncOfficialCourts(list: Court[]): Court[] {
+  const updatedList = list.map((c) => {
+    const official = INITIAL_COURTS.find((o) => o.id === c.id);
+    if (official) {
+      return {
+        ...c,
+        photoUrl: official.photoUrl,
+        mapsDirectUrl: official.mapsDirectUrl,
+        coordinates: official.coordinates,
+        name: official.name,
+        neighborhood: official.neighborhood,
+        address: official.address,
+      };
+    }
+    if (c.isCustom && c.photoUrl && c.photoUrl.includes('cuatrovientos')) {
+      return {
+        ...c,
+        photoUrl:
+          c.sports?.length === 1 && c.sports[0] === 'basket'
+            ? './courts/default_basket.jpg?v=2'
+            : './courts/default_futbol.jpg?v=2',
+      };
+    }
+    return c;
+  });
+
+  INITIAL_COURTS.forEach((official) => {
+    if (!updatedList.some((c) => c.id === official.id)) {
+      updatedList.push(official);
+    }
+  });
+
+  return updatedList;
+}
+
 // Canchas
 export function loadStoredCourts(): Court[] {
   try {
@@ -74,39 +110,7 @@ export function loadStoredCourts(): Court[] {
       }
     }
 
-    // Sincronizar canchas oficiales para garantizar fotos y coordenadas actualizadas sin problemas de caché
-    const updatedList = list.map(c => {
-      const official = INITIAL_COURTS.find(o => o.id === c.id);
-      if (official) {
-        return {
-          ...c,
-          photoUrl: official.photoUrl,
-          mapsDirectUrl: official.mapsDirectUrl,
-          coordinates: official.coordinates,
-          name: official.name,
-          neighborhood: official.neighborhood,
-          address: official.address,
-        };
-      }
-      if (c.isCustom && c.photoUrl && c.photoUrl.includes('cuatrovientos')) {
-        return {
-          ...c,
-          photoUrl:
-            c.sports?.length === 1 && c.sports[0] === 'basket'
-              ? './courts/default_basket.jpg?v=2'
-              : './courts/default_futbol.jpg?v=2',
-        };
-      }
-      return c;
-    });
-
-    // Asegurarse de que todas las canchas oficiales están presentes
-    INITIAL_COURTS.forEach(official => {
-      if (!updatedList.some(c => c.id === official.id)) {
-        updatedList.push(official);
-      }
-    });
-
+    const updatedList = syncOfficialCourts(list);
     saveStoredCourts(updatedList);
     return updatedList;
   } catch {
