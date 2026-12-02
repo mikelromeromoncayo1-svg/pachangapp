@@ -31,8 +31,8 @@ export function calculateDistanceMeters(
 export function isExpired(targetTime: string, targetDate: string): boolean {
   try {
     const [hours, minutes] = targetTime.split(':').map(Number);
-    const target = new Date(targetDate);
-    target.setHours(hours, minutes, 0, 0);
+    const [year, month, day] = targetDate.split('-').map(Number);
+    const target = new Date(year, month - 1, day, hours, minutes, 0, 0);
 
     const now = new Date();
     const diffMs = now.getTime() - target.getTime();
@@ -55,8 +55,8 @@ export function calculateReliabilityDelta(
 ): { delta: number; label: string } {
   try {
     const [hours, minutes] = targetTime.split(':').map(Number);
-    const target = new Date(targetDate);
-    target.setHours(hours, minutes, 0, 0);
+    const [year, month, day] = targetDate.split('-').map(Number);
+    const target = new Date(year, month - 1, day, hours, minutes, 0, 0);
 
     const diffMinutes = Math.round(
       (confirmedDate.getTime() - target.getTime()) / (1000 * 60)

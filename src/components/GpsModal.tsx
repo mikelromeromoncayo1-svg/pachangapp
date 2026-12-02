@@ -29,8 +29,6 @@ export const GpsModal: React.FC<GpsModalProps> = ({
   court,
   onConfirmSuccess,
 }) => {
-  if (!isOpen) return null;
-
   const [loading, setLoading] = useState(true);
   const [distance, setDistance] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,8 +80,11 @@ export const GpsModal: React.FC<GpsModalProps> = ({
   };
 
   useEffect(() => {
+    if (!isOpen) return;
     checkLocation();
-  }, [court.id]);
+  }, [isOpen, court.id]);
+
+  if (!isOpen) return null;
 
   const handleConfirm = () => {
     const result = calculateReliabilityDelta(

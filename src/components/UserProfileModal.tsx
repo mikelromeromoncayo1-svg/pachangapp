@@ -18,10 +18,10 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   courts,
   onSave,
 }) => {
-  if (!isOpen) return null;
-
   const [nick, setNick] = useState(user.nick);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
+
+  if (!isOpen) return null;
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();

@@ -24,8 +24,6 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
   initialCenter = { lat: 42.818, lng: -1.644 },
   initialZoom = 15,
 }) => {
-  if (!isOpen) return null;
-
   // Restaurar borrador de localStorage si existe
   const savedDraft = (() => {
     try {
@@ -74,6 +72,7 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
 
   // Guardar borrador automáticamente para que el usuario no pierda nada si el móvil se suspende
   useEffect(() => {
+    if (!isOpen) return;
     try {
       localStorage.setItem(
         STORAGE_DRAFT_KEY,
@@ -90,11 +89,11 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
         })
       );
     } catch {}
-  }, [name, neighborhood, address, sports, surface, lighting, photoUrl, lat, lng]);
+  }, [isOpen, name, neighborhood, address, sports, surface, lighting, photoUrl, lat, lng]);
 
   // Inicializar mini-mapa SATÉLITE con CHINCHETA FIJA EN EL CENTRO
   useEffect(() => {
-    if (!miniMapContainerRef.current) return;
+    if (!isOpen || !miniMapContainerRef.current) return;
 
     if (!miniMapInstanceRef.current) {
       // Inicia en la toma satélite exacta que dejó el usuario en Explorar
@@ -203,7 +202,9 @@ export const AddCourtModal: React.FC<AddCourtModalProps> = ({
     }, 550);
 
     return () => clearTimeout(timer);
-  }, [lat, lng]);
+  }, [isOpen, lat, lng]);
+
+  if (!isOpen) return null;
 
   const handleZoomIn = () => {
     miniMapInstanceRef.current?.zoomIn();

@@ -54,8 +54,6 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   user,
   onJoin,
 }) => {
-  if (!isOpen) return null;
-
   const availableSlots = useMemo(
     () => TIME_SLOTS.filter((t) => !isTimeSlotPassed(t, selectedDate)),
     [selectedDate]
@@ -70,6 +68,8 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   const [notes, setNotes] = useState<string>('');
   const [extraFriends, setExtraFriends] = useState<number>(0);
   const [hasBall, setHasBall] = useState<boolean>(false);
+
+  if (!isOpen) return null;
 
   const handleQuickNote = (preset: string) => {
     if (preset.includes('balón')) {

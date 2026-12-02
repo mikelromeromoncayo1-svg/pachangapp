@@ -68,4 +68,5 @@ export interface ChatMessage {
   text: string;
   timestamp: number;
   isSystem?: boolean;
+  expiresAt?: number; // timestamp en ms tras el cual caduca (ej: 2h después del partido)
 }

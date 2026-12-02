@@ -46,7 +46,7 @@ export const INITIAL_COURTS: Court[] = [
     sports: ['futbol', 'basket'],
     surface: 'Asfalto / Hormigón exterior',
     lighting: false,
-    photoUrl: './courts/cuatrovientos.png',
+    photoUrl: './courts/cuatrovientos.jpg?v=2',
     mapsDirectUrl: 'https://maps.app.goo.gl/E7cAXdDdPkfrAneSA',
   },
 ];

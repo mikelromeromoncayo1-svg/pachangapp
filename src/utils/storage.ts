@@ -217,12 +217,27 @@ export function saveStoredReports(reports: ReportItem[]): void {
   }
 }
 
-// Chat de Canchas
+// Chat de Canchas (los mensajes caducan automáticamente tras 12 horas para no acumular charlas de partidos pasados)
+export const MESSAGE_TTL_MS = 12 * 60 * 60 * 1000;
+
+export function isMessageValid(m: ChatMessage, now = Date.now()): boolean {
+  if (typeof m.expiresAt === 'number') {
+    return now <= m.expiresAt;
+  }
+  return typeof m.timestamp === 'number' && now - m.timestamp <= MESSAGE_TTL_MS;
+}
+
+export function filterValidMessages(messages: ChatMessage[]): ChatMessage[] {
+  const now = Date.now();
+  return messages.filter((m) => isMessageValid(m, now));
+}
+
 export function loadStoredMessages(): ChatMessage[] {
   try {
     const raw = localStorage.getItem(STORAGE_MESSAGES_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const parsed: ChatMessage[] = JSON.parse(raw);
+    return filterValidMessages(parsed);
   } catch {
     return [];
   }

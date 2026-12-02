@@ -67,6 +67,11 @@ export async function insertCloudMessage(msg: ChatMessage): Promise<void> {
   await supabase.from('messages').insert({ id: msg.id, data: msg });
 }
 
+export async function deleteCloudMessages(messageIds: string[]): Promise<void> {
+  if (!supabase || messageIds.length === 0) return;
+  await supabase.from('messages').delete().in('id', messageIds);
+}
+
 // --- REPORTES DEV ---
 export async function fetchCloudReports(): Promise<ReportItem[] | null> {
   if (!supabase) return null;

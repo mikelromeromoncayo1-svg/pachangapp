@@ -13,6 +13,8 @@ import {
   saveStoredReports,
   loadStoredMessages,
   saveStoredMessages,
+  filterValidMessages,
+  isMessageValid,
   getTodayDateString,
   getNext7Days,
 } from './utils/storage';
@@ -52,6 +54,7 @@ import {
   deleteCloudPlayer,
   fetchCloudMessages,
   insertCloudMessage,
+  deleteCloudMessages,
   fetchCloudReports,
   upsertCloudReport,
 } from './utils/supabase';
@@ -188,8 +191,13 @@ export function App() {
         saveStoredPlayers(validCloud);
       }
       if (cMessages) {
-        setMessages(cMessages);
-        saveStoredMessages(cMessages);
+        const validMessages = filterValidMessages(cMessages);
+        const expiredIds = cMessages.filter((m) => !isMessageValid(m)).map((m) => m.id);
+        if (expiredIds.length > 0) {
+          deleteCloudMessages(expiredIds);
+        }
+        setMessages(validMessages);
+        saveStoredMessages(validMessages);
       }
       if (cReports) {
         setReports(cReports);
@@ -221,8 +229,13 @@ export function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
         fetchCloudMessages().then((d) => {
           if (d) {
-            setMessages(d);
-            saveStoredMessages(d);
+            const validMessages = filterValidMessages(d);
+            const expiredIds = d.filter((m) => !isMessageValid(m)).map((m) => m.id);
+            if (expiredIds.length > 0) {
+              deleteCloudMessages(expiredIds);
+            }
+            setMessages(validMessages);
+            saveStoredMessages(validMessages);
           }
         });
       })
@@ -371,16 +384,23 @@ export function App() {
 
     const friendsText = data.extraFriends && data.extraFriends > 0 ? ` (+${data.extraFriends} amigos)` : '';
     // Mensaje automático en el chat de la cancha
+    const [tYear, tMonth, tDay] = selectedDate.split('-').map(Number);
+    const [tHour, tMin] = data.targetTime.split(':').map(Number);
+    const matchExpiresAt = new Date(tYear, tMonth - 1, tDay, tHour, tMin, 0, 0).getTime() + 2 * 60 * 60 * 1000;
+    const sportEmoji = data.sport === 'basket' ? '🏀' : '⚽';
+    const dayText = selectedDate === getTodayDateString() ? 'hoy' : `el ${String(tDay).padStart(2, '0')}/${String(tMonth).padStart(2, '0')}`;
+
     const sysMsg: ChatMessage = {
       id: 'msg_sys_' + Date.now(),
       courtId: data.courtId,
       senderNick: data.nick,
       senderAvatar: data.avatarUrl || user.avatarUrl,
-      text: `⚽ Se ha apuntado para las ${data.targetTime}${friendsText}${data.notes ? ` ("${data.notes}")` : ''}`,
+      text: `${sportEmoji} Apuntado ${dayText} a las ${data.targetTime}${friendsText}${data.notes ? ` ("${data.notes}")` : ''}`,
       timestamp: Date.now(),
       isSystem: true,
+      expiresAt: matchExpiresAt,
     };
-    const updatedMessages = [...messages, sysMsg];
+    const updatedMessages = filterValidMessages([...messages, sysMsg]);
     setMessages(updatedMessages);
     saveStoredMessages(updatedMessages);
     insertCloudMessage(sysMsg);
@@ -477,7 +497,7 @@ export function App() {
   };
 
   const handleSendMessage = (msg: ChatMessage) => {
-    const updated = [...messages, msg];
+    const updated = filterValidMessages([...messages, msg]);
     setMessages(updated);
     saveStoredMessages(updated);
     insertCloudMessage(msg);
@@ -776,6 +796,7 @@ export function App() {
               courtName={userActiveCommitment ? activeCommitmentCourt.name : selectedCourt.name}
               user={user}
               messages={messages}
+              courtPlayers={players}
               onSendMessage={handleSendMessage}
               onReportUser={(targetNick, msgText) =>
                 handleSendReport({

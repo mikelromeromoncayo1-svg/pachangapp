@@ -23,10 +23,10 @@ export const CancelModal: React.FC<CancelModalProps> = ({
   onConfirmCancel,
   onChangeTime,
 }) => {
-  if (!isOpen) return null;
-
   const [mode, setMode] = useState<'choose' | 'change_time'>('choose');
   const [selectedTime, setSelectedTime] = useState<string>(player.targetTime);
+
+  if (!isOpen) return null;
 
   const handleSaveTime = () => {
     onChangeTime(player.id, selectedTime);

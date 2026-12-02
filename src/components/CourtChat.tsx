@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import type { ChatMessage, UserProfile } from '../types';
-import { cleanChatMessage } from '../utils/storage';
+import type { ChatMessage, PlayerRecord, UserProfile } from '../types';
+import { cleanChatMessage, getTodayDateString } from '../utils/storage';
 import { Send, AlertCircle, ShieldCheck, Flag } from 'lucide-react';
 
 interface CourtChatProps {
@@ -8,6 +8,7 @@ interface CourtChatProps {
   courtName: string;
   user: UserProfile;
   messages: ChatMessage[];
+  courtPlayers?: PlayerRecord[];
   onSendMessage: (msg: ChatMessage) => void;
   onReportUser?: (targetNick: string, messageText: string) => void;
 }
@@ -25,6 +26,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
   courtName,
   user,
   messages,
+  courtPlayers = [],
   onSendMessage,
   onReportUser,
 }) => {
@@ -125,6 +127,23 @@ export const CourtChat: React.FC<CourtChatProps> = ({
               minute: '2-digit',
             });
 
+            // Buscar si quien escribe tiene un partido apuntado en esta cancha para mostrar su hora
+            const senderCommitment = courtPlayers
+              .filter((p) => p.courtId === courtId && p.nick === msg.senderNick)
+              .sort((a, b) => `${a.targetDate} ${a.targetTime}`.localeCompare(`${b.targetDate} ${b.targetTime}`))[0];
+
+            const commitmentBadge = senderCommitment
+              ? (() => {
+                  const icon = senderCommitment.sport === 'basket' ? '🏀' : '⚽';
+                  const today = getTodayDateString();
+                  const dayLabel =
+                    senderCommitment.targetDate === today
+                      ? 'Hoy'
+                      : `${senderCommitment.targetDate.slice(8, 10)}/${senderCommitment.targetDate.slice(5, 7)}`;
+                  return `${icon} ${dayLabel} ${senderCommitment.targetTime}`;
+                })()
+              : null;
+
             return (
               <div
                 key={msg.id}
@@ -147,11 +166,18 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                       : 'bg-zinc-800 text-zinc-100 rounded-bl-none border border-zinc-700'
                   }`}
                 >
-                  {!isMe && (
+                  {!isMe ? (
                     <div className="flex items-center justify-between gap-2 mb-0.5">
-                      <span className="text-[10px] font-black uppercase text-[#10b981]">
-                        {msg.senderNick}
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] font-black uppercase text-[#10b981]">
+                          {msg.senderNick}
+                        </span>
+                        {commitmentBadge && (
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
+                            {commitmentBadge}
+                          </span>
+                        )}
+                      </div>
                       {onReportUser && (
                         <button
                           type="button"
@@ -172,6 +198,14 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                         </button>
                       )}
                     </div>
+                  ) : (
+                    commitmentBadge && (
+                      <div className="flex justify-end mb-0.5">
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-black/15 text-black/80">
+                          {commitmentBadge}
+                        </span>
+                      </div>
+                    )
                   )}
                   <p className="m-0 leading-relaxed break-words">{msg.text}</p>
                   <span
