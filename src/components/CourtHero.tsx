@@ -127,11 +127,11 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
               className={`py-2 px-3 rounded-2xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
                 reported
                   ? 'bg-emerald-950/60 border-[#10b981]/50 text-[#10b981]'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:text-[#f97316] hover:border-[#f97316]/40'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-rose-400 hover:border-rose-500/40'
               }`}
               title="Reportar desperfecto o datos erróneos"
             >
-              <Flag className={`w-3.5 h-3.5 ${reported ? 'text-[#10b981]' : 'text-[#f97316]'}`} />
+              <Flag className={`w-3.5 h-3.5 ${reported ? 'text-[#10b981]' : ''}`} />
               <span className="hidden sm:inline">{reported ? 'Enviado' : 'Reportar'}</span>
             </button>
           )}

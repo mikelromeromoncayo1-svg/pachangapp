@@ -64,12 +64,12 @@ export function calculateReliabilityDelta(
 
     if (diffMinutes >= -15 && diffMinutes <= 15) {
       return { delta: +10, label: '¡Puntualidad perfecta! (+10 pts)' };
+    } else if (diffMinutes < -15) {
+      return { delta: +10, label: '¡Llegaste antes de tiempo! (+10 pts)' };
     } else if (diffMinutes > 15 && diffMinutes <= 45) {
       return { delta: +5, label: 'Llegada con leve retraso (+5 pts)' };
     } else if (diffMinutes > 45 && diffMinutes <= 120) {
       return { delta: +2, label: 'Llegada tardía (+2 pts)' };
-    } else if (diffMinutes < -15) {
-      return { delta: +8, label: '¡Llegaste antes de tiempo! (+8 pts)' };
     } else {
       return { delta: -10, label: 'Fuera de hora prevista (-10 pts)' };
     }

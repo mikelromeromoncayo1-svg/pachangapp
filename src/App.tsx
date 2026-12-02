@@ -492,15 +492,30 @@ export function App() {
   };
 
   const handleConfirmCancel = (playerId: string) => {
+    const targetPlayer = players.find((p) => p.id === playerId);
     const updatedPlayers = players.filter((p) => p.id !== playerId);
     setPlayers(updatedPlayers);
     saveStoredPlayers(updatedPlayers);
     deleteCloudPlayer(playerId);
 
-    const newScore = Math.max(0, user.reliabilityScore - 2);
-    const updatedUser = { ...user, reliabilityScore: newScore };
-    setUser(updatedUser);
-    saveUserProfile(updatedUser);
+    // Cancelar con más de 1 hora de antelación es gratis (0 pts); a última hora resta -3 pts
+    let penalty = 0;
+    if (targetPlayer) {
+      const [y, m, d] = targetPlayer.targetDate.split('-').map(Number);
+      const [hh, mm] = targetPlayer.targetTime.split(':').map(Number);
+      const targetMs = new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
+      const minutesLeft = (targetMs - Date.now()) / (1000 * 60);
+      if (minutesLeft <= 60) {
+        penalty = 3;
+      }
+    }
+
+    if (penalty > 0) {
+      const newScore = Math.max(0, user.reliabilityScore - penalty);
+      const updatedUser = { ...user, reliabilityScore: newScore };
+      setUser(updatedUser);
+      saveUserProfile(updatedUser);
+    }
   };
 
   const handleChangeTime = (playerId: string, newTime: string) => {
