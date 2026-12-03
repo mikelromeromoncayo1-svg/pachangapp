@@ -729,13 +729,13 @@ export function App() {
               court={selectedCourt}
               isFavorite={user.favoriteCourtIds.includes(selectedCourt.id)}
               onToggleFavorite={() => handleToggleFavorite(selectedCourt.id)}
-              onReportCourt={(c) =>
+              onReportCourt={(c, reason) =>
                 handleSendReport({
                   userId: user.id,
                   userNick: user.nick,
                   courtId: c.id,
                   category: 'cancha_rota',
-                  message: `Reporte rápido sobre la cancha "${c.name}": desperfecto o datos por revisar.`,
+                  message: `Reporte en "${c.name}": ${reason}`,
                 })
               }
             />
