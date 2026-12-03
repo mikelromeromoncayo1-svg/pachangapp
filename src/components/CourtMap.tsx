@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { Court, PlayerRecord } from '../types';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Plus } from 'lucide-react';
+import { Plus, Lock, Move } from 'lucide-react';
 
 interface CourtMapProps {
   courts: Court[];
@@ -27,6 +27,9 @@ export const CourtMap: React.FC<CourtMapProps> = ({
   const markersRef = useRef<{ [courtId: string]: L.Marker }>({});
   // Satélite activado por defecto como solicitó el usuario para mejor vista de pistas
   const [mapLayerType, setMapLayerType] = useState<'streets' | 'satellite'>('satellite');
+  const [isMapLocked, setIsMapLocked] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(pointer: coarse)').matches : false
+  );
 
   // URL de capas de mapas 100% libres sin marcas de agua ni API keys:
   // - streets: OpenStreetMap (limpio, en español, sin API key)
@@ -40,10 +43,13 @@ export const CourtMap: React.FC<CourtMapProps> = ({
     if (!mapContainerRef.current) return;
 
     if (!mapInstanceRef.current) {
+      const isTouch = window.matchMedia('(pointer: coarse)').matches;
       const map = L.map(mapContainerRef.current, {
         center: [42.818, -1.644],
         zoom: 14,
         zoomControl: false,
+        scrollWheelZoom: false,
+        dragging: !isTouch,
       });
 
       const tileLayer = L.tileLayer(TILE_URLS[mapLayerType], {
@@ -67,6 +73,17 @@ export const CourtMap: React.FC<CourtMapProps> = ({
       mapInstanceRef.current = map;
     }
   }, []);
+
+  // Bloquear/desbloquear arrastre del mapa para no interferir con el scroll táctil en móvil
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    if (isMapLocked) {
+      map.dragging.disable();
+    } else {
+      map.dragging.enable();
+    }
+  }, [isMapLocked]);
 
   // Cambiar capa satélite / callejero
   useEffect(() => {
@@ -253,16 +270,41 @@ export const CourtMap: React.FC<CourtMapProps> = ({
         </button>
       </div>
 
-      {/* Leyenda inferior izquierda */}
-      <div className="absolute bottom-3 left-3 z-10 p-2 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-zinc-800 text-[10px] text-zinc-300 flex items-center gap-2.5">
-        <span className="flex items-center gap-1 font-bold">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
-          Seleccionada
-        </span>
-        <span className="flex items-center gap-1 font-bold">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-          En pista
-        </span>
+      {/* Leyenda + botón bloquear/mover mapa en inferior izquierda */}
+      <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2">
+        <div className="p-2 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-zinc-800 text-[10px] text-zinc-300 flex items-center gap-2.5">
+          <span className="flex items-center gap-1 font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
+            Seleccionada
+          </span>
+          <span className="flex items-center gap-1 font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+            En pista
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsMapLocked((prev) => !prev)}
+          className={`px-2.5 py-2 rounded-xl backdrop-blur-md border text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-lg cursor-pointer transition ${
+            isMapLocked
+              ? 'bg-zinc-950/90 border-zinc-800 text-zinc-300 hover:text-white'
+              : 'bg-[#10b981] border-[#10b981] text-black'
+          }`}
+          title={isMapLocked ? 'Desbloquear para mover el mapa' : 'Fijar mapa para hacer scroll sin moverlo'}
+        >
+          {isMapLocked ? (
+            <>
+              <Move className="w-3 h-3 text-[#10b981]" />
+              <span>Mover</span>
+            </>
+          ) : (
+            <>
+              <Lock className="w-3 h-3" />
+              <span>Fijar</span>
+            </>
+          )}
+        </button>
       </div>
     </div>
   );
