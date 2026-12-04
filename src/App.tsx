@@ -119,8 +119,21 @@ export function App() {
 
   const days7 = getNext7Days();
 
-  // Filtros de Exploración (a partir de las 22:00 abre directamente el día siguiente)
-  const [selectedCourtId, setSelectedCourtId] = useState<string>('biurdana');
+  // Filtros de Exploración (recordar la última cancha elegida al recargar; a partir de las 22:00 abre el día siguiente)
+  const [selectedCourtId, setSelectedCourtIdState] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem('pachangapp_selected_court_v1');
+      if (saved) return saved;
+    } catch {}
+    return user.favoriteCourtIds[0] || 'biurdana';
+  });
+
+  const setSelectedCourtId = (id: string) => {
+    setSelectedCourtIdState(id);
+    try {
+      localStorage.setItem('pachangapp_selected_court_v1', id);
+    } catch {}
+  };
   const [selectedDate, setSelectedDate] = useState<string>(() => {
     const hour = new Date().getHours();
     if (hour >= 22 && days7.length > 1) {
