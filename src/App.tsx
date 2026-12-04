@@ -64,6 +64,7 @@ import {
   deleteCloudPlayer,
   fetchCloudMessages,
   insertCloudMessage,
+  upsertCloudMessage,
   deleteCloudMessages,
   fetchCloudReports,
   upsertCloudReport,
@@ -1107,8 +1108,38 @@ export function App() {
               courts={courts}
               reports={reports}
               onUpdateUser={(updated) => {
+                const prevNick = user.nick;
+                const nickOrAvatarChanged =
+                  updated.nick !== prevNick || updated.avatarUrl !== user.avatarUrl;
+
                 setUser(updated);
                 saveUserProfile(updated);
+
+                if (nickOrAvatarChanged) {
+                  // Sincronizar nueva foto/nick en compromisos activos (local + Supabase)
+                  const updatedPlayers = players.map((p) => {
+                    if (p.nick === prevNick) {
+                      const nextP = { ...p, nick: updated.nick, avatarUrl: updated.avatarUrl };
+                      upsertCloudPlayer(nextP);
+                      return nextP;
+                    }
+                    return p;
+                  });
+                  setPlayers(updatedPlayers);
+                  saveStoredPlayers(updatedPlayers);
+
+                  // Sincronizar nueva foto/nick en mensajes recientes del chat (local + Supabase)
+                  const updatedMsgs = messages.map((m) => {
+                    if (m.senderNick === prevNick) {
+                      const nextM = { ...m, senderNick: updated.nick, senderAvatar: updated.avatarUrl };
+                      upsertCloudMessage(nextM);
+                      return nextM;
+                    }
+                    return m;
+                  });
+                  setMessages(updatedMsgs);
+                  saveStoredMessages(updatedMsgs);
+                }
               }}
               onSendReport={handleSendReport}
               onResolveReport={handleResolveReport}

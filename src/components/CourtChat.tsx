@@ -164,11 +164,14 @@ export const CourtChat: React.FC<CourtChatProps> = ({
               >
                 {!isMe && (
                   <div className="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-sm shrink-0 overflow-hidden">
-                    {msg.senderAvatar && msg.senderAvatar.length > 4 ? (
-                      <img src={msg.senderAvatar} alt="" className="w-full h-full object-cover" />
-                    ) : (
-                      msg.senderAvatar || '⚽'
-                    )}
+                    {(() => {
+                      const liveAvatar = senderCommitment?.avatarUrl || msg.senderAvatar;
+                      return liveAvatar && liveAvatar.length > 4 ? (
+                        <img src={liveAvatar} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        liveAvatar || '⚽'
+                      );
+                    })()}
                   </div>
                 )}
 
