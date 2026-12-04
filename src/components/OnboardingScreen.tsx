@@ -75,6 +75,13 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ courts, onCo
         <div className="text-center space-y-2">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-[#0b0e13] flex items-center justify-center shadow-xl shadow-[#10b981]/25 border border-[#10b981]/60">
             <svg viewBox="0 0 36 36" className="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="boltGradOnb" x1="16" y1="5" x2="13" y2="29" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#fef08a" />
+                  <stop offset="45%" stopColor="#fb923c" />
+                  <stop offset="100%" stopColor="#ea580c" />
+                </linearGradient>
+              </defs>
               <path
                 fillRule="evenodd"
                 clipRule="evenodd"
@@ -82,12 +89,15 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ courts, onCo
                 fill="#10b981"
               />
               <path
-                d="M16.2 6L10.4 17.2H14.8L11.8 29L20.4 15.2H15.6L18.4 6H16.2Z"
-                fill="#f97316"
+                d="M17.2 5.2L9.8 17.3H14.5L11.2 29.6L21.1 14.9H16.1L19.4 5.2H17.2Z"
+                fill="url(#boltGradOnb)"
                 stroke="#0b0e13"
                 strokeWidth="0.9"
                 strokeLinejoin="round"
+                style={{ filter: 'drop-shadow(0 0 2.5px rgba(249,115,22,0.85))' }}
               />
+              <path d="M17.6 7.2L12.8 15.8H15.2L17.6 7.2Z" fill="#fffbeb" opacity="0.85" />
+              <path d="M18.6 3.5L19.1 5.1L20.7 5.6L19.1 6.1L18.6 7.7L18.1 6.1L16.5 5.6L18.1 5.1Z" fill="#ffffff" />
             </svg>
           </div>
 

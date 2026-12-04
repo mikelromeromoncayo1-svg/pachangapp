@@ -51,11 +51,11 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
         </span>
       </div>
 
-      {/* Carrusel horizontal limpio con snap (sin cortar nombres) */}
+      {/* Carrusel horizontal limpio con snap y margen vertical para no recortar el borde/brillo al seleccionar */}
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1"
+        className="flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar py-2 px-1"
       >
         {courts.map((court) => {
           const isSelected = court.id === selectedCourtId;

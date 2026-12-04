@@ -666,19 +666,21 @@ export function App() {
         {/* ==================== TAB 1: EXPLORAR ==================== */}
         {activeTab === 'explore' && (
           <div className="space-y-4 animate-in fade-in duration-200">
-            {/* Header de Exploración: 7 Días, Modo Mapa/Lista, Deporte, Favs */}
-            <ExploreHeader
-              days={days7}
-              selectedDate={selectedDate}
-              onSelectDate={setSelectedDate}
-              activeSport={activeSport}
-              onSelectSport={setActiveSport}
-              viewMode={viewMode}
-              onSelectViewMode={setViewMode}
-              filterFavoritesOnly={filterFavoritesOnly}
-              onToggleFavoritesOnly={() => setFilterFavoritesOnly(!filterFavoritesOnly)}
-              weatherByDate={weatherByDate}
-            />
+            {/* Header de Exploración en tarjeta con borde naranja neón sutil */}
+            <div className="p-3 rounded-3xl bg-[#0c0f14]/90 border border-[#f97316]/35 shadow-[0_0_16px_rgba(249,115,22,0.12)]">
+              <ExploreHeader
+                days={days7}
+                selectedDate={selectedDate}
+                onSelectDate={setSelectedDate}
+                activeSport={activeSport}
+                onSelectSport={setActiveSport}
+                viewMode={viewMode}
+                onSelectViewMode={setViewMode}
+                filterFavoritesOnly={filterFavoritesOnly}
+                onToggleFavoritesOnly={() => setFilterFavoritesOnly(!filterFavoritesOnly)}
+                weatherByDate={weatherByDate}
+              />
+            </div>
 
             {/* Aviso de Cooldown si ya confirmó recientemente */}
             {isCooldownActive && selectedDate === getTodayDateString() && (
@@ -767,8 +769,8 @@ export function App() {
               }
             />
 
-            {/* Tablón de la Cancha Seleccionada */}
-            <div className="space-y-3">
+            {/* Tablón de la Cancha Seleccionada en cuadro redondeado con borde naranja neón */}
+            <div className="p-3.5 rounded-3xl bg-[#0c0f14]/90 border border-[#f97316]/35 shadow-[0_0_16px_rgba(249,115,22,0.12)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-[#10b981]" />
