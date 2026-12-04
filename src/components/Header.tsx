@@ -22,23 +22,19 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-xl mx-auto flex items-center justify-between gap-2 min-w-0">
         {/* Brand: PachangAPP */}
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#10b981] via-emerald-500 to-[#064e3b] text-black flex items-center justify-center shadow-lg shadow-[#10b981]/25 border border-emerald-400/40 relative overflow-hidden">
-            <svg viewBox="0 0 36 36" className="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* P deportiva con corte de rayo naranja eléctrico */}
+          <div className="w-9 h-9 shrink-0 rounded-xl bg-[#0b0e13] flex items-center justify-center shadow-lg shadow-[#10b981]/20 border border-[#10b981]/60 relative overflow-hidden">
+            <svg viewBox="0 0 36 36" className="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
-                d="M10 29L13.5 7H22.5C27.2 7 29.8 9.8 29.1 14.3C28.4 18.8 25.2 21.5 20.3 21.5H15.8L14.6 29H10Z"
-                fill="#090b0e"
-              />
-              <path
-                d="M16.5 16.8H20.2C22.4 16.8 23.8 15.8 24.1 14C24.4 12.2 23.3 11.4 21.1 11.4H17.4L16.5 16.8Z"
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M9 28L13.2 8H22.8C26.9 8 29.2 10.3 28.5 14.3C27.8 18.3 24.8 20.6 20.5 20.6H15.8L14.5 28H9ZM16.6 16.4H20.3C22.2 16.4 23.3 15.6 23.6 14.1C23.9 12.6 22.9 12.0 21.0 12.0H17.4L16.6 16.4Z"
                 fill="#10b981"
               />
-              {/* Destello naranja eléctrico */}
               <path
-                d="M14.5 5L8.5 16.5H13.5L10.5 27L19 14.5H14L17 5H14.5Z"
+                d="M16.2 6L10.4 17.2H14.8L11.8 29L20.4 15.2H15.6L18.4 6H16.2Z"
                 fill="#f97316"
-                stroke="#090b0e"
-                strokeWidth="0.7"
+                stroke="#0b0e13"
+                strokeWidth="0.9"
                 strokeLinejoin="round"
               />
             </svg>
@@ -100,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="text-base leading-none">{user.avatarUrl || '⚡'}</span>
             )}
             <div className="text-left">
-              <div className="text-xs font-extrabold uppercase text-zinc-200 leading-tight max-w-[60px] sm:max-w-[88px] truncate">
+              <div className="text-xs font-extrabold text-zinc-200 leading-tight max-w-[60px] sm:max-w-[88px] truncate">
                 {user.nick}
               </div>
               <div className="flex items-center gap-0.5 text-[10px] font-black text-[#10b981]">

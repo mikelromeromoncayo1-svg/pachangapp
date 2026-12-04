@@ -168,7 +168,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                   {!isMe ? (
                     <div className="flex items-center justify-between gap-2 mb-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] font-black uppercase text-[#10b981]">
+                        <span className="text-[11px] font-black text-[#10b981]">
                           {msg.senderNick}
                         </span>
                         {commitmentBadge && (

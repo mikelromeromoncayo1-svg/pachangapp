@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import type { UserProfile, Court, ReportItem } from '../types';
-import { compressImageFile } from '../utils/storage';
+import { AvatarCropModal } from './AvatarCropModal';
 import {
   Camera,
   Flame,
@@ -32,6 +32,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 }) => {
   const [nick, setNick] = useState(user.nick);
   const [isSavedNotice, setIsSavedNotice] = useState(false);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Formulario de reporte
@@ -60,19 +61,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   const customCourts = courts.filter((c) => c.isCustom);
 
-  // Manejar subida de foto de galería / cámara del móvil
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Manejar subida de foto de galería / cámara del móvil (abre recortador)
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    try {
-      const compressedBase64 = await compressImageFile(file, 350, 0.85);
-      const updated = { ...user, avatarUrl: compressedBase64 };
-      onUpdateUser(updated);
-      showNotice();
-    } catch (err) {
-      console.error('Error al procesar foto', err);
-    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCropSrc(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handleSaveNick = (e: React.FormEvent) => {
@@ -160,7 +161,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   required
                   value={nick}
                   onChange={(e) => setNick(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-white font-black text-sm uppercase tracking-wide focus:outline-none focus:border-[#10b981]"
+                  className="w-full px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-white font-black text-sm tracking-wide focus:outline-none focus:border-[#10b981]"
                 />
                 <button
                   type="submit"
@@ -489,6 +490,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           )}
         </div>
       )}
+      <AvatarCropModal
+        isOpen={Boolean(cropSrc)}
+        imageSrc={cropSrc}
+        onClose={() => setCropSrc(null)}
+        onCrop={(cropped) => {
+          const updated = { ...user, avatarUrl: cropped };
+          onUpdateUser(updated);
+          showNotice();
+          setCropSrc(null);
+        }}
+      />
     </div>
   );
 };

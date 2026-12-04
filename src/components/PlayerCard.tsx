@@ -58,7 +58,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-black text-white text-sm uppercase tracking-wide">
+              <span className="font-black text-white text-sm tracking-wide">
                 {player.nick}
               </span>
               {isCurrentUser && (
