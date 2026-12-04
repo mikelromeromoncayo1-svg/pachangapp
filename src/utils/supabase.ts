@@ -92,3 +92,8 @@ export async function upsertCloudReport(report: ReportItem): Promise<void> {
   if (!supabase) return;
   await supabase.from('reports').upsert({ id: report.id, data: report });
 }
+
+export async function deleteCloudReport(reportId: string): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('reports').delete().eq('id', reportId);
+}

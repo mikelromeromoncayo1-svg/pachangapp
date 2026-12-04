@@ -33,7 +33,16 @@ export const CourtChat: React.FC<CourtChatProps> = ({
 }) => {
   const [inputText, setInputText] = useState('');
   const [warning, setWarning] = useState<string | null>(null);
-  const [reportedMsgIds, setReportedMsgIds] = useState<string[]>([]);
+  const [reportedMsgIds, setReportedMsgIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('pachangapp_reported_msgs_v1');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [reportTarget, setReportTarget] = useState<{ id: string; nick: string; text: string } | null>(null);
+  const [reportReason, setReportReason] = useState('');
   const lastSendTimeRef = useRef<number>(0);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
@@ -198,17 +207,22 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                       {onReportUser && (
                         <button
                           type="button"
+                          disabled={reportedMsgIds.includes(msg.id)}
                           onClick={() => {
                             if (reportedMsgIds.includes(msg.id)) return;
-                            onReportUser(msg.senderNick, msg.text);
-                            setReportedMsgIds((prev) => [...prev, msg.id]);
+                            setReportReason('');
+                            setReportTarget({ id: msg.id, nick: msg.senderNick, text: msg.text });
                           }}
-                          className={`text-[9px] flex items-center gap-0.5 cursor-pointer transition ${
+                          className={`text-[9px] flex items-center gap-0.5 cursor-pointer transition disabled:cursor-default ${
                             reportedMsgIds.includes(msg.id)
                               ? 'text-amber-400 font-bold'
-                              : 'text-zinc-500 hover:text-amber-400'
+                              : 'text-zinc-500 hover:text-rose-400'
                           }`}
-                          title="Reportar mensaje al desarrollador"
+                          title={
+                            reportedMsgIds.includes(msg.id)
+                              ? 'Ya reportaste este mensaje'
+                              : 'Reportar mensaje al administrador'
+                          }
                         >
                           <Flag className="w-2.5 h-2.5" />
                           {reportedMsgIds.includes(msg.id) && <span>Reportado</span>}
@@ -280,6 +294,71 @@ export const CourtChat: React.FC<CourtChatProps> = ({
           <Send className="w-4 h-4 stroke-[2.5]" />
         </button>
       </div>
+
+      {/* Modal de confirmación para reportar mensaje del chat */}
+      {reportTarget && onReportUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-[#0c0f14] border border-zinc-800 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-3.5">
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+              <div className="flex items-center gap-2">
+                <Flag className="w-4 h-4 text-rose-400" />
+                <h3 className="text-sm font-black uppercase tracking-wider text-white m-0">
+                  Reportar mensaje
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReportTarget(null)}
+                className="p-1 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs space-y-1">
+              <span className="font-black text-[#10b981] block">{reportTarget.nick}</span>
+              <p className="text-zinc-300 m-0 break-words">"{reportTarget.text}"</p>
+            </div>
+
+            <input
+              type="text"
+              maxLength={120}
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              placeholder="Motivo opcional (ej: insulto, spam)..."
+              className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-400"
+            />
+
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setReportTarget(null)}
+                className="w-1/2 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const detail = reportReason.trim()
+                    ? `${reportTarget.text} (Motivo: ${reportReason.trim()})`
+                    : reportTarget.text;
+                  onReportUser(reportTarget.nick, detail);
+                  const nextIds = [...reportedMsgIds, reportTarget.id];
+                  setReportedMsgIds(nextIds);
+                  try {
+                    localStorage.setItem('pachangapp_reported_msgs_v1', JSON.stringify(nextIds.slice(-100)));
+                  } catch {}
+                  setReportTarget(null);
+                }}
+                className="w-1/2 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-black uppercase tracking-wider cursor-pointer"
+              >
+                Reportar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
