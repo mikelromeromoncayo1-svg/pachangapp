@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import type { SportType } from '../types';
 import type { DayOption } from '../utils/storage';
 import type { WeatherDay } from '../utils/weather';
 import { Map, LayoutGrid, Star } from 'lucide-react';
+
+const DAYS_SCROLL_KEY = 'pachangapp_days_carousel_scroll_v1';
 
 interface ExploreHeaderProps {
   days: DayOption[];
@@ -29,10 +31,33 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
   onToggleFavoritesOnly,
   weatherByDate = {},
 }) => {
+  const daysScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = daysScrollRef.current;
+    if (!el) return;
+    try {
+      const saved = localStorage.getItem(DAYS_SCROLL_KEY);
+      if (saved) el.scrollLeft = Number(saved) || 0;
+    } catch {}
+  }, []);
+
+  const handleDaysScroll = () => {
+    const el = daysScrollRef.current;
+    if (!el) return;
+    try {
+      localStorage.setItem(DAYS_SCROLL_KEY, String(Math.round(el.scrollLeft)));
+    } catch {}
+  };
+
   return (
     <div className="space-y-3">
       {/* 1. Selector de Fecha (Carrusel de 7 Días + Clima de Pamplona) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+      <div
+        ref={daysScrollRef}
+        onScroll={handleDaysScroll}
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
+      >
         {days.map((day) => {
           const isSelected = day.dateString === selectedDate;
           const weather = weatherByDate[day.dateString];

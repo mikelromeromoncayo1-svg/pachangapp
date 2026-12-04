@@ -234,6 +234,34 @@ export function App() {
     });
   }, []);
 
+  // Recordar posición vertical del scroll al recargar la página/app
+  useEffect(() => {
+    try {
+      const savedY = localStorage.getItem('pachangapp_page_scroll_y_v1');
+      if (savedY) {
+        const y = Number(savedY) || 0;
+        if (y > 0) {
+          requestAnimationFrame(() => window.scrollTo(0, y));
+        }
+      }
+    } catch {}
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        try {
+          localStorage.setItem('pachangapp_page_scroll_y_v1', String(Math.round(window.scrollY)));
+        } catch {}
+        ticking = false;
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // Sincronización en tiempo real con Supabase (si está configurado)
   useEffect(() => {
     if (!isCloudEnabled || !supabase) return;
