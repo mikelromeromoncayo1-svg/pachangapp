@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { ChatMessage, PlayerRecord, UserProfile } from '../types';
 import { cleanChatMessage, getTodayDateString } from '../utils/storage';
-import { Send, AlertCircle, ShieldCheck, Flag } from 'lucide-react';
+import { Send, AlertCircle, ShieldCheck, Flag, X } from 'lucide-react';
 
 interface CourtChatProps {
   courtId: string;
@@ -11,6 +11,7 @@ interface CourtChatProps {
   courtPlayers?: PlayerRecord[];
   onSendMessage: (msg: ChatMessage) => void;
   onReportUser?: (targetNick: string, messageText: string) => void;
+  onClose?: () => void;
 }
 
 const QUICK_CHIPS = [
@@ -28,6 +29,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
   courtPlayers = [],
   onSendMessage,
   onReportUser,
+  onClose,
 }) => {
   const [inputText, setInputText] = useState('');
   const [warning, setWarning] = useState<string | null>(null);
@@ -100,9 +102,21 @@ export const CourtChat: React.FC<CourtChatProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 text-[10px] font-bold text-zinc-400 px-2 py-1 rounded-lg bg-zinc-800/80 border border-zinc-700">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#10b981]" />
-          <span>Filtro anti-spam</span>
+        <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 text-[10px] font-bold text-zinc-400 px-2 py-1 rounded-lg bg-zinc-800/80 border border-zinc-700">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#10b981]" />
+            <span className="hidden sm:inline">Filtro anti-spam</span>
+          </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition cursor-pointer"
+              title="Cerrar chat"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 

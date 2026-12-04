@@ -49,6 +49,8 @@ import {
   Share2,
   Download,
   X,
+  MessageCircle,
+  ChevronRight,
 } from 'lucide-react';
 import { fetchPamplonaWeather, type WeatherDay } from './utils/weather';
 import {
@@ -154,6 +156,7 @@ export function App() {
   // Modales
   const [isJoinOpen, setIsJoinOpen] = useState(false);
   const [joinDefaultTime, setJoinDefaultTime] = useState<string | undefined>(undefined);
+  const [openOtherChatCourtId, setOpenOtherChatCourtId] = useState<string | null>(null);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isAddCourtOpen, setIsAddCourtOpen] = useState(false);
   const [gpsModalTarget, setGpsModalTarget] = useState<PlayerRecord | null>(null);
@@ -849,6 +852,53 @@ export function App() {
               )}
             </div>
 
+            {/* Vista previa del Chat de la Cancha seleccionada */}
+            {(() => {
+              const courtMsgs = messages.filter((m) => m.courtId === selectedCourt.id);
+              const lastMsg = courtMsgs[courtMsgs.length - 1];
+              const totalSigned = sortedPlayers.reduce(
+                (sum, p) => sum + 1 + (p.extraFriends || 0),
+                0
+              );
+              const shortCourt = selectedCourt.name
+                .replace('Pistas de ', '')
+                .replace('Canchas de ', '')
+                .replace('Pistas Deportivas ', '');
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (userActiveCommitment?.courtId !== selectedCourt.id) {
+                      setOpenOtherChatCourtId(selectedCourt.id);
+                    }
+                    setActiveTab('commitments');
+                  }}
+                  className="w-full text-left p-3.5 rounded-2xl bg-[#0c0f14] hover:border-[#10b981]/50 border border-zinc-800 transition flex items-center justify-between gap-3 cursor-pointer"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
+                        <MessageCircle className="w-3.5 h-3.5 text-[#10b981]" />
+                        Chat de {shortCourt}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-zinc-800 text-[10px] font-bold text-zinc-300">
+                        {courtMsgs.length > 0 ? `${courtMsgs.length} mens.` : 'Sin mensajes'}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-[#10b981]/15 text-[10px] font-bold text-[#10b981]">
+                        {totalSigned} apuntados
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-zinc-400 truncate m-0">
+                      {lastMsg
+                        ? `${lastMsg.senderNick}: ${lastMsg.text}`
+                        : 'Toca para preguntar o avisar si bajas a jugar'}
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                </button>
+              );
+            })()}
+
             {/* Espacio Publicitario */}
             <div className="p-3.5 rounded-2xl bg-[#0c0f14] border border-dashed border-zinc-800 text-center space-y-1">
               <div className="flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#10b981]">
@@ -868,65 +918,92 @@ export function App() {
         {/* ==================== TAB 2: MIS CITAS & CHAT ==================== */}
         {activeTab === 'commitments' && (
           <div className="space-y-4 animate-in fade-in duration-200">
-            {/* Tarjeta de Compromiso Activo */}
+            {/* Tarjeta de Compromiso Activo + su Chat directo */}
             {userActiveCommitment ? (
-              <div className="p-4 rounded-3xl bg-[#0c0f14] border-2 border-[#10b981] shadow-xl space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-1 rounded-lg bg-[#10b981] text-black text-[10px] font-black uppercase tracking-wider">
-                    Tu Cita de Hoy
-                  </span>
-                  <span className="text-xs font-black text-white">
-                    {userActiveCommitment.sport === 'futbol' ? '⚽ Fútbol' : '🏀 Basket'}
-                  </span>
+              <>
+                <div className="p-4 rounded-3xl bg-[#0c0f14] border-2 border-[#10b981] shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#10b981] text-black text-[10px] font-black uppercase tracking-wider">
+                      {(() => {
+                        const today = getTodayDateString();
+                        const tomorrow = days7[1]?.dateString;
+                        if (userActiveCommitment.targetDate === today) return 'Tu Cita · HOY';
+                        if (tomorrow && userActiveCommitment.targetDate === tomorrow) return 'Tu Cita · MAÑANA';
+                        return `Tu Cita · ${userActiveCommitment.targetDate.slice(8, 10)}/${userActiveCommitment.targetDate.slice(5, 7)}`;
+                      })()}
+                    </span>
+                    <span className="text-xs font-black text-white">
+                      {userActiveCommitment.sport === 'futbol' ? '⚽ Fútbol' : '🏀 Basket'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-black text-white uppercase tracking-tight m-0">
+                      {activeCommitmentCourt.name}
+                    </h3>
+                    <p className="text-xs text-zinc-400 mt-0.5">
+                      {activeCommitmentCourt.neighborhood} • {activeCommitmentCourt.address}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800">
+                    <span className="text-xs text-zinc-300 font-bold flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-[#10b981]" />
+                      Hora prevista:
+                    </span>
+                    <span className="text-sm font-black text-[#10b981]">
+                      {userActiveCommitment.targetTime}
+                    </span>
+                  </div>
+
+                  {/* Botones de acción */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      onClick={() => setCancelModalTarget(userActiveCommitment)}
+                      className="w-1/2 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold transition border border-zinc-700 cursor-pointer"
+                    >
+                      Gestionar / Cancelar
+                    </button>
+
+                    <button
+                      onClick={() => setGpsModalTarget(userActiveCommitment)}
+                      className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-lg transition active:scale-95 cursor-pointer"
+                    >
+                      Confirmar en Pista (GPS)
+                    </button>
+                  </div>
                 </div>
 
-                <div>
-                  <h3 className="text-lg font-black text-white uppercase tracking-tight m-0">
-                    {activeCommitmentCourt.name}
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    {activeCommitmentCourt.neighborhood} • {activeCommitmentCourt.address}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800">
-                  <span className="text-xs text-zinc-300 font-bold flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#10b981]" />
-                    Hora prevista:
-                  </span>
-                  <span className="text-sm font-black text-[#10b981]">
-                    {userActiveCommitment.targetTime}
-                  </span>
-                </div>
-
-                {/* Botones de acción */}
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    onClick={() => setCancelModalTarget(userActiveCommitment)}
-                    className="w-1/2 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-750 text-zinc-300 text-xs font-bold transition border border-zinc-700 cursor-pointer"
-                  >
-                    Gestionar / Cancelar
-                  </button>
-
-                  <button
-                    onClick={() => setGpsModalTarget(userActiveCommitment)}
-                    className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-lg transition active:scale-95 cursor-pointer"
-                  >
-                    Confirmar en Pista (GPS)
-                  </button>
-                </div>
-              </div>
+                {/* Chat directo de tu cita activa */}
+                <CourtChat
+                  courtId={userActiveCommitment.courtId}
+                  courtName={activeCommitmentCourt.name}
+                  user={user}
+                  messages={messages}
+                  courtPlayers={players}
+                  onSendMessage={handleSendMessage}
+                  onReportUser={(targetNick, msgText) =>
+                    handleSendReport({
+                      userId: user.id,
+                      userNick: user.nick,
+                      courtId: userActiveCommitment.courtId,
+                      category: 'mal_comportamiento',
+                      message: `Reporte en chat contra "${targetNick}": "${msgText}"`,
+                    })
+                  }
+                />
+              </>
             ) : (
-              <div className="py-10 px-4 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-zinc-900 flex items-center justify-center mx-auto text-3xl border border-zinc-800">
+              <div className="py-8 px-4 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-zinc-900 flex items-center justify-center mx-auto text-2xl border border-zinc-800">
                   📅
                 </div>
                 <div>
                   <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                    No tienes ningún compromiso activo hoy
+                    No tienes citas activas
                   </h3>
                   <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-1">
-                    Ve a la sección "Explorar", elige tu cancha preferida y apúntate con tu nick.
+                    Apúntate en "Explorar" o entra abajo en el chat de cualquier cancha.
                   </p>
                 </div>
                 <button
@@ -938,24 +1015,87 @@ export function App() {
               </div>
             )}
 
-            {/* Chat de Cancha */}
-            <CourtChat
-              courtId={userActiveCommitment ? userActiveCommitment.courtId : selectedCourt.id}
-              courtName={userActiveCommitment ? activeCommitmentCourt.name : selectedCourt.name}
-              user={user}
-              messages={messages}
-              courtPlayers={players}
-              onSendMessage={handleSendMessage}
-              onReportUser={(targetNick, msgText) =>
-                handleSendReport({
-                  userId: user.id,
-                  userNick: user.nick,
-                  courtId: userActiveCommitment ? userActiveCommitment.courtId : selectedCourt.id,
-                  category: 'mal_comportamiento',
-                  message: `Reporte en chat contra "${targetNick}": "${msgText}"`,
-                })
-              }
-            />
+            {/* Chats de las demás canchas (desplegables con botón X) */}
+            <div className="space-y-2.5 pt-1">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-black uppercase tracking-widest text-zinc-400">
+                  Chats de las canchas
+                </span>
+                <span className="text-[10px] font-bold text-zinc-500">
+                  Toca para abrir
+                </span>
+              </div>
+
+              {(userActiveCommitment
+                ? courts.filter((c) => c.id !== userActiveCommitment.courtId)
+                : courts
+              ).map((c) => {
+                const isOpen = openOtherChatCourtId === c.id;
+                const cMsgs = messages.filter((m) => m.courtId === c.id);
+                const cPlayersToday = players
+                  .filter((p) => p.courtId === c.id && p.targetDate === getTodayDateString())
+                  .reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0);
+                const shortName = c.name
+                  .replace('Pistas de ', '')
+                  .replace('Canchas de ', '')
+                  .replace('Pistas Deportivas ', '');
+
+                return (
+                  <div key={c.id} className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setOpenOtherChatCourtId(isOpen ? null : c.id)}
+                      className={`w-full px-3.5 py-3 rounded-2xl border flex items-center justify-between gap-2 transition cursor-pointer ${
+                        isOpen
+                          ? 'bg-[#10b981]/10 border-[#10b981]/50 text-white'
+                          : 'bg-[#0c0f14] border-zinc-800 hover:border-zinc-700 text-zinc-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <MessageCircle className="w-4 h-4 text-[#10b981] shrink-0" />
+                        <span className="text-xs font-black uppercase truncate">{shortName}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {cPlayersToday > 0 && (
+                          <span className="px-2 py-0.5 rounded-md bg-[#10b981]/15 text-[#10b981] text-[10px] font-bold">
+                            {cPlayersToday} hoy
+                          </span>
+                        )}
+                        <span className="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-[10px] font-bold">
+                          {cMsgs.length} mens.
+                        </span>
+                        <ChevronRight
+                          className={`w-4 h-4 text-zinc-400 transition-transform ${
+                            isOpen ? 'rotate-90 text-[#10b981]' : ''
+                          }`}
+                        />
+                      </div>
+                    </button>
+
+                    {isOpen && (
+                      <CourtChat
+                        courtId={c.id}
+                        courtName={c.name}
+                        user={user}
+                        messages={messages}
+                        courtPlayers={players}
+                        onSendMessage={handleSendMessage}
+                        onClose={() => setOpenOtherChatCourtId(null)}
+                        onReportUser={(targetNick, msgText) =>
+                          handleSendReport({
+                            userId: user.id,
+                            userNick: user.nick,
+                            courtId: c.id,
+                            category: 'mal_comportamiento',
+                            message: `Reporte en chat contra "${targetNick}": "${msgText}"`,
+                          })
+                        }
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
