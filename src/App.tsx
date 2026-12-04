@@ -328,7 +328,7 @@ export function App() {
     .sort((a, b) => `${a.targetDate} ${a.targetTime}`.localeCompare(`${b.targetDate} ${b.targetTime}`))
     .find(
       (p) =>
-        p.nick.trim().toLowerCase() === normalizedUserNick &&
+        ((p.userId && p.userId === user.id) || p.nick.trim().toLowerCase() === normalizedUserNick) &&
         p.status === 'committed' &&
         (p.targetDate === selectedDate || p.targetDate >= getTodayDateString())
     );
@@ -336,7 +336,7 @@ export function App() {
   // Última confirmación en pista del usuario hoy
   const userLastConfirmed = players.find(
     (p) =>
-      p.nick.trim().toLowerCase() === normalizedUserNick &&
+      ((p.userId && p.userId === user.id) || p.nick.trim().toLowerCase() === normalizedUserNick) &&
       p.status === 'confirmed' &&
       p.confirmedAt &&
       p.targetDate === getTodayDateString()
@@ -444,6 +444,7 @@ export function App() {
   }) => {
     const newRecord: PlayerRecord = {
       id: 'player_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+      userId: user.id,
       nick: data.nick,
       avatarUrl: data.avatarUrl || user.avatarUrl,
       courtId: data.courtId,
@@ -484,6 +485,7 @@ export function App() {
     const sysMsg: ChatMessage = {
       id: 'msg_sys_' + Date.now(),
       courtId: data.courtId,
+      senderId: user.id,
       senderNick: data.nick,
       senderAvatar: data.avatarUrl || user.avatarUrl,
       text: `${sportEmoji} Apuntado ${dayText} a las ${data.targetTime}${friendsText}${data.notes ? ` ("${data.notes}")` : ''}`,
@@ -1139,8 +1141,8 @@ export function App() {
                 if (nickOrAvatarChanged) {
                   // Sincronizar nueva foto/nick en compromisos activos (local + Supabase)
                   const updatedPlayers = players.map((p) => {
-                    if (p.nick === prevNick) {
-                      const nextP = { ...p, nick: updated.nick, avatarUrl: updated.avatarUrl };
+                    if ((p.userId && p.userId === user.id) || p.nick.trim().toLowerCase() === prevNick.trim().toLowerCase()) {
+                      const nextP = { ...p, userId: user.id, nick: updated.nick, avatarUrl: updated.avatarUrl };
                       upsertCloudPlayer(nextP);
                       return nextP;
                     }
@@ -1151,8 +1153,8 @@ export function App() {
 
                   // Sincronizar nueva foto/nick en mensajes recientes del chat (local + Supabase)
                   const updatedMsgs = messages.map((m) => {
-                    if (m.senderNick === prevNick) {
-                      const nextM = { ...m, senderNick: updated.nick, senderAvatar: updated.avatarUrl };
+                    if ((m.senderId && m.senderId === user.id) || m.senderNick.trim().toLowerCase() === prevNick.trim().toLowerCase()) {
+                      const nextM = { ...m, senderId: user.id, senderNick: updated.nick, senderAvatar: updated.avatarUrl };
                       upsertCloudMessage(nextM);
                       return nextM;
                     }

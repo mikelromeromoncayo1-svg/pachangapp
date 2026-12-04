@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import type { Court, PlayerRecord, SportType } from '../types';
 import { Users, Zap } from 'lucide-react';
+
+const CAROUSEL_SCROLL_KEY = 'pachangapp_court_carousel_scroll_v1';
 
 interface CourtSelectorProps {
   courts: Court[];
@@ -17,6 +19,27 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
   players,
   activeSport,
 }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    try {
+      const saved = localStorage.getItem(CAROUSEL_SCROLL_KEY);
+      if (saved) {
+        el.scrollLeft = Number(saved) || 0;
+      }
+    } catch {}
+  }, []);
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    try {
+      localStorage.setItem(CAROUSEL_SCROLL_KEY, String(Math.round(el.scrollLeft)));
+    } catch {}
+  };
+
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between px-1">
@@ -29,7 +52,11 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
       </div>
 
       {/* Carrusel horizontal limpio con snap (sin cortar nombres) */}
-      <div className="flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1"
+      >
         {courts.map((court) => {
           const isSelected = court.id === selectedCourtId;
           const courtPlayers = players.filter((p) => {

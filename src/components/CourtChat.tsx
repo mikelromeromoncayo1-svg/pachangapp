@@ -69,6 +69,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
     const newMessage: ChatMessage = {
       id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
       courtId,
+      senderId: user.id,
       senderNick: user.nick,
       senderAvatar: user.avatarUrl,
       text: cleanText,
@@ -134,7 +135,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
           </div>
         ) : (
           courtMessages.map((msg) => {
-            const isMe = msg.senderNick === user.nick;
+            const isMe = (msg.senderId && msg.senderId === user.id) || msg.senderNick === user.nick;
             const timeStr = new Date(msg.timestamp).toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',

@@ -23,6 +23,7 @@ export interface Court {
 
 export interface PlayerRecord {
   id: string;
+  userId?: string;
   nick: string;
   avatarUrl?: string;
   courtId: string;
@@ -63,6 +64,7 @@ export interface ReportItem {
 export interface ChatMessage {
   id: string;
   courtId: string;
+  senderId?: string;
   senderNick: string;
   senderAvatar?: string;
   text: string;
