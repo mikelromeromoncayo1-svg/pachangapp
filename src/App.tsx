@@ -308,17 +308,25 @@ export function App() {
     };
   }, []);
 
-  // Compromiso activo del usuario (en la fecha seleccionada o próximo)
-  const userActiveCommitment = players.find(
-    (p) =>
-      p.nick === user.nick &&
-      p.status === 'committed' &&
-      (p.targetDate === selectedDate || p.targetDate >= getTodayDateString())
-  );
+  const normalizedUserNick = user.nick.trim().toLowerCase();
+
+  // Compromiso activo del usuario (en la fecha seleccionada o próximo, ordenado por fecha más cercana)
+  const userActiveCommitment = [...players]
+    .sort((a, b) => `${a.targetDate} ${a.targetTime}`.localeCompare(`${b.targetDate} ${b.targetTime}`))
+    .find(
+      (p) =>
+        p.nick.trim().toLowerCase() === normalizedUserNick &&
+        p.status === 'committed' &&
+        (p.targetDate === selectedDate || p.targetDate >= getTodayDateString())
+    );
 
   // Última confirmación en pista del usuario hoy
   const userLastConfirmed = players.find(
-    (p) => p.nick === user.nick && p.status === 'confirmed' && p.confirmedAt && p.targetDate === getTodayDateString()
+    (p) =>
+      p.nick.trim().toLowerCase() === normalizedUserNick &&
+      p.status === 'confirmed' &&
+      p.confirmedAt &&
+      p.targetDate === getTodayDateString()
   );
 
   // Regla de 4 horas tras confirmar con GPS
@@ -843,7 +851,7 @@ export function App() {
                       key={player.id}
                       player={player}
                       courtName={selectedCourt.name}
-                      isCurrentUser={player.nick === user.nick}
+                      isCurrentUser={player.nick.trim().toLowerCase() === normalizedUserNick}
                       onConfirmAtLocation={(p) => setGpsModalTarget(p)}
                       onOpenCancelModal={(p) => setCancelModalTarget(p)}
                       onOpenInfo={() => setIsInfoOpen(true)}
