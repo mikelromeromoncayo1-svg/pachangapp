@@ -49,4 +49,20 @@ export const INITIAL_COURTS: Court[] = [
     photoUrl: './courts/cuatrovientos.jpg?v=2',
     mapsDirectUrl: 'https://maps.app.goo.gl/E7cAXdDdPkfrAneSA',
   },
+  {
+    id: 'ermitagana',
+    name: 'Pistas de Ermitagaña',
+    neighborhood: 'Ermitagaña / Mendebaldea',
+    address: 'C. de Bartolomé de Carranza, 14 (Colegio Público Ermitagaña)',
+    description: 'Pista exterior del Colegio Público Ermitagaña con porterías de fútbol sala y amplio patio asfaltado en el barrio.',
+    coordinates: {
+      lat: 42.81102,
+      lng: -1.66762,
+    },
+    sports: ['futbol', 'basket'],
+    surface: 'Asfalto deportivo exterior',
+    lighting: false,
+    photoUrl: './courts/ermitagana_real.jpg?v=1',
+    mapsDirectUrl: 'https://www.google.com/maps/search/?api=1&query=42.81102,-1.66762',
+  },
 ];

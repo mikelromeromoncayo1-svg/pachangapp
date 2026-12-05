@@ -310,10 +310,10 @@ export function App() {
         const syncedCourts = syncOfficialCourts(cCourts);
         setCourts(syncedCourts);
         saveStoredCourts(syncedCourts);
-        // Si Supabase tenía una foto antigua (ej. cuatrovientos.png), actualizarla en la nube
+        // Si Supabase no tenía una cancha oficial nueva o tenía una foto antigua, sincronizarla en la nube
         syncedCourts.forEach((sc) => {
           const raw = cCourts.find((rc) => rc.id === sc.id);
-          if (raw && raw.photoUrl !== sc.photoUrl) {
+          if (!raw || raw.photoUrl !== sc.photoUrl) {
             upsertCloudCourt(sc);
           }
         });
