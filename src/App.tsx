@@ -310,6 +310,18 @@ export function App() {
         const syncedCourts = syncOfficialCourts(cCourts);
         setCourts(syncedCourts);
         saveStoredCourts(syncedCourts);
+        // Eliminar de Supabase cualquier duplicado custom antiguo de Ermitagaña
+        cCourts.forEach((rc) => {
+          if (rc.isCustom && rc.id !== 'ermitagana') {
+            const norm = rc.name
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '');
+            if (norm.includes('ermitagana')) {
+              deleteCloudCourt(rc.id);
+            }
+          }
+        });
         // Si Supabase no tenía una cancha oficial nueva o tenía una foto antigua, sincronizarla en la nube
         syncedCourts.forEach((sc) => {
           const raw = cCourts.find((rc) => rc.id === sc.id);

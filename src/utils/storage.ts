@@ -54,7 +54,19 @@ export const DEFAULT_AVATARS = ['⚽', '🏀', '🔥', '⚡', '🏆', '👟', '�
 
 // Sincronizar canchas oficiales para garantizar fotos y coordenadas actualizadas sin problemas de caché ni datos viejos en nube
 export function syncOfficialCourts(list: Court[]): Court[] {
-  const updatedList = list.map((c) => {
+  // Eliminar duplicados custom de canchas que pasaron a ser oficiales (ej. Ermitagaña)
+  const deduped = list.filter((c) => {
+    if (c.isCustom && c.id !== 'ermitagana') {
+      const norm = c.name
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      if (norm.includes('ermitagana')) return false;
+    }
+    return true;
+  });
+
+  const updatedList = deduped.map((c) => {
     const official = INITIAL_COURTS.find((o) => o.id === c.id);
     if (official) {
       return {
