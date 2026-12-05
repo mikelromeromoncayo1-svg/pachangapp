@@ -18,16 +18,16 @@ function getSkyPhase(hour: number): SkyPhase {
   return 'night';
 }
 
-// Posiciones en corro alrededor del centro de la pista (crece hasta 8 personitas visibles)
-const HUDDLE_POSITIONS: Array<{ x: number; y: number; delay: string; scale: number; flip?: boolean }> = [
-  { x: 184, y: 274, delay: '0s', scale: 1 },
-  { x: 216, y: 274, delay: '0.28s', scale: 1, flip: true },
-  { x: 200, y: 264, delay: '0.55s', scale: 0.92 },
-  { x: 164, y: 280, delay: '0.18s', scale: 1.04 },
-  { x: 236, y: 280, delay: '0.42s', scale: 1.04, flip: true },
-  { x: 174, y: 266, delay: '0.7s', scale: 0.9 },
-  { x: 226, y: 266, delay: '0.85s', scale: 0.9, flip: true },
-  { x: 200, y: 286, delay: '0.35s', scale: 1.08 },
+// Posiciones en corro / rondo alrededor del círculo central (crece de 3 hasta 8 personitas visibles)
+const RONDO_POSITIONS: Array<{ x: number; y: number; delay: string; scale: number; flip?: boolean }> = [
+  { x: 162, y: 282, delay: '0s', scale: 1 },
+  { x: 200, y: 266, delay: '0.28s', scale: 0.92 },
+  { x: 238, y: 282, delay: '0.55s', scale: 1, flip: true },
+  { x: 222, y: 298, delay: '0.18s', scale: 1.05, flip: true },
+  { x: 178, y: 298, delay: '0.42s', scale: 1.05 },
+  { x: 172, y: 269, delay: '0.7s', scale: 0.93 },
+  { x: 228, y: 269, delay: '0.85s', scale: 0.93, flip: true },
+  { x: 200, y: 302, delay: '0.35s', scale: 1.08 },
 ];
 
 export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
@@ -97,7 +97,7 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
   const accentHex = isBasket ? '#fb923c' : '#34d399';
 
   const visiblePeople =
-    typeof crowdCount === 'number' ? Math.min(crowdCount, HUDDLE_POSITIONS.length) : 0;
+    typeof crowdCount === 'number' ? Math.min(crowdCount, RONDO_POSITIONS.length) : 0;
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden select-none">
@@ -403,48 +403,118 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
           </g>
         )}
 
-        {/* 10. Escena viva en la pista (solo cuando se pasa crowdCount): personita dudando o corro creciendo */}
+        {/* 10. Escena viva en la pista según nº de apuntados:
+            0 -> personita con balón en la banda dudando si entrar
+            1 -> toques/botes, tiro a portería/canasta y recoger balón en bucle
+            2 -> 2 jugadores dándose pases
+            3+ -> rondo/corro calentando pasándose el balón (crece hasta 8) */}
         {typeof crowdCount === 'number' && (
           <g>
             {crowdCount === 0 ? (
-              /* Personita sola mirando la cancha vacía con "?" flotando */
-              <g transform="translate(158, 266)">
-                <ellipse cx="0" cy="24" rx="10" ry="3" fill="rgba(0,0,0,0.45)" />
-                {/* Cuerpo minimalista */}
-                <circle cx="0" cy="-6" r="5.5" fill="#f8fafc" stroke="#0f172a" strokeWidth="1.2" />
-                <line x1="0" y1="0" x2="0" y2="14" stroke="#f8fafc" strokeWidth="2.4" strokeLinecap="round" />
-                {/* Brazo en gesto de duda mirando al campo */}
-                <path d="M0 4 L9 1 L12 -3" fill="none" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
-                <line x1="0" y1="4" x2="-6" y2="11" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
-                {/* Piernas */}
-                <line x1="0" y1="14" x2="-4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
-                <line x1="0" y1="14" x2="4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
-                {/* Interrogación flotante */}
-                <text
-                  x="0"
-                  y="-17"
-                  textAnchor="middle"
-                  fill={accentHex}
-                  fontSize="16"
-                  fontWeight="900"
-                  className="animate-wonder-float"
-                >
-                  ?
-                </text>
+              /* 0 apuntados: personita en la línea de banda con el balón dudando si entrar */
+              <g transform="translate(132, 248)">
+                <g className="animate-sideline-hesitate">
+                  <ellipse cx="0" cy="24" rx="10" ry="2.8" fill="rgba(0,0,0,0.45)" />
+                  {/* Balón junto a su pie en la línea de banda */}
+                  <circle
+                    cx="11"
+                    cy="21"
+                    r="4"
+                    fill={isBasket ? '#f97316' : '#f8fafc'}
+                    stroke="#090b0e"
+                    strokeWidth="1"
+                  />
+                  {/* Personita mirando hacia el campo */}
+                  <circle cx="0" cy="-6" r="5.4" fill="#f8fafc" stroke="#0f172a" strokeWidth="1.2" />
+                  <line x1="0" y1="0" x2="0" y2="14" stroke="#f8fafc" strokeWidth="2.4" strokeLinecap="round" />
+                  <path d="M0 4 L8 1 L11 -3" fill="none" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                  <line x1="0" y1="4" x2="-6" y2="11" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                  <line x1="0" y1="14" x2="-4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
+                  <line x1="0" y1="14" x2="4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
+                  <text
+                    x="0"
+                    y="-17"
+                    textAnchor="middle"
+                    fill={accentHex}
+                    fontSize="16"
+                    fontWeight="900"
+                    className="animate-wonder-float"
+                  >
+                    ?
+                  </text>
+                </g>
+              </g>
+            ) : crowdCount === 1 ? (
+              /* 1 apuntado: da toques/botes, tira a portería/canasta y recoge el balón en bucle */
+              <g transform="translate(206, 272)">
+                <g className="animate-solo-player">
+                  <ellipse cx="0" cy="19" rx="8" ry="2.4" fill="rgba(0,0,0,0.45)" />
+                  <circle cx="0" cy="-6" r="5" fill={accentHex} stroke="#090b0e" strokeWidth="1.1" />
+                  <line x1="0" y1="-1" x2="0" y2="11" stroke={accentHex} strokeWidth="2.3" strokeLinecap="round" />
+                  <line x1="0" y1="3" x2="7" y2="6" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
+                  <line x1="0" y1="3" x2="-5" y2="8" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
+                  <line x1="0" y1="11" x2="-4" y2="18" stroke={accentHex} strokeWidth="2.1" strokeLinecap="round" />
+                  <line x1="0" y1="11" x2="5" y2="18" stroke={accentHex} strokeWidth="2.1" strokeLinecap="round" />
+                </g>
+                {/* Balón animado: toques/botes -> disparo/tiro -> vuelve */}
+                <g transform="translate(12, 16)">
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="4"
+                    fill={isBasket ? '#f97316' : '#f8fafc'}
+                    stroke="#090b0e"
+                    strokeWidth="1"
+                    className={isBasket ? 'animate-solo-ball-basket' : 'animate-solo-ball-futbol'}
+                  />
+                </g>
+              </g>
+            ) : crowdCount === 2 ? (
+              /* 2 apuntados: se pasan el balón frente a frente */
+              <g>
+                {/* Jugador izquierda */}
+                <g transform="translate(148, 276)">
+                  <g className="animate-corro-bob" style={{ animationDelay: '0s' }}>
+                    <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="rgba(0,0,0,0.45)" />
+                    <circle cx="0" cy="-6" r="5" fill="#f8fafc" stroke="#090b0e" strokeWidth="1" />
+                    <line x1="0" y1="-1" x2="0" y2="10" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
+                    <line x1="0" y1="2" x2="6" y2="5" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" />
+                    <line x1="0" y1="2" x2="-4" y2="8" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" />
+                    <line x1="0" y1="10" x2="-3.5" y2="17" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                    <line x1="0" y1="10" x2="4" y2="17" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                  </g>
+                </g>
+
+                {/* Jugador derecha */}
+                <g transform="translate(252, 276)">
+                  <g className="animate-corro-bob" style={{ animationDelay: '0.45s' }}>
+                    <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="rgba(0,0,0,0.45)" />
+                    <circle cx="0" cy="-6" r="5" fill={accentHex} stroke="#090b0e" strokeWidth="1" />
+                    <line x1="0" y1="-1" x2="0" y2="10" stroke={accentHex} strokeWidth="2.2" strokeLinecap="round" />
+                    <line x1="0" y1="2" x2="-6" y2="5" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" />
+                    <line x1="0" y1="2" x2="4" y2="8" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" />
+                    <line x1="0" y1="10" x2="-4" y2="17" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
+                    <line x1="0" y1="10" x2="3.5" y2="17" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
+                  </g>
+                </g>
+
+                {/* Balón yendo y viniendo en pase */}
+                <g transform="translate(200, 290)">
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="4"
+                    fill={isBasket ? '#f97316' : '#f8fafc'}
+                    stroke="#090b0e"
+                    strokeWidth="1"
+                    className={isBasket ? 'animate-pass-two-basket' : 'animate-pass-two-futbol'}
+                  />
+                </g>
               </g>
             ) : (
-              /* Corro de personitas hablando en el centro de la pista (crece según apuntados) */
+              /* 3+ apuntados: rondo / corro calentando pasándose el balón (crece hasta 8) */
               <g>
-                {/* Balón en el centro del corro */}
-                <circle
-                  cx="200"
-                  cy="287"
-                  r="4"
-                  fill={isBasket ? '#f97316' : '#f8fafc'}
-                  stroke="#090b0e"
-                  strokeWidth="1"
-                />
-                {HUDDLE_POSITIONS.slice(0, visiblePeople).map((pos, idx) => (
+                {RONDO_POSITIONS.slice(0, visiblePeople).map((pos, idx) => (
                   <g
                     key={idx}
                     transform={`translate(${pos.x}, ${pos.y}) scale(${pos.scale})`}
@@ -510,6 +580,19 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                     </g>
                   </g>
                 ))}
+
+                {/* Balón circulando en pases por el rondo */}
+                <g transform="translate(200, 286)">
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="4"
+                    fill={isBasket ? '#f97316' : '#f8fafc'}
+                    stroke="#090b0e"
+                    strokeWidth="1"
+                    className="animate-rondo-ball"
+                  />
+                </g>
               </g>
             )}
           </g>

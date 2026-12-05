@@ -324,6 +324,187 @@ html.light .neon-headlight {
   animation: chatDotPulse 1.4s ease-in-out infinite;
 }
 
+/* 0 apuntados: personita dudando en la banda (se asoma y recula suavemente) */
+@keyframes sidelineHesitate {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  45% {
+    transform: translate(4px, 2px);
+  }
+  70% {
+    transform: translate(1px, 0px);
+  }
+}
+
+/* 1 apuntado: jugador da toques, tira y va a recoger el balón en bucle */
+@keyframes soloPlayerLoop {
+  0%, 42% {
+    transform: translate(0px, 0px);
+  }
+  48% {
+    transform: translate(8px, -1px);
+  }
+  58% {
+    transform: translate(14px, 0px);
+  }
+  78% {
+    transform: translate(98px, 0px);
+  }
+  84% {
+    transform: translate(98px, 2px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+/* Balón 1 apuntado (Fútbol): toques -> disparo a portería derecha -> vuelve con jugador */
+@keyframes soloBallFutbol {
+  0% {
+    transform: translate(0px, 0px);
+  }
+  8% {
+    transform: translate(2px, -10px);
+  }
+  16% {
+    transform: translate(1px, 0px);
+  }
+  24% {
+    transform: translate(3px, -12px);
+  }
+  32% {
+    transform: translate(2px, 0px);
+  }
+  40% {
+    transform: translate(4px, -9px);
+  }
+  46% {
+    transform: translate(6px, 0px);
+  }
+  60% {
+    transform: translate(118px, -16px);
+  }
+  66% {
+    transform: translate(112px, 1px);
+  }
+  80% {
+    transform: translate(106px, 1px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+/* Balón 1 apuntado (Basket): botes -> tiro en arco a canasta derecha -> rebote y vuelve */
+@keyframes soloBallBasket {
+  0% {
+    transform: translate(0px, -8px);
+  }
+  8% {
+    transform: translate(1px, 2px);
+  }
+  16% {
+    transform: translate(1px, -10px);
+  }
+  24% {
+    transform: translate(2px, 2px);
+  }
+  32% {
+    transform: translate(2px, -11px);
+  }
+  42% {
+    transform: translate(4px, -14px);
+  }
+  54% {
+    transform: translate(68px, -68px);
+  }
+  64% {
+    transform: translate(112px, -50px);
+  }
+  72% {
+    transform: translate(108px, 2px);
+  }
+  82% {
+    transform: translate(104px, -4px);
+  }
+  100% {
+    transform: translate(0px, -8px);
+  }
+}
+
+/* 2 apuntados: pases de un jugador a otro */
+@keyframes passTwoFutbol {
+  0%, 100% {
+    transform: translate(-44px, 0px);
+  }
+  45%, 55% {
+    transform: translate(44px, 0px);
+  }
+}
+
+@keyframes passTwoBasket {
+  0%, 100% {
+    transform: translate(-44px, -6px);
+  }
+  25% {
+    transform: translate(0px, -24px);
+  }
+  48%, 52% {
+    transform: translate(44px, -6px);
+  }
+  75% {
+    transform: translate(0px, -24px);
+  }
+}
+
+/* 3+ apuntados: rondo / corro pasándose el balón en círculo */
+@keyframes rondoBallLoop {
+  0%, 100% {
+    transform: translate(-34px, -2px);
+  }
+  20% {
+    transform: translate(0px, -16px);
+  }
+  40% {
+    transform: translate(34px, -2px);
+  }
+  60% {
+    transform: translate(18px, 12px);
+  }
+  80% {
+    transform: translate(-18px, 12px);
+  }
+}
+
+.animate-sideline-hesitate {
+  animation: sidelineHesitate 2.8s ease-in-out infinite;
+}
+
+.animate-solo-player {
+  animation: soloPlayerLoop 6.8s ease-in-out infinite;
+}
+
+.animate-solo-ball-futbol {
+  animation: soloBallFutbol 6.8s ease-in-out infinite;
+}
+
+.animate-solo-ball-basket {
+  animation: soloBallBasket 6.8s ease-in-out infinite;
+}
+
+.animate-pass-two-futbol {
+  animation: passTwoFutbol 2.4s ease-in-out infinite;
+}
+
+.animate-pass-two-basket {
+  animation: passTwoBasket 2.6s ease-in-out infinite;
+}
+
+.animate-rondo-ball {
+  animation: rondoBallLoop 4.2s ease-in-out infinite;
+}
+
 /* Velo translúcido del fondo del chat en Modo Día */
 html.light .chat-backdrop-veil {
   background: linear-gradient(
