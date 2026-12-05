@@ -25,6 +25,7 @@ import { CourtSelector } from './components/CourtSelector';
 import { CourtHero } from './components/CourtHero';
 import { PlayerCard } from './components/PlayerCard';
 import { CourtChat } from './components/CourtChat';
+import { CourtChatBackdrop } from './components/CourtChatBackdrop';
 import { ProfileView } from './components/ProfileView';
 import { BottomNav, type ActiveTab } from './components/BottomNav';
 import { JoinModal } from './components/JoinModal';
@@ -1064,7 +1065,7 @@ export function App() {
                 )}
               </div>
 
-              {/* Vista previa del Chat de la Cancha integrada al final del mismo bloque */}
+              {/* Escena viva del Chat de la Cancha (campo + corro animado + globo de conversación destacado) */}
               {(() => {
                 const courtMsgs = getCourtMessagesForSport(selectedCourt.id);
                 const lastMsg = courtMsgs[courtMsgs.length - 1];
@@ -1085,30 +1086,85 @@ export function App() {
                       }
                       setActiveTab('commitments');
                     }}
-                    className="w-full text-left px-3.5 py-3 bg-[#0f1318] hover:bg-zinc-900 border-t border-zinc-800/80 transition flex items-center justify-between gap-3 cursor-pointer"
+                    className="group relative w-full text-left border-t border-zinc-800/80 overflow-hidden min-h-[192px] flex flex-col justify-between p-3.5 cursor-pointer"
                   >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                          <MessageCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
-                          Chat {sportMode === 'basket' ? '🏀' : '⚽'} {shortCourt}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-zinc-800 text-[10px] font-bold text-zinc-300">
-                          {courtMsgs.length > 0 ? `${courtMsgs.length} mens.` : 'Sin mensajes'}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[var(--accent)]/15 text-[10px] font-bold text-[var(--accent)]">
-                          {totalSigned} apuntados
-                        </span>
+                    {/* Fondo vivo con montañas, focos públicos y corro creciendo según apuntados */}
+                    <CourtChatBackdrop
+                      sportMode={sportMode}
+                      weather={weatherByDate[getTodayDateString()]}
+                      crowdCount={totalSigned}
+                    />
+
+                    {/* Globo de conversación saliendo del corro / personita */}
+                    <div className="relative z-10 max-w-full">
+                      <div className="relative rounded-2xl bg-[#0c0f14]/92 backdrop-blur-md border-2 border-[var(--accent)]/80 group-hover:border-[var(--accent)] px-3.5 py-2.5 shadow-xl transition-all">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <MessageCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                            <span className="text-xs font-black uppercase tracking-wider text-white truncate">
+                              Chat {sportMode === 'basket' ? '🏀' : '⚽'} {shortCourt}
+                            </span>
+                            {/* Puntitos animados de conversación */}
+                            <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-chat-dot"
+                                style={{ animationDelay: '0s' }}
+                              />
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-chat-dot"
+                                style={{ animationDelay: '0.2s' }}
+                              />
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-chat-dot"
+                                style={{ animationDelay: '0.4s' }}
+                              />
+                            </span>
+                          </div>
+
+                          <span className="px-2 py-0.5 rounded-lg bg-[var(--accent)] text-black text-[10px] font-black uppercase tracking-wider flex items-center gap-0.5 shrink-0 shadow-sm">
+                            <span>Abrir chat</span>
+                            <ChevronRight className="w-3 h-3 stroke-[3]" />
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-zinc-200 font-medium truncate m-0 mt-1.5">
+                          {lastMsg
+                            ? `${lastMsg.senderNick}: ${lastMsg.text}`
+                            : totalSigned === 0
+                            ? '¿Nadie todavía? ¡Sé el primero en apuntarte o escribir aquí!'
+                            : '¡Ya hay corro en la pista! Toca para entrar al chat y coordinar.'}
+                        </p>
+
+                        <div className="flex items-center gap-1.5 mt-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-zinc-800/90 text-[10px] font-bold text-zinc-300">
+                            {courtMsgs.length > 0 ? `${courtMsgs.length} mens.` : 'Sin mensajes aún'}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--accent)]/15 text-[10px] font-bold text-[var(--accent)] border border-[var(--accent)]/30">
+                            {totalSigned === 0
+                              ? 'Pista libre'
+                              : totalSigned === 1
+                              ? '1 en el corro'
+                              : `${totalSigned} en el corro`}
+                          </span>
+                        </div>
+
+                        {/* Rabito del globo apuntando al corro / personita */}
+                        <div
+                          className={`absolute -bottom-2 w-3.5 h-3.5 rotate-45 bg-[#0c0f14] border-r-2 border-b-2 border-[var(--accent)]/80 ${
+                            totalSigned === 0 ? 'left-[38%]' : 'left-1/2 -translate-x-1/2'
+                          }`}
+                        />
                       </div>
-                      <p className="text-[11px] text-zinc-400 truncate m-0">
-                        {lastMsg
-                          ? `${lastMsg.senderNick}: ${lastMsg.text}`
-                          : sportMode === 'basket'
-                          ? 'Toca para preguntar o avisar si bajas a echar unos tiros'
-                          : 'Toca para preguntar o avisar si bajas a jugar'}
-                      </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+
+                    {/* Espacio inferior libre para dejar lucir la pista, los focos y las personitas animadas */}
+                    <div className="relative z-10 h-16 flex items-end justify-end">
+                      {totalSigned > 8 && (
+                        <span className="px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-black text-[var(--accent)] border border-[var(--accent)]/40">
+                          +{totalSigned - 8} más en pista
+                        </span>
+                      )}
+                    </div>
                   </button>
                 );
               })()}

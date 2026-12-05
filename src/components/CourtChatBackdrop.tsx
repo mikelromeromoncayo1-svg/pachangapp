@@ -1,10 +1,12 @@
-import React, { useId } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import type { SportType } from '../types';
 import type { WeatherDay } from '../utils/weather';
 
 interface CourtChatBackdropProps {
   sportMode: SportType;
   weather?: WeatherDay;
+  /** Si se pasa (ej. en Explorar), dibuja el corro de personitas creciendo según apuntados (o una personita dudando si es 0) */
+  crowdCount?: number;
 }
 
 type SkyPhase = 'dawn' | 'day' | 'sunset' | 'night';
@@ -16,12 +18,35 @@ function getSkyPhase(hour: number): SkyPhase {
   return 'night';
 }
 
+// Posiciones en corro alrededor del centro de la pista (crece hasta 8 personitas visibles)
+const HUDDLE_POSITIONS: Array<{ x: number; y: number; delay: string; scale: number; flip?: boolean }> = [
+  { x: 184, y: 274, delay: '0s', scale: 1 },
+  { x: 216, y: 274, delay: '0.28s', scale: 1, flip: true },
+  { x: 200, y: 264, delay: '0.55s', scale: 0.92 },
+  { x: 164, y: 280, delay: '0.18s', scale: 1.04 },
+  { x: 236, y: 280, delay: '0.42s', scale: 1.04, flip: true },
+  { x: 174, y: 266, delay: '0.7s', scale: 0.9 },
+  { x: 226, y: 266, delay: '0.85s', scale: 0.9, flip: true },
+  { x: 200, y: 286, delay: '0.35s', scale: 1.08 },
+];
+
 export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
   sportMode,
   weather,
+  crowdCount,
 }) => {
   const uid = useId().replace(/:/g, '');
-  const hour = new Date().getHours();
+  const [hour, setHour] = useState<number>(() => new Date().getHours());
+
+  // Comprobar cambio de hora en vivo cada minuto para animar transiciones si alguien mira en ese momento
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const nextHour = new Date().getHours();
+      setHour((prev) => (prev !== nextHour ? nextHour : prev));
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const phase = getSkyPhase(hour);
 
   const isRainy = Boolean(
@@ -37,7 +62,6 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
   const floodlightsOn = phase === 'night' || phase === 'sunset' || isRainy;
   const isBasket = sportMode === 'basket';
 
-  // Paletas atmosféricas inspiradas en ilustración suave (cielo + montañas + pista)
   const skyColors: Record<SkyPhase, [string, string, string]> = {
     dawn: isRainy
       ? ['#1e293b', '#475569', '#94a3b8']
@@ -69,7 +93,11 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
       : '#090d16';
 
   const courtSurface = isBasket ? '#2d1910' : '#0c291f';
-  const courtLine = isBasket ? 'rgba(251, 146, 60, 0.65)' : 'rgba(52, 211, 153, 0.65)';
+  const courtLine = isBasket ? 'rgba(251, 146, 60, 0.68)' : 'rgba(52, 211, 153, 0.68)';
+  const accentHex = isBasket ? '#fb923c' : '#34d399';
+
+  const visiblePeople =
+    typeof crowdCount === 'number' ? Math.min(crowdCount, HUDDLE_POSITIONS.length) : 0;
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden select-none">
@@ -81,9 +109,9 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
       >
         <defs>
           <linearGradient id={`sky-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={skyTop} />
-            <stop offset="55%" stopColor={skyMid} />
-            <stop offset="100%" stopColor={skyBottom} />
+            <stop offset="0%" stopColor={skyTop} className="transition-all duration-[2000ms]" />
+            <stop offset="55%" stopColor={skyMid} className="transition-all duration-[2000ms]" />
+            <stop offset="100%" stopColor={skyBottom} className="transition-all duration-[2000ms]" />
           </linearGradient>
 
           <radialGradient id={`sun-${uid}`} cx="50%" cy="50%" r="50%">
@@ -100,10 +128,23 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
             <stop offset="100%" stopColor={skyMid} stopOpacity="0" />
           </radialGradient>
 
-          <linearGradient id={`beam-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.46" />
+          {/* Haz de foco blanco de cancha pública */}
+          <linearGradient id={`beam-l-${uid}`} x1="0" y1="0" x2="0.7" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.58" />
+            <stop offset="45%" stopColor="#f0f9ff" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0" />
           </linearGradient>
+          <linearGradient id={`beam-r-${uid}`} x1="1" y1="0" x2="0.3" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.58" />
+            <stop offset="45%" stopColor="#f0f9ff" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0" />
+          </linearGradient>
+
+          <radialGradient id={`lamp-glow-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="35%" stopColor="#e0f2fe" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
 
           <linearGradient id={`pitch-${uid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={courtSurface} />
@@ -111,44 +152,44 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
           </linearGradient>
         </defs>
 
-        {/* 1. Cielo atmosférico */}
+        {/* 1. Cielo atmosférico con transición suave */}
         <rect width="400" height="320" fill={`url(#sky-${uid})`} />
 
         {/* 2. Estrellas en Modo Noche sin lluvia */}
-        {phase === 'night' && !isRainy && (
-          <g fill="#ffffff" opacity="0.75">
-            <circle cx="42" cy="36" r="1.1" />
-            <circle cx="96" cy="24" r="0.9" />
-            <circle cx="148" cy="52" r="1.2" />
-            <circle cx="212" cy="28" r="0.8" />
-            <circle cx="268" cy="46" r="1.3" />
-            <circle cx="326" cy="26" r="1" />
-            <circle cx="364" cy="58" r="0.9" />
-            <circle cx="182" cy="76" r="0.8" />
-            <circle cx="294" cy="82" r="1.1" />
-          </g>
-        )}
+        <g
+          fill="#ffffff"
+          className="transition-opacity duration-[2000ms]"
+          opacity={phase === 'night' && !isRainy ? 0.8 : 0}
+        >
+          <circle cx="42" cy="36" r="1.1" />
+          <circle cx="96" cy="24" r="0.9" />
+          <circle cx="148" cy="52" r="1.2" />
+          <circle cx="212" cy="28" r="0.8" />
+          <circle cx="268" cy="46" r="1.3" />
+          <circle cx="326" cy="26" r="1" />
+          <circle cx="364" cy="58" r="0.9" />
+          <circle cx="182" cy="76" r="0.8" />
+          <circle cx="294" cy="82" r="1.1" />
+        </g>
 
-        {/* 3. Sol / Luna con resplandor suave */}
-        {!isRainy && (
-          <g>
-            <circle
-              cx={phase === 'sunset' ? 200 : phase === 'dawn' ? 110 : 300}
-              cy={phase === 'sunset' ? 168 : phase === 'dawn' ? 156 : 72}
-              r={phase === 'sunset' ? 68 : 44}
-              fill={`url(#sun-${uid})`}
-            />
-            <circle
-              cx={phase === 'sunset' ? 200 : phase === 'dawn' ? 110 : 300}
-              cy={phase === 'sunset' ? 168 : phase === 'dawn' ? 156 : 72}
-              r={phase === 'sunset' ? 18 : 12}
-              fill={phase === 'night' ? '#f8fafc' : '#fef9c3'}
-              opacity={phase === 'night' ? 0.9 : 0.92}
-            />
-          </g>
-        )}
+        {/* 3. Sol / Luna con transición suave */}
+        <g className="transition-opacity duration-[2000ms]" opacity={isRainy ? 0 : 1}>
+          <circle
+            cx={phase === 'sunset' ? 200 : phase === 'dawn' ? 110 : 300}
+            cy={phase === 'sunset' ? 168 : phase === 'dawn' ? 156 : 72}
+            r={phase === 'sunset' ? 68 : 44}
+            fill={`url(#sun-${uid})`}
+          />
+          <circle
+            cx={phase === 'sunset' ? 200 : phase === 'dawn' ? 110 : 300}
+            cy={phase === 'sunset' ? 168 : phase === 'dawn' ? 156 : 72}
+            r={phase === 'sunset' ? 18 : 12}
+            fill={phase === 'night' ? '#f8fafc' : '#fef9c3'}
+            opacity={0.92}
+          />
+        </g>
 
-        {/* 4. Nubes suaves (siempre ligeras al atardecer o más densas si hay nubes/lluvia) */}
+        {/* 4. Nubes suaves */}
         {(isCloudy || phase === 'sunset' || phase === 'dawn') && (
           <g
             fill={
@@ -158,7 +199,7 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                 ? '#475569'
                 : '#ffffff'
             }
-            opacity={isRainy ? 0.36 : 0.22}
+            opacity={isRainy ? 0.38 : 0.24}
           >
             <ellipse cx="90" cy="88" rx="58" ry="14" />
             <ellipse cx="122" cy="82" rx="34" ry="11" />
@@ -172,15 +213,17 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
         <path
           d="M0 218 Q48 164 106 184 T218 172 T332 180 L400 164 L400 245 L0 245 Z"
           fill={mountainFar}
-          opacity="0.88"
+          opacity="0.9"
+          className="transition-colors duration-[2000ms]"
         />
         <path
           d="M0 234 Q72 192 146 210 T288 196 T400 212 L400 258 L0 258 Z"
           fill={mountainNear}
+          className="transition-colors duration-[2000ms]"
         />
 
         {/* 6. Valla metálica trasera de la pista callejera */}
-        <g stroke="rgba(255,255,255,0.12)" strokeWidth="1">
+        <g stroke="rgba(255,255,255,0.14)" strokeWidth="1">
           <line x1="16" y1="226" x2="384" y2="226" />
           <line x1="16" y1="242" x2="384" y2="242" />
           <line x1="40" y1="224" x2="40" y2="258" />
@@ -190,71 +233,206 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
           <line x1="360" y1="224" x2="360" y2="258" />
         </g>
 
-        {/* 7. Torres de focos de la cancha */}
+        {/* 7. Torres de 1 foco público a cada lado (estilo cancha pública con luz blanca intensa al anochecer) */}
         <g>
-          {/* Torre izquierda */}
-          <line x1="46" y1="146" x2="46" y2="258" stroke="#334155" strokeWidth="2.5" />
-          <rect x="38" y="142" width="16" height="5" rx="2" fill="#e2e8f0" />
-          {/* Torre derecha */}
-          <line x1="354" y1="146" x2="354" y2="258" stroke="#334155" strokeWidth="2.5" />
-          <rect x="346" y="142" width="16" height="5" rx="2" fill="#e2e8f0" />
+          {/* Poste izquierdo con brazo inclinado */}
+          <line x1="36" y1="136" x2="36" y2="258" stroke="#475569" strokeWidth="3" />
+          <line x1="36" y1="138" x2="48" y2="132" stroke="#64748b" strokeWidth="2.4" />
+          <rect
+            x="43"
+            y="128"
+            width="15"
+            height="6"
+            rx="2"
+            transform="rotate(24 50 131)"
+            fill="#e2e8f0"
+          />
+
+          {/* Poste derecho con brazo inclinado */}
+          <line x1="364" y1="136" x2="364" y2="258" stroke="#475569" strokeWidth="3" />
+          <line x1="364" y1="138" x2="352" y2="132" stroke="#64748b" strokeWidth="2.4" />
+          <rect
+            x="342"
+            y="128"
+            width="15"
+            height="6"
+            rx="2"
+            transform="rotate(-24 350 131)"
+            fill="#e2e8f0"
+          />
 
           {floodlightsOn && (
-            <>
-              <polygon points="46,147 6,272 142,272" fill={`url(#beam-${uid})`} />
-              <polygon points="354,147 258,272 394,272" fill={`url(#beam-${uid})`} />
-              <circle cx="46" cy="145" r="4" fill="#ffffff" opacity="0.95" />
-              <circle cx="354" cy="145" r="4" fill="#ffffff" opacity="0.95" />
-            </>
+            <g key={`lights-${phase}`} className="animate-floodlight-on">
+              {/* Conos de luz blanca cubriendo la pista */}
+              <polygon points="50,134 14,296 205,296" fill={`url(#beam-l-${uid})`} />
+              <polygon points="350,134 195,296 386,296" fill={`url(#beam-r-${uid})`} />
+              {/* Halo blanco brillante en cada foco */}
+              <circle cx="50" cy="133" r="18" fill={`url(#lamp-glow-${uid})`} />
+              <circle cx="350" cy="133" r="18" fill={`url(#lamp-glow-${uid})`} />
+              <circle cx="50" cy="133" r="4.5" fill="#ffffff" />
+              <circle cx="350" cy="133" r="4.5" fill="#ffffff" />
+            </g>
           )}
         </g>
 
         {/* 8. Pista vista lateral (suelo + líneas) */}
         <polygon points="0,256 400,256 400,320 0,320" fill={`url(#pitch-${uid})`} />
-        <line x1="0" y1="256" x2="400" y2="256" stroke={courtLine} strokeWidth="1.5" />
+        <line x1="0" y1="256" x2="400" y2="256" stroke={courtLine} strokeWidth="1.6" />
         <line x1="200" y1="256" x2="200" y2="320" stroke={courtLine} strokeWidth="1.2" />
         <ellipse
           cx="200"
           cy="288"
-          rx="38"
-          ry="12"
+          rx="42"
+          ry="13"
           fill="none"
           stroke={courtLine}
-          strokeWidth="1.2"
+          strokeWidth="1.3"
         />
 
-        {/* 9. Equipamiento lateral según deporte: Porterías de Fútbol Sala vs Canastas de Basket */}
+        {/* 9. Equipamiento lateral según deporte */}
         {isBasket ? (
           <g>
             {/* Canasta izquierda */}
             <line x1="34" y1="200" x2="34" y2="274" stroke="#94a3b8" strokeWidth="3" />
             <line x1="34" y1="206" x2="50" y2="206" stroke="#94a3b8" strokeWidth="2.2" />
             <rect x="48" y="192" width="4" height="24" rx="1" fill="#f8fafc" />
-            <line x1="52" y1="210" x2="64" y2="210" stroke="#f97316" strokeWidth="2.4" />
-            <path d="M53 211 L56 222 L61 222 L63 211" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.8" />
+            <line x1="52" y1="210" x2="64" y2="210" stroke="#f97316" strokeWidth="2.5" />
+            <path d="M53 211 L56 222 L61 222 L63 211" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.85" />
 
             {/* Canasta derecha */}
             <line x1="366" y1="200" x2="366" y2="274" stroke="#94a3b8" strokeWidth="3" />
             <line x1="366" y1="206" x2="350" y2="206" stroke="#94a3b8" strokeWidth="2.2" />
             <rect x="348" y="192" width="4" height="24" rx="1" fill="#f8fafc" />
-            <line x1="348" y1="210" x2="336" y2="210" stroke="#f97316" strokeWidth="2.4" />
-            <path d="M347 211 L344 222 L339 222 L337 211" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.8" />
+            <line x1="348" y1="210" x2="336" y2="210" stroke="#f97316" strokeWidth="2.5" />
+            <path d="M347 211 L344 222 L339 222 L337 211" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.85" />
           </g>
         ) : (
           <g>
             {/* Portería izquierda */}
-            <path d="M22 272 L22 238 L38 238 L44 272" fill="rgba(255,255,255,0.06)" stroke="#f8fafc" strokeWidth="2" />
-            <path d="M26 238 L30 272 M32 238 L37 272 M22 248 L40 248 M22 258 L42 258" stroke="rgba(255,255,255,0.28)" strokeWidth="0.8" />
+            <path d="M22 272 L22 238 L38 238 L44 272" fill="rgba(255,255,255,0.08)" stroke="#f8fafc" strokeWidth="2" />
+            <path d="M26 238 L30 272 M32 238 L37 272 M22 248 L40 248 M22 258 L42 258" stroke="rgba(255,255,255,0.32)" strokeWidth="0.8" />
 
             {/* Portería derecha */}
-            <path d="M378 272 L378 238 L362 238 L356 272" fill="rgba(255,255,255,0.06)" stroke="#f8fafc" strokeWidth="2" />
-            <path d="M374 238 L370 272 M368 238 L363 272 M378 248 L360 248 M378 258 L358 258" stroke="rgba(255,255,255,0.28)" strokeWidth="0.8" />
+            <path d="M378 272 L378 238 L362 238 L356 272" fill="rgba(255,255,255,0.08)" stroke="#f8fafc" strokeWidth="2" />
+            <path d="M374 238 L370 272 M368 238 L363 272 M378 248 L360 248 M378 258 L358 258" stroke="rgba(255,255,255,0.32)" strokeWidth="0.8" />
           </g>
         )}
 
-        {/* 10. Gotas de lluvia sutiles si llueve en Pamplona */}
+        {/* 10. Escena viva en la pista (solo cuando se pasa crowdCount): personita dudando o corro creciendo */}
+        {typeof crowdCount === 'number' && (
+          <g>
+            {crowdCount === 0 ? (
+              /* Personita sola mirando la cancha vacía con "?" flotando */
+              <g transform="translate(158, 266)">
+                <ellipse cx="0" cy="24" rx="10" ry="3" fill="rgba(0,0,0,0.45)" />
+                {/* Cuerpo minimalista */}
+                <circle cx="0" cy="-6" r="5.5" fill="#f8fafc" stroke="#0f172a" strokeWidth="1.2" />
+                <line x1="0" y1="0" x2="0" y2="14" stroke="#f8fafc" strokeWidth="2.4" strokeLinecap="round" />
+                {/* Brazo en gesto de duda mirando al campo */}
+                <path d="M0 4 L9 1 L12 -3" fill="none" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                <line x1="0" y1="4" x2="-6" y2="11" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                {/* Piernas */}
+                <line x1="0" y1="14" x2="-4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
+                <line x1="0" y1="14" x2="4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
+                {/* Interrogación flotante */}
+                <text
+                  x="0"
+                  y="-17"
+                  textAnchor="middle"
+                  fill={accentHex}
+                  fontSize="16"
+                  fontWeight="900"
+                  className="animate-wonder-float"
+                >
+                  ?
+                </text>
+              </g>
+            ) : (
+              /* Corro de personitas hablando en el centro de la pista (crece según apuntados) */
+              <g>
+                {/* Balón en el centro del corro */}
+                <circle
+                  cx="200"
+                  cy="287"
+                  r="4"
+                  fill={isBasket ? '#f97316' : '#f8fafc'}
+                  stroke="#090b0e"
+                  strokeWidth="1"
+                />
+                {HUDDLE_POSITIONS.slice(0, visiblePeople).map((pos, idx) => (
+                  <g
+                    key={idx}
+                    transform={`translate(${pos.x}, ${pos.y}) scale(${pos.scale})`}
+                  >
+                    <g
+                      className="animate-corro-bob"
+                      style={{ animationDelay: pos.delay }}
+                    >
+                      <ellipse cx="0" cy="18" rx="7" ry="2.2" fill="rgba(0,0,0,0.45)" />
+                      <circle
+                        cx="0"
+                        cy="-6"
+                        r="4.8"
+                        fill={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                        stroke="#090b0e"
+                        strokeWidth="1"
+                      />
+                      <line
+                        x1="0"
+                        y1="-1"
+                        x2="0"
+                        y2="10"
+                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                      />
+                      <line
+                        x1="0"
+                        y1="2"
+                        x2={pos.flip ? -6 : 6}
+                        y2="5"
+                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                      <line
+                        x1="0"
+                        y1="2"
+                        x2={pos.flip ? 4 : -4}
+                        y2="8"
+                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                      <line
+                        x1="0"
+                        y1="10"
+                        x2="-3.5"
+                        y2="17"
+                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <line
+                        x1="0"
+                        y1="10"
+                        x2="3.5"
+                        y2="17"
+                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </g>
+                  </g>
+                ))}
+              </g>
+            )}
+          </g>
+        )}
+
+        {/* 11. Gotas de lluvia sutiles si llueve en Pamplona */}
         {isRainy && (
-          <g stroke="#bae6fd" strokeWidth="1" opacity="0.38">
+          <g stroke="#bae6fd" strokeWidth="1" opacity="0.42">
             <line x1="48" y1="24" x2="40" y2="48" />
             <line x1="108" y1="54" x2="100" y2="78" />
             <line x1="168" y1="18" x2="160" y2="42" />
@@ -268,8 +446,8 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
         )}
       </svg>
 
-      {/* Velo translúcido equilibrado: fondo bien visible y burbujas 100% legibles */}
-      <div className="chat-backdrop-veil absolute inset-0 bg-gradient-to-b from-[#090b0e]/42 via-[#090b0e]/26 to-[#090b0e]/50" />
+      {/* Velo translúcido equilibrado: fondo bien visible y contenido 100% legible */}
+      <div className="chat-backdrop-veil absolute inset-0 bg-gradient-to-b from-[#090b0e]/42 via-[#090b0e]/24 to-[#090b0e]/48" />
     </div>
   );
 };
