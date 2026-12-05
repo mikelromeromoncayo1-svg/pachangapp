@@ -1144,6 +1144,7 @@ export function App() {
                   user={user}
                   messages={messages}
                   courtPlayers={players}
+                  weather={weatherByDate[getTodayDateString()]}
                   onSendMessage={handleSendMessage}
                   onReportUser={(targetNick, msgText) =>
                     handleSendReport({
@@ -1252,6 +1253,7 @@ export function App() {
                         user={user}
                         messages={messages}
                         courtPlayers={players}
+                        weather={weatherByDate[getTodayDateString()]}
                         onSendMessage={handleSendMessage}
                         onClose={() => setOpenOtherChatCourtId(null)}
                         onReportUser={(targetNick, msgText) =>

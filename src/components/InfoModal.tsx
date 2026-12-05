@@ -36,9 +36,9 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
 
         <div className="space-y-3.5 text-xs">
           {/* 1. Puntos de Fiabilidad */}
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2">
-            <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
-              <Flame className="w-4 h-4 fill-[#ef4444] text-[#ef4444]" />
+          <div className="p-3.5 rounded-2xl bg-fuchsia-500/10 border border-fuchsia-500/25 space-y-2">
+            <div className="flex items-center gap-2 text-[#e879f9] font-bold text-sm">
+              <Flame className="w-4 h-4 fill-[#d946ef] text-[#e879f9]" />
               ¿Qué son los Puntos de Fiabilidad?
             </div>
             <p className="text-zinc-300 leading-relaxed">

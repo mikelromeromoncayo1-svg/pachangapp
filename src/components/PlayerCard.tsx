@@ -70,14 +70,14 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
 
             {/* Badges de Reputación y Asistencias */}
             <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
-              {/* Puntos de Fiabilidad (fuego rojo) */}
+              {/* Puntos de Fiabilidad (fucsia) */}
               <button
                 type="button"
                 onClick={onOpenInfo}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[var(--accent)] border border-zinc-700 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[#e879f9] border border-fuchsia-500/30 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
                 title="Puntos de fiabilidad (pulsa para info)"
               >
-                <Flame className="w-3 h-3 fill-[#ef4444] text-[#ef4444]" />
+                <Flame className="w-3 h-3 fill-[#d946ef] text-[#e879f9]" />
                 <span>{player.reliabilityScore} PTS</span>
                 <Info className="w-2.5 h-2.5 opacity-60 ml-0.5" />
               </button>

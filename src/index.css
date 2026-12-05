@@ -253,6 +253,21 @@ html.light .neon-headlight {
   will-change: transform, opacity;
 }
 
+/* Velo translúcido del fondo del chat en Modo Día */
+html.light .chat-backdrop-veil {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.72),
+    rgba(248, 250, 252, 0.58),
+    rgba(255, 255, 255, 0.76)
+  ) !important;
+}
+
+/* Mantener fucsia bien legible en Modo Día sobre fondo blanco */
+html.light .text-\[\#e879f9\] {
+  color: #c026d3 !important;
+}
+
 /* Mantener texto oscuro legible dentro de botones de acento (verde/naranja) y ámbar */
 html.light .bg-\[\#10b981\],
 html.light .bg-\[var\(--accent\)\],

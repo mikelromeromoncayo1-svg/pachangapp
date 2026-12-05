@@ -194,10 +194,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
           <div className="p-3 rounded-2xl bg-zinc-950/70 border border-zinc-800 text-center space-y-1">
             <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-400">
-              <Flame className="w-3.5 h-3.5 text-[#ef4444] fill-[#ef4444]" />
+              <Flame className="w-3.5 h-3.5 text-[#e879f9] fill-[#d946ef]" />
               Puntos Fiabilidad
             </div>
-            <div className="text-xl font-black text-[var(--accent)]">
+            <div className="text-xl font-black text-[#e879f9]">
               {user.reliabilityScore} PTS
             </div>
             <span className="text-[10px] font-bold text-zinc-400 block">

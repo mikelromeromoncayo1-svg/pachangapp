@@ -147,8 +147,8 @@ export const GpsModal: React.FC<GpsModalProps> = ({
               {pointsSummary.label}
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)] text-xs font-black uppercase">
-              <Flame className="w-4 h-4 fill-[#ef4444] text-[#ef4444]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/35 text-[#e879f9] text-xs font-black uppercase">
+              <Flame className="w-4 h-4 fill-[#d946ef] text-[#e879f9]" />
               <span>+{pointsSummary.delta} Puntos de Fiabilidad</span>
             </div>
 

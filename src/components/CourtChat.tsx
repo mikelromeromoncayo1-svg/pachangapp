@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { ChatMessage, PlayerRecord, SportType, UserProfile } from '../types';
+import type { WeatherDay } from '../utils/weather';
 import { cleanChatMessage, getTodayDateString } from '../utils/storage';
+import { CourtChatBackdrop } from './CourtChatBackdrop';
 import { Send, AlertCircle, ShieldCheck, Flag, X } from 'lucide-react';
 
 interface CourtChatProps {
@@ -10,6 +12,7 @@ interface CourtChatProps {
   user: UserProfile;
   messages: ChatMessage[];
   courtPlayers?: PlayerRecord[];
+  weather?: WeatherDay;
   onSendMessage: (msg: ChatMessage) => void;
   onReportUser?: (targetNick: string, messageText: string) => void;
   onClose?: () => void;
@@ -39,6 +42,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
   user,
   messages,
   courtPlayers = [],
+  weather,
   onSendMessage,
   onReportUser,
   onClose,
@@ -154,15 +158,17 @@ export const CourtChat: React.FC<CourtChatProps> = ({
         </div>
       </div>
 
-      {/* Lista de mensajes */}
-      <div className="flex-1 p-3.5 overflow-y-auto space-y-2.5">
+      {/* Lista de mensajes con fondo dinámico de pista + montañas según hora y clima */}
+      <div className="relative flex-1 overflow-hidden">
+        <CourtChatBackdrop sportMode={sportMode} weather={weather} />
+        <div className="relative z-10 h-full p-3.5 overflow-y-auto space-y-2.5">
         {courtMessages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-zinc-500">
+          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-zinc-400">
             <span className="text-2xl mb-1">💬</span>
-            <span className="text-xs font-bold text-zinc-400">
+            <span className="text-xs font-bold text-zinc-200 drop-shadow-sm">
               No hay mensajes todavía en esta cancha
             </span>
-            <span className="text-[11px] text-zinc-500 mt-0.5">
+            <span className="text-[11px] text-zinc-300 mt-0.5 drop-shadow-sm">
               ¡Di hola o pulsa un botón rápido abajo para animar la pachanga!
             </span>
           </div>
@@ -276,6 +282,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
           })
         )}
         <div ref={chatBottomRef} />
+        </div>
       </div>
 
       {/* Alerta de moderación / anti-spam */}
