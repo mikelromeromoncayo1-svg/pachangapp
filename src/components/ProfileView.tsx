@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import type { UserProfile, Court, ReportItem } from '../types';
+import type { UserProfile, Court, ReportItem, PlayerRecord } from '../types';
 import { AvatarCropModal } from './AvatarCropModal';
 import {
   Camera,
@@ -14,21 +14,25 @@ import {
 interface ProfileViewProps {
   user: UserProfile;
   courts: Court[];
+  players?: PlayerRecord[];
   reports: ReportItem[];
   onUpdateUser: (updated: UserProfile) => void;
   onSendReport: (report: Omit<ReportItem, 'id' | 'createdAt' | 'status'>) => void;
   onResolveReport: (reportId: string) => void;
   onDeleteCourt: (courtId: string) => void;
+  onRemovePlayerAvatar?: (nick: string, userId?: string) => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   user,
   courts,
+  players = [],
   reports,
   onUpdateUser,
   onSendReport,
   onResolveReport,
   onDeleteCourt,
+  onRemovePlayerAvatar,
 }) => {
   const [nick, setNick] = useState(user.nick);
   const [isSavedNotice, setIsSavedNotice] = useState(false);
@@ -41,7 +45,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [reportSentNotice, setReportSentNotice] = useState(false);
 
   // Tab del desarrollador
-  const [devTab, setDevTab] = useState<'reports' | 'courts'>('reports');
+  const [devTab, setDevTab] = useState<'reports' | 'courts' | 'avatars'>('reports');
   const [showDevUnlock, setShowDevUnlock] = useState(false);
   const [devTapCount, setDevTapCount] = useState(0);
   const [devPinInput, setDevPinInput] = useState('');
@@ -60,6 +64,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   const customCourts = courts.filter((c) => c.isCustom);
+
+  // Jugadores activos con foto personalizada (para moderación DEV)
+  const playersWithPhotos = Array.from(
+    new Map(
+      players
+        .filter((p) => p.avatarUrl && p.avatarUrl.length > 4)
+        .map((p) => [p.nick.trim().toLowerCase(), p])
+    ).values()
+  );
 
   // Manejar subida de foto de galería / cámara del móvil (abre recortador)
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -356,6 +369,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               >
                 Canchas ({customCourts.length})
               </button>
+              <button
+                type="button"
+                onClick={() => setDevTab('avatars')}
+                className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase transition cursor-pointer ${
+                  devTab === 'avatars'
+                    ? 'bg-[var(--accent)] text-black'
+                    : 'bg-zinc-800 text-zinc-400'
+                }`}
+              >
+                Fotos ({playersWithPhotos.length})
+              </button>
             </div>
           </div>
 
@@ -392,7 +416,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 ))
               )}
             </div>
-          ) : (
+          ) : devTab === 'courts' ? (
             <div className="space-y-2">
               {customCourts.length === 0 ? (
                 <p className="text-xs text-zinc-500 text-center py-4 m-0">
@@ -430,6 +454,49 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <p className="text-[10px] text-zinc-500 m-0">
                       Añadida por: <strong className="text-zinc-400">{c.createdBy || 'Usuario'}</strong>
                     </p>
+                  </div>
+                ))
+              )}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {playersWithPhotos.length === 0 ? (
+                <p className="text-xs text-zinc-500 text-center py-4 m-0">
+                  No hay fotos personalizadas activas en este momento.
+                </p>
+              ) : (
+                playersWithPhotos.map((p) => (
+                  <div
+                    key={p.id}
+                    className="p-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img
+                        src={p.avatarUrl}
+                        alt={p.nick}
+                        className="w-10 h-10 rounded-xl object-cover border border-zinc-700 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <span className="font-bold text-white block truncate">{p.nick}</span>
+                        <span className="text-[10px] text-zinc-400">
+                          {p.sport === 'basket' ? '🏀 Basket' : '⚽ Fútbol'}
+                        </span>
+                      </div>
+                    </div>
+                    {onRemovePlayerAvatar && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm(`¿Retirar la foto de perfil de "${p.nick}" y sustituirla por un emoji?`)) {
+                            onRemovePlayerAvatar(p.nick, p.userId);
+                          }
+                        }}
+                        className="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-3 h-3 text-rose-400" />
+                        <span>Retirar</span>
+                      </button>
+                    )}
                   </div>
                 ))
               )}

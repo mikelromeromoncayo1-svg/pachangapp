@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { PlayerRecord } from '../types';
-import { CheckCircle2, Clock, Award, Flame, Info, MessageSquare, XCircle, Users } from 'lucide-react';
+import { CheckCircle2, Clock, Award, Flame, Info, MessageSquare, XCircle, Users, Flag } from 'lucide-react';
 
 interface PlayerCardProps {
   player: PlayerRecord;
@@ -9,6 +9,7 @@ interface PlayerCardProps {
   onConfirmAtLocation: (player: PlayerRecord) => void;
   onOpenCancelModal?: (player: PlayerRecord) => void;
   onOpenInfo: () => void;
+  onReportAvatar?: (player: PlayerRecord) => void;
 }
 
 export const PlayerCard: React.FC<PlayerCardProps> = ({
@@ -17,8 +18,11 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
   onConfirmAtLocation,
   onOpenCancelModal,
   onOpenInfo,
+  onReportAvatar,
 }) => {
   const isConfirmed = player.status === 'confirmed';
+  const [avatarReported, setAvatarReported] = useState(false);
+  const hasCustomPhoto = Boolean(player.avatarUrl && player.avatarUrl.length > 4);
 
   return (
     <div
@@ -128,6 +132,29 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
           <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mt-1">
             {isConfirmed ? 'Confirmado GPS' : 'Comprometido'}
           </span>
+
+          {!isCurrentUser && hasCustomPhoto && onReportAvatar && (
+            <button
+              type="button"
+              disabled={avatarReported}
+              onClick={() => {
+                if (avatarReported) return;
+                if (window.confirm(`¿Reportar la foto de perfil de "${player.nick}" como inapropiada (+18 / ofensiva)?`)) {
+                  onReportAvatar(player);
+                  setAvatarReported(true);
+                }
+              }}
+              className={`mt-1.5 inline-flex items-center gap-1 text-[9px] font-bold transition cursor-pointer disabled:cursor-default ${
+                avatarReported
+                  ? 'text-amber-400'
+                  : 'text-zinc-500 hover:text-rose-400'
+              }`}
+              title="Reportar foto de perfil inapropiada"
+            >
+              <Flag className="w-2.5 h-2.5" />
+              <span>{avatarReported ? 'Foto reportada' : 'Reportar foto'}</span>
+            </button>
+          )}
         </div>
       </div>
 

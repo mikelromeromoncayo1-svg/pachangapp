@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import type { Court, SportType, UserProfile } from '../types';
 import { getTodayDateString } from '../utils/storage';
+import { isSafeAvatarUrl } from '../utils/moderation';
 import { X, Camera, Users } from 'lucide-react';
 
 interface JoinModalProps {
@@ -111,11 +112,18 @@ export const JoinModal: React.FC<JoinModalProps> = ({
     e.preventDefault();
     if (!nick.trim()) return;
 
+    const safeAvatar =
+      avatarUrl && isSafeAvatarUrl(avatarUrl)
+        ? avatarUrl.trim()
+        : sport === 'basket'
+        ? '🏀'
+        : '⚽';
+
     onJoin({
       sport,
       targetTime,
       nick: nick.trim(),
-      avatarUrl: avatarUrl || undefined,
+      avatarUrl: safeAvatar,
       notes: notes.trim() || undefined,
       extraFriends,
       hasBall,

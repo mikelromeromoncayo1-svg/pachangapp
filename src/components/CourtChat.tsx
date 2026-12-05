@@ -180,22 +180,59 @@ export const CourtChat: React.FC<CourtChatProps> = ({
               minute: '2-digit',
             });
 
-            // Buscar si quien escribe tiene un partido apuntado en esta cancha para mostrar su hora
-            const senderCommitment = courtPlayers
-              .filter((p) => p.courtId === courtId && p.sport === sportMode && p.nick === msg.senderNick)
-              .sort((a, b) => `${a.targetDate} ${a.targetTime}`.localeCompare(`${b.targetDate} ${b.targetTime}`))[0];
+            // Buscar si quien escribe tiene un partido apuntado en esta cancha (priorizando HOY)
+            const today = getTodayDateString();
+            const senderCommitments = courtPlayers
+              .filter(
+                (p) =>
+                  p.courtId === courtId &&
+                  p.sport === sportMode &&
+                  ((p.userId && msg.senderId && p.userId === msg.senderId) ||
+                    p.nick.trim().toLowerCase() === msg.senderNick.trim().toLowerCase())
+              )
+              .sort((a, b) => `${a.targetDate} ${a.targetTime}`.localeCompare(`${b.targetDate} ${b.targetTime}`));
+
+            const todayCommitment = senderCommitments.find((p) => p.targetDate === today);
+            const senderCommitment = todayCommitment || senderCommitments[0];
+
+            // 3 niveles visuales: 'today' (protagonista), 'other_day' (secundario), 'none' (espectador)
+            const tier: 'today' | 'other_day' | 'none' = todayCommitment
+              ? 'today'
+              : senderCommitment
+              ? 'other_day'
+              : 'none';
 
             const commitmentBadge = senderCommitment
               ? (() => {
                   const icon = senderCommitment.sport === 'basket' ? '🏀' : '⚽';
-                  const today = getTodayDateString();
-                  const dayLabel =
-                    senderCommitment.targetDate === today
-                      ? 'Hoy'
-                      : `${senderCommitment.targetDate.slice(8, 10)}/${senderCommitment.targetDate.slice(5, 7)}`;
-                  return `${icon} ${dayLabel} ${senderCommitment.targetTime}`;
+                  if (tier === 'today') {
+                    return senderCommitment.status === 'confirmed'
+                      ? `${icon} EN PISTA`
+                      : `⚡ HOY ${senderCommitment.targetTime}`;
+                  }
+                  const dayLabel = `${senderCommitment.targetDate.slice(8, 10)}/${senderCommitment.targetDate.slice(5, 7)}`;
+                  return `📅 ${dayLabel} ${senderCommitment.targetTime}`;
                 })()
-              : null;
+              : 'Sin apuntar';
+
+            const avatarClasses =
+              tier === 'today'
+                ? 'w-8 h-8 rounded-full bg-zinc-900 border-2 border-[var(--accent)] shadow-[0_0_10px_rgba(var(--accent-rgb),0.55)] flex items-center justify-center text-sm shrink-0 overflow-hidden'
+                : tier === 'other_day'
+                ? 'w-7 h-7 rounded-full bg-zinc-900 border border-sky-400/50 flex items-center justify-center text-sm shrink-0 overflow-hidden'
+                : 'w-6 h-6 rounded-full bg-zinc-900/80 border border-zinc-800 opacity-70 flex items-center justify-center text-xs shrink-0 overflow-hidden';
+
+            const bubbleClasses = isMe
+              ? tier === 'today'
+                ? 'bg-[var(--accent)] text-black font-semibold rounded-br-none shadow-lg shadow-[rgba(var(--accent-rgb),0.25)]'
+                : tier === 'other_day'
+                ? 'bg-[var(--accent)]/85 text-black font-semibold rounded-br-none shadow-md'
+                : 'bg-[var(--accent)]/65 text-black font-medium rounded-br-none shadow-sm'
+              : tier === 'today'
+              ? 'bg-zinc-900/92 backdrop-blur-sm text-white rounded-bl-none border border-[var(--accent)]/65 shadow-lg shadow-[rgba(var(--accent-rgb),0.14)]'
+              : tier === 'other_day'
+              ? 'bg-zinc-900/85 backdrop-blur-sm text-zinc-100 rounded-bl-none border border-zinc-700/80 shadow-md'
+              : 'bg-zinc-950/75 backdrop-blur-sm text-zinc-300 rounded-bl-none border border-zinc-800/80 opacity-85';
 
             return (
               <div
@@ -203,7 +240,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                 className={`flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'}`}
               >
                 {!isMe && (
-                  <div className="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-sm shrink-0 overflow-hidden">
+                  <div className={avatarClasses}>
                     {(() => {
                       const liveAvatar = senderCommitment?.avatarUrl || msg.senderAvatar;
                       return liveAvatar && liveAvatar.length > 4 ? (
@@ -216,23 +253,33 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                 )}
 
                 <div
-                  className={`max-w-[80%] rounded-2xl px-3 py-2 text-xs shadow-md ${
-                    isMe
-                      ? 'bg-[var(--accent)] text-black font-semibold rounded-br-none'
-                      : 'bg-zinc-800 text-zinc-100 rounded-bl-none border border-zinc-700'
-                  }`}
+                  className={`max-w-[82%] rounded-2xl px-3 py-2 text-xs ${bubbleClasses}`}
                 >
                   {!isMe ? (
                     <div className="flex items-center justify-between gap-2 mb-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11px] font-black text-[var(--accent)]">
+                        <span
+                          className={`text-[11px] font-black ${
+                            tier === 'today'
+                              ? 'text-[var(--accent)]'
+                              : tier === 'other_day'
+                              ? 'text-sky-300'
+                              : 'text-zinc-400'
+                          }`}
+                        >
                           {msg.senderNick}
                         </span>
-                        {commitmentBadge && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
-                            {commitmentBadge}
-                          </span>
-                        )}
+                        <span
+                          className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${
+                            tier === 'today'
+                              ? 'bg-[var(--accent)] text-black shadow-sm'
+                              : tier === 'other_day'
+                              ? 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
+                              : 'bg-zinc-800/80 text-zinc-500 border border-zinc-700/60 font-bold'
+                          }`}
+                        >
+                          {commitmentBadge}
+                        </span>
                       </div>
                       {onReportUser && (
                         <button
@@ -260,13 +307,17 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                       )}
                     </div>
                   ) : (
-                    commitmentBadge && (
-                      <div className="flex justify-end mb-0.5">
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-black/15 text-black/80">
-                          {commitmentBadge}
-                        </span>
-                      </div>
-                    )
+                    <div className="flex justify-end mb-0.5">
+                      <span
+                        className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${
+                          tier === 'today'
+                            ? 'bg-black/20 text-black'
+                            : 'bg-black/15 text-black/75'
+                        }`}
+                      >
+                        {commitmentBadge}
+                      </span>
+                    </div>
                   )}
                   <p className="m-0 leading-relaxed break-words">{msg.text}</p>
                   <span

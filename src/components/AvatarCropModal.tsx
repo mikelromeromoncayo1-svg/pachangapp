@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ZoomIn, Check, RotateCcw } from 'lucide-react';
+import { X, ZoomIn, Check, RotateCcw, ShieldAlert } from 'lucide-react';
+import { checkCanvasForExplicitContent } from '../utils/moderation';
 
 interface AvatarCropModalProps {
   isOpen: boolean;
@@ -20,11 +21,13 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
   const [imgSize, setImgSize] = useState<{ w: number; h: number } | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [moderationError, setModerationError] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const dragStartRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
 
   useEffect(() => {
     if (!isOpen || !imageSrc) return;
+    setModerationError(null);
     const img = new Image();
     img.onload = () => {
       imgRef.current = img;
@@ -92,6 +95,12 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
     ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
     ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
+    const check = checkCanvasForExplicitContent(canvas);
+    if (!check.safe) {
+      setModerationError(check.reason || 'Imagen no permitida.');
+      return;
+    }
+
     onCrop(canvas.toDataURL('image/jpeg', 0.85));
   };
 
@@ -140,13 +149,13 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
               />
             )}
             {/* Guía circular */}
-            <div className="absolute inset-0 pointer-events-none rounded-full ring-2 ring-[#10b981] shadow-[0_0_0_9999px_rgba(9,11,14,0.55)]" />
+            <div className="absolute inset-0 pointer-events-none rounded-full ring-2 ring-[var(--accent)] shadow-[0_0_0_9999px_rgba(9,11,14,0.55)]" />
           </div>
         </div>
 
         {/* Control de Zoom */}
         <div className="flex items-center gap-2.5 px-1">
-          <ZoomIn className="w-4 h-4 text-[#10b981] shrink-0" />
+          <ZoomIn className="w-4 h-4 text-[var(--accent)] shrink-0" />
           <input
             type="range"
             min={1}
@@ -154,7 +163,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
             step={0.05}
             value={zoom}
             onChange={(e) => handleZoomChange(Number(e.target.value))}
-            className="flex-1 accent-[#10b981] cursor-pointer"
+            className="flex-1 accent-[var(--accent)] cursor-pointer"
           />
           <button
             type="button"
@@ -169,6 +178,17 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
           </button>
         </div>
 
+        {moderationError ? (
+          <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-bold flex items-start gap-2">
+            <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+            <span>{moderationError}</span>
+          </div>
+        ) : (
+          <p className="text-[10px] text-zinc-500 text-center m-0">
+            Solo fotos aptas para todos los públicos (sin contenido +18 u ofensivo).
+          </p>
+        )}
+
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
@@ -180,7 +200,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
           <button
             type="button"
             onClick={handleApply}
-            className="w-1/2 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-black text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer"
+            className="w-1/2 py-2.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer"
           >
             <Check className="w-4 h-4 stroke-[3]" />
             <span>Aplicar</span>

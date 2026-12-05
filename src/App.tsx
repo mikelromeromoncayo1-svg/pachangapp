@@ -718,6 +718,38 @@ export function App() {
     deleteCloudReport(reportId);
   };
 
+  // Moderación DEV: retirar foto de perfil inapropiada de un jugador (local + Supabase)
+  const handleRemovePlayerAvatar = (targetNick: string, targetUserId?: string) => {
+    const norm = targetNick.trim().toLowerCase();
+    const updatedPlayers = players.map((p) => {
+      const matches =
+        (targetUserId && p.userId === targetUserId) ||
+        p.nick.trim().toLowerCase() === norm;
+      if (matches) {
+        const nextP = { ...p, avatarUrl: p.sport === 'basket' ? '🏀' : '⚽' };
+        upsertCloudPlayer(nextP);
+        return nextP;
+      }
+      return p;
+    });
+    setPlayers(updatedPlayers);
+    saveStoredPlayers(updatedPlayers);
+
+    const updatedMsgs = messages.map((m) => {
+      const matches =
+        (targetUserId && m.senderId === targetUserId) ||
+        m.senderNick.trim().toLowerCase() === norm;
+      if (matches) {
+        const nextM = { ...m, senderAvatar: m.sport === 'basket' ? '🏀' : '⚽' };
+        upsertCloudMessage(nextM);
+        return nextM;
+      }
+      return m;
+    });
+    setMessages(updatedMsgs);
+    saveStoredMessages(updatedMsgs);
+  };
+
   const activeCommitmentCourt = userActiveCommitment
     ? courts.find((c) => c.id === userActiveCommitment.courtId) || selectedCourt
     : selectedCourt;
@@ -1005,6 +1037,15 @@ export function App() {
                         onConfirmAtLocation={(p) => setGpsModalTarget(p)}
                         onOpenCancelModal={(p) => setCancelModalTarget(p)}
                         onOpenInfo={() => setIsInfoOpen(true)}
+                        onReportAvatar={(p) =>
+                          handleSendReport({
+                            userId: user.id,
+                            userNick: user.nick,
+                            courtId: selectedCourt.id,
+                            category: 'mal_comportamiento',
+                            message: `Foto de perfil inapropiada reportada del jugador "${p.nick}".`,
+                          })
+                        }
                       />
                     ))}
                   </div>
@@ -1280,6 +1321,7 @@ export function App() {
             <ProfileView
               user={user}
               courts={courts}
+              players={players}
               reports={reports}
               onUpdateUser={(updated) => {
                 const prevNick = user.nick;
@@ -1318,6 +1360,7 @@ export function App() {
               onSendReport={handleSendReport}
               onResolveReport={handleResolveReport}
               onDeleteCourt={handleDeleteCourt}
+              onRemovePlayerAvatar={handleRemovePlayerAvatar}
             />
           </div>
         )}

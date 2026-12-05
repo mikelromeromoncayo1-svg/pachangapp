@@ -68,8 +68,8 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
       ? '#1f0d2e'
       : '#090d16';
 
-  const courtSurface = isBasket ? '#271710' : '#0b221a';
-  const courtLine = isBasket ? 'rgba(251, 146, 60, 0.45)' : 'rgba(52, 211, 153, 0.45)';
+  const courtSurface = isBasket ? '#2d1910' : '#0c291f';
+  const courtLine = isBasket ? 'rgba(251, 146, 60, 0.65)' : 'rgba(52, 211, 153, 0.65)';
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden select-none">
@@ -101,7 +101,7 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
           </radialGradient>
 
           <linearGradient id={`beam-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.46" />
             <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0" />
           </linearGradient>
 
@@ -268,8 +268,8 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
         )}
       </svg>
 
-      {/* Velo translúcido para mantener 100% la legibilidad de las burbujas del chat */}
-      <div className="chat-backdrop-veil absolute inset-0 bg-gradient-to-b from-[#090b0e]/68 via-[#090b0e]/56 to-[#090b0e]/74" />
+      {/* Velo translúcido equilibrado: fondo bien visible y burbujas 100% legibles */}
+      <div className="chat-backdrop-veil absolute inset-0 bg-gradient-to-b from-[#090b0e]/42 via-[#090b0e]/26 to-[#090b0e]/50" />
     </div>
   );
 };
