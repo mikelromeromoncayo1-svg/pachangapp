@@ -977,7 +977,7 @@ export function App() {
             {/* Tarjeta de Compromiso Activo + su Chat directo */}
             {userActiveCommitment ? (
               <>
-                <div className="p-4 rounded-3xl bg-[#0c0f14] border-2 border-[#10b981] shadow-xl space-y-3">
+                <div className="p-4 rounded-3xl bg-[#0c0f14] border-2 border-[#10b981] shadow-[0_0_22px_rgba(16,185,129,0.28)] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="px-2.5 py-1 rounded-lg bg-[#10b981] text-black text-[10px] font-black uppercase tracking-wider">
                       {(() => {
