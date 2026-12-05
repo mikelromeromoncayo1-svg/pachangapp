@@ -233,88 +233,173 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
           <line x1="360" y1="224" x2="360" y2="258" />
         </g>
 
-        {/* 7. Torres de 1 foco público a cada lado (estilo cancha pública con luz blanca intensa al anochecer) */}
+        {/* 7. Torres de 1 foco público a cada lado (centradas en zona segura para móvil) */}
         <g>
           {/* Poste izquierdo con brazo inclinado */}
-          <line x1="36" y1="136" x2="36" y2="258" stroke="#475569" strokeWidth="3" />
-          <line x1="36" y1="138" x2="48" y2="132" stroke="#64748b" strokeWidth="2.4" />
+          <line x1="66" y1="142" x2="66" y2="256" stroke="#475569" strokeWidth="2.8" />
+          <line x1="66" y1="144" x2="78" y2="138" stroke="#64748b" strokeWidth="2.2" />
           <rect
-            x="43"
-            y="128"
+            x="73"
+            y="134"
             width="15"
-            height="6"
+            height="5.5"
             rx="2"
-            transform="rotate(24 50 131)"
+            transform="rotate(24 80 137)"
             fill="#e2e8f0"
           />
 
           {/* Poste derecho con brazo inclinado */}
-          <line x1="364" y1="136" x2="364" y2="258" stroke="#475569" strokeWidth="3" />
-          <line x1="364" y1="138" x2="352" y2="132" stroke="#64748b" strokeWidth="2.4" />
+          <line x1="334" y1="142" x2="334" y2="256" stroke="#475569" strokeWidth="2.8" />
+          <line x1="334" y1="144" x2="322" y2="138" stroke="#64748b" strokeWidth="2.2" />
           <rect
-            x="342"
-            y="128"
+            x="312"
+            y="134"
             width="15"
-            height="6"
+            height="5.5"
             rx="2"
-            transform="rotate(-24 350 131)"
+            transform="rotate(-24 320 137)"
             fill="#e2e8f0"
           />
 
           {floodlightsOn && (
             <g key={`lights-${phase}`} className="animate-floodlight-on">
               {/* Conos de luz blanca cubriendo la pista */}
-              <polygon points="50,134 14,296 205,296" fill={`url(#beam-l-${uid})`} />
-              <polygon points="350,134 195,296 386,296" fill={`url(#beam-r-${uid})`} />
+              <polygon points="80,140 34,306 212,306" fill={`url(#beam-l-${uid})`} />
+              <polygon points="320,140 188,306 366,306" fill={`url(#beam-r-${uid})`} />
               {/* Halo blanco brillante en cada foco */}
-              <circle cx="50" cy="133" r="18" fill={`url(#lamp-glow-${uid})`} />
-              <circle cx="350" cy="133" r="18" fill={`url(#lamp-glow-${uid})`} />
-              <circle cx="50" cy="133" r="4.5" fill="#ffffff" />
-              <circle cx="350" cy="133" r="4.5" fill="#ffffff" />
+              <circle cx="80" cy="139" r="18" fill={`url(#lamp-glow-${uid})`} />
+              <circle cx="320" cy="139" r="18" fill={`url(#lamp-glow-${uid})`} />
+              <circle cx="80" cy="139" r="4.5" fill="#ffffff" />
+              <circle cx="320" cy="139" r="4.5" fill="#ffffff" />
             </g>
           )}
         </g>
 
-        {/* 8. Pista vista lateral (suelo + líneas) */}
-        <polygon points="0,256 400,256 400,320 0,320" fill={`url(#pitch-${uid})`} />
-        <line x1="0" y1="256" x2="400" y2="256" stroke={courtLine} strokeWidth="1.6" />
-        <line x1="200" y1="256" x2="200" y2="320" stroke={courtLine} strokeWidth="1.2" />
+        {/* 8. Pista vista lateral en perspectiva con líneas completas de campo */}
+        <polygon points="0,254 400,254 400,320 0,320" fill={`url(#pitch-${uid})`} />
+        {/* Rectángulo exterior del campo en perspectiva (zona segura centrada) */}
+        <polygon
+          points="66,258 334,258 364,313 36,313"
+          fill={isBasket ? 'rgba(249,115,22,0.08)' : 'rgba(16,185,129,0.09)'}
+          stroke={courtLine}
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        {/* Línea de medio campo y círculo central */}
+        <line x1="200" y1="258" x2="200" y2="313" stroke={courtLine} strokeWidth="1.5" />
         <ellipse
           cx="200"
-          cy="288"
-          rx="42"
-          ry="13"
+          cy="285"
+          rx="32"
+          ry="11"
           fill="none"
           stroke={courtLine}
-          strokeWidth="1.3"
+          strokeWidth="1.5"
         />
+        <circle cx="200" cy="285" r="2.2" fill={courtLine} />
 
-        {/* 9. Equipamiento lateral según deporte */}
+        {/* Líneas específicas de áreas según deporte */}
+        {isBasket ? (
+          <g fill="none" stroke={courtLine} strokeWidth="1.4">
+            {/* Zona pintada + triple izquierda */}
+            <polygon
+              points="55,274 106,274 100,296 44,296"
+              fill="rgba(249,115,22,0.14)"
+            />
+            <path d="M 106 274 A 10 11 0 0 1 100 296" />
+            <path d="M 62 262 Q 144 285 40 309" strokeDasharray="3 2" opacity="0.8" />
+
+            {/* Zona pintada + triple derecha */}
+            <polygon
+              points="345,274 294,274 300,296 356,296"
+              fill="rgba(249,115,22,0.14)"
+            />
+            <path d="M 294 274 A 10 11 0 0 0 300 296" />
+            <path d="M 338 262 Q 256 285 360 309" strokeDasharray="3 2" opacity="0.8" />
+          </g>
+        ) : (
+          <g fill="none" stroke={courtLine} strokeWidth="1.4">
+            {/* Área de fútbol sala izquierda + punto de penalti */}
+            <path d="M 59 269 Q 112 285 45 301" />
+            <circle cx="84" cy="285" r="1.8" fill={courtLine} />
+
+            {/* Área de fútbol sala derecha + punto de penalti */}
+            <path d="M 341 269 Q 288 285 355 301" />
+            <circle cx="316" cy="285" r="1.8" fill={courtLine} />
+          </g>
+        )}
+
+        {/* 9. Equipamiento lateral centrado exactamente sobre cada línea de fondo */}
         {isBasket ? (
           <g>
             {/* Canasta izquierda */}
-            <line x1="34" y1="200" x2="34" y2="274" stroke="#94a3b8" strokeWidth="3" />
-            <line x1="34" y1="206" x2="50" y2="206" stroke="#94a3b8" strokeWidth="2.2" />
-            <rect x="48" y="192" width="4" height="24" rx="1" fill="#f8fafc" />
-            <line x1="52" y1="210" x2="64" y2="210" stroke="#f97316" strokeWidth="2.5" />
-            <path d="M53 211 L56 222 L61 222 L63 211" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.85" />
+            <line x1="48" y1="224" x2="48" y2="288" stroke="#94a3b8" strokeWidth="2.8" />
+            <line x1="48" y1="230" x2="64" y2="230" stroke="#94a3b8" strokeWidth="2.2" />
+            <rect x="62" y="218" width="4" height="22" rx="1" fill="#f8fafc" />
+            <line x1="66" y1="234" x2="77" y2="234" stroke="#f97316" strokeWidth="2.5" />
+            <path d="M67 235 L69 245 L74 245 L76 235" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.85" />
 
             {/* Canasta derecha */}
-            <line x1="366" y1="200" x2="366" y2="274" stroke="#94a3b8" strokeWidth="3" />
-            <line x1="366" y1="206" x2="350" y2="206" stroke="#94a3b8" strokeWidth="2.2" />
-            <rect x="348" y="192" width="4" height="24" rx="1" fill="#f8fafc" />
-            <line x1="348" y1="210" x2="336" y2="210" stroke="#f97316" strokeWidth="2.5" />
-            <path d="M347 211 L344 222 L339 222 L337 211" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.85" />
+            <line x1="352" y1="224" x2="352" y2="288" stroke="#94a3b8" strokeWidth="2.8" />
+            <line x1="352" y1="230" x2="336" y2="230" stroke="#94a3b8" strokeWidth="2.2" />
+            <rect x="334" y="218" width="4" height="22" rx="1" fill="#f8fafc" />
+            <line x1="334" y1="234" x2="323" y2="234" stroke="#f97316" strokeWidth="2.5" />
+            <path d="M333 235 L331 245 L326 245 L324 235" fill="none" stroke="#e2e8f0" strokeWidth="1" opacity="0.85" />
           </g>
         ) : (
           <g>
-            {/* Portería izquierda */}
-            <path d="M22 272 L22 238 L38 238 L44 272" fill="rgba(255,255,255,0.08)" stroke="#f8fafc" strokeWidth="2" />
-            <path d="M26 238 L30 272 M32 238 L37 272 M22 248 L40 248 M22 258 L42 258" stroke="rgba(255,255,255,0.32)" strokeWidth="0.8" />
+            {/* Portería izquierda centrada en su línea de fondo (y=276..294) */}
+            {/* Red trasera */}
+            <polygon
+              points="44,291 53,273 53,253 44,271"
+              fill="rgba(255,255,255,0.08)"
+              stroke="rgba(255,255,255,0.35)"
+              strokeWidth="1"
+            />
+            <polygon
+              points="44,291 55,293 64,275 53,273"
+              fill="rgba(255,255,255,0.05)"
+            />
+            {/* Malla sutil */}
+            <path
+              d="M44 281 L53 263 M49 272 L49 291 M55 273 L44 271 M60 264 L49 262 M64 255 L53 253"
+              stroke="rgba(255,255,255,0.32)"
+              strokeWidth="0.8"
+            />
+            {/* Marco blanco principal (postes + larguero) */}
+            <path
+              d="M55 293 L55 268 L64 250 L64 275"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
 
-            {/* Portería derecha */}
-            <path d="M378 272 L378 238 L362 238 L356 272" fill="rgba(255,255,255,0.08)" stroke="#f8fafc" strokeWidth="2" />
-            <path d="M374 238 L370 272 M368 238 L363 272 M378 248 L360 248 M378 258 L358 258" stroke="rgba(255,255,255,0.32)" strokeWidth="0.8" />
+            {/* Portería derecha centrada en su línea de fondo (espejo simétrico) */}
+            <polygon
+              points="356,291 347,273 347,253 356,271"
+              fill="rgba(255,255,255,0.08)"
+              stroke="rgba(255,255,255,0.35)"
+              strokeWidth="1"
+            />
+            <polygon
+              points="356,291 345,293 336,275 347,273"
+              fill="rgba(255,255,255,0.05)"
+            />
+            <path
+              d="M356 281 L347 263 M351 272 L351 291 M345 273 L356 271 M340 264 L351 262 M336 255 L347 253"
+              stroke="rgba(255,255,255,0.32)"
+              strokeWidth="0.8"
+            />
+            <path
+              d="M345 293 L345 268 L336 250 L336 275"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </g>
         )}
 
