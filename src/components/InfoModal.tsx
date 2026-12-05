@@ -61,6 +61,10 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                 <span className="text-rose-400 font-bold block">-3 puntos</span>
                 <span className="text-zinc-400">Cancelar a última hora (menos de 1 hora antes del partido).</span>
               </div>
+              <div className="bg-zinc-900/80 p-2.5 rounded-xl border border-rose-500/30 sm:col-span-2">
+                <span className="text-rose-400 font-bold block">-5 puntos (No confirmar)</span>
+                <span className="text-zinc-400">Si pasan 2 horas desde tu hora marcada sin confirmar con GPS ni cancelar. ¡Siempre compensa más avisar!</span>
+              </div>
             </div>
           </div>
 

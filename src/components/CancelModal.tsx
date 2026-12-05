@@ -84,31 +84,48 @@ export const CancelModal: React.FC<CancelModalProps> = ({
               </p>
             </button>
 
-            {/* Opción 2: Cancelar definitivamente (-2 puntos) */}
-            <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
-                  Cancelar compromiso
-                </span>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                  -2 PUNTOS
-                </span>
-              </div>
-              <p className="text-[11px] text-zinc-400 leading-normal">
-                Al cancelar con antelación apenas se restan <strong>2 puntos</strong> de fiabilidad (en lugar de los -15 pts que se restan si no avisas y no vas).
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onConfirmCancel(player.id);
-                  onClose();
-                }}
-                className="w-full py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-xs font-bold transition cursor-pointer"
-              >
-                Confirmar cancelación (-2 pts)
-              </button>
-            </div>
+            {/* Opción 2: Cancelar definitivamente (0 pts >1h, -3 pts <1h) */}
+            {(() => {
+              const [y, m, d] = player.targetDate.split('-').map(Number);
+              const [hh, mm] = player.targetTime.split(':').map(Number);
+              const targetMs = new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
+              const minutesLeft = (targetMs - Date.now()) / (1000 * 60);
+              const isLate = minutesLeft <= 60;
+              return (
+                <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                      Cancelar compromiso
+                    </span>
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                      {isLate ? '-3 PUNTOS' : '0 PTS (GRATIS)'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-zinc-400 leading-normal">
+                    {isLate ? (
+                      <>
+                        Al cancelar con menos de 1 hora se restan <strong>3 puntos</strong> (en lugar de los <strong>-5 pts</strong> si no avisas y no confirmas).
+                      </>
+                    ) : (
+                      <>
+                        Como avisas con más de 1 hora de antelación, cancelar es <strong>gratis (0 pts)</strong> y ayudas al grupo a organizarse.
+                      </>
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onConfirmCancel(player.id);
+                      onClose();
+                    }}
+                    className="w-full py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-xs font-bold transition cursor-pointer"
+                  >
+                    {isLate ? 'Confirmar cancelación (-3 pts)' : 'Confirmar cancelación (gratis)'}
+                  </button>
+                </div>
+              );
+            })()}
           </div>
         ) : (
           /* Modo cambiar hora */

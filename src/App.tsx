@@ -54,6 +54,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { fetchPamplonaWeather, type WeatherDay } from './utils/weather';
+import { isExpired } from './utils/geo';
 import {
   isCloudEnabled,
   supabase,
@@ -75,6 +76,29 @@ import {
 const STORAGE_ACTIVE_TAB_KEY = 'pachangapp_active_tab_v1';
 const STORAGE_THEME_KEY = 'pachangapp_theme_v1';
 const STORAGE_SPORT_MODE_KEY = 'pachangapp_sport_mode_v1';
+const STORAGE_PENDING_COMMITMENTS_KEY = 'pachangapp_pending_commitments_v1';
+
+interface PendingCommitmentTrack {
+  id: string;
+  courtName: string;
+  targetDate: string;
+  targetTime: string;
+}
+
+function loadPendingCommitments(): PendingCommitmentTrack[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_PENDING_COMMITMENTS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePendingCommitments(list: PendingCommitmentTrack[]): void {
+  try {
+    localStorage.setItem(STORAGE_PENDING_COMMITMENTS_KEY, JSON.stringify(list));
+  } catch {}
+}
 
 export function App() {
   // Modo Día / Noche persistido en localStorage
@@ -220,6 +244,42 @@ export function App() {
     courtId: string;
   } | null>(null);
   const [weatherByDate, setWeatherByDate] = useState<Record<string, WeatherDay>>({});
+  const [noShowNotice, setNoShowNotice] = useState<string | null>(null);
+
+  // Comprobar si alguna cita propia caducó (>2h) sin confirmar con GPS ni cancelar (-5 pts)
+  useEffect(() => {
+    const checkExpiredNoShows = () => {
+      const pending = loadPendingCommitments();
+      if (pending.length === 0) return;
+
+      const expired = pending.filter((item) => isExpired(item.targetTime, item.targetDate));
+      if (expired.length === 0) return;
+
+      const remaining = pending.filter((item) => !isExpired(item.targetTime, item.targetDate));
+      savePendingCommitments(remaining);
+
+      const penalty = expired.length * 5;
+      setUser((prev) => {
+        const updated = {
+          ...prev,
+          reliabilityScore: Math.max(0, prev.reliabilityScore - penalty),
+        };
+        saveUserProfile(updated);
+        return updated;
+      });
+
+      const lastCourt = expired[expired.length - 1].courtName;
+      setNoShowNotice(
+        expired.length === 1
+          ? `No confirmaste con GPS tu cita en ${lastCourt} (-5 pts). Recuerda confirmar al llegar o cancelar con tiempo.`
+          : `No confirmaste con GPS ${expired.length} citas pasadas (-${penalty} pts). Recuerda confirmar al llegar o cancelar con tiempo.`
+      );
+    };
+
+    checkExpiredNoShows();
+    const timer = window.setInterval(checkExpiredNoShows, 120_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Instalación PWA (Android beforeinstallprompt + detección iOS)
   const [installPrompt, setInstallPrompt] = useState<(Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }) | null>(null);
@@ -573,6 +633,20 @@ export function App() {
     saveStoredPlayers(updatedPlayers);
     upsertCloudPlayer(newRecord);
 
+    // Registrar compromiso pendiente para control de no-confirmación (-5 pts si caduca sin confirmar GPS)
+    const replacedIds = new Set(previousToRemove.map((p) => p.id));
+    const courtObj = courts.find((c) => c.id === data.courtId);
+    const nextPending = [
+      ...loadPendingCommitments().filter((item) => !replacedIds.has(item.id)),
+      {
+        id: newRecord.id,
+        courtName: courtObj?.name || data.courtId,
+        targetDate: selectedDate,
+        targetTime: data.targetTime,
+      },
+    ];
+    savePendingCommitments(nextPending);
+
     const friendsText = data.extraFriends && data.extraFriends > 0 ? ` (+${data.extraFriends} amigos)` : '';
     // Mensaje automático en el chat de la cancha
     const [tYear, tMonth, tDay] = selectedDate.split('-').map(Number);
@@ -634,6 +708,7 @@ export function App() {
     setPlayers(updatedPlayers);
     saveStoredPlayers(updatedPlayers);
     deleteCloudPlayer(playerId);
+    savePendingCommitments(loadPendingCommitments().filter((item) => item.id !== playerId));
 
     // Cancelar con más de 1 hora de antelación es gratis (0 pts); a última hora resta -3 pts
     let penalty = 0;
@@ -666,6 +741,11 @@ export function App() {
     });
     setPlayers(updatedPlayers);
     saveStoredPlayers(updatedPlayers);
+    savePendingCommitments(
+      loadPendingCommitments().map((item) =>
+        item.id === playerId ? { ...item, targetTime: newTime } : item
+      )
+    );
   };
 
   const handleConfirmGpsSuccess = (
@@ -690,6 +770,7 @@ export function App() {
 
     setPlayers(updatedPlayers);
     saveStoredPlayers(updatedPlayers);
+    savePendingCommitments(loadPendingCommitments().filter((item) => item.id !== playerId));
 
     const currentCount = user.courtStats[courtId] || 0;
     const updatedUser: UserProfile = {
@@ -797,6 +878,20 @@ export function App() {
       />
 
       <main className="flex-1 max-w-xl w-full mx-auto px-3 sm:px-4 py-3 space-y-4">
+        {/* Aviso discreto si caducó alguna cita sin confirmar GPS (-5 pts) */}
+        {noShowNotice && (
+          <div className="px-3.5 py-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold flex items-start justify-between gap-2">
+            <span>⚠️ {noShowNotice}</span>
+            <button
+              type="button"
+              onClick={() => setNoShowNotice(null)}
+              className="p-0.5 text-rose-300 hover:text-white cursor-pointer shrink-0"
+              title="Cerrar aviso"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
         {/* Switch global Modo Fútbol (verde) ↔ Modo Basket (naranja) para Explorar y Mis Citas */}
         {(activeTab === 'explore' || activeTab === 'commitments') && (
           <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0c0f14] border border-zinc-800 shadow-lg">
