@@ -1,21 +1,30 @@
 import React, { useState } from 'react';
-import type { Court } from '../types';
+import type { Court, SportType } from '../types';
 import { MapPin, Navigation, Star, Share2, Check, Flag, X } from 'lucide-react';
 
 interface CourtHeroProps {
   court: Court;
+  sportMode: SportType;
   isFavorite: boolean;
   onToggleFavorite: () => void;
   onReportCourt?: (court: Court, reason: string) => void;
+  embedded?: boolean;
 }
 
 const REPORT_COOLDOWN_MS = 60 * 60 * 1000; // 1 hora entre reportes por cancha
 const REPORT_STORAGE_KEY = 'pachangapp_reported_courts_v1';
-const REPORT_PRESETS = [
-  '🔦 Foco apagado / sin luz',
-  '🥅 Portería o canasta rota',
-  '📍 Ubicación o foto incorrecta',
-];
+const REPORT_PRESETS_BY_SPORT: Record<SportType, string[]> = {
+  futbol: [
+    '🔦 Foco apagado / sin luz',
+    '🥅 Portería o red rota',
+    '📍 Ubicación o foto incorrecta',
+  ],
+  basket: [
+    '🔦 Foco apagado / sin luz',
+    '🏀 Aro o tablero roto',
+    '📍 Ubicación o foto incorrecta',
+  ],
+};
 
 function isCourtRecentlyReported(courtId: string): boolean {
   try {
@@ -40,13 +49,16 @@ function markCourtReported(courtId: string): void {
 
 export const CourtHero: React.FC<CourtHeroProps> = ({
   court,
+  sportMode,
   isFavorite,
   onToggleFavorite,
   onReportCourt,
+  embedded = false,
 }) => {
+  const reportPresets = REPORT_PRESETS_BY_SPORT[sportMode];
   const [copied, setCopied] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [reportReason, setReportReason] = useState(REPORT_PRESETS[0]);
+  const [reportReason, setReportReason] = useState(reportPresets[0]);
   const [reportExtra, setReportExtra] = useState('');
   const [reportedMap, setReportedMap] = useState<Record<string, boolean>>({});
 
@@ -54,7 +66,7 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
 
   const handleOpenReport = () => {
     if (!onReportCourt || alreadyReported) return;
-    setReportReason(REPORT_PRESETS[0]);
+    setReportReason(reportPresets[0]);
     setReportExtra('');
     setIsReportModalOpen(true);
   };
@@ -88,7 +100,13 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
   };
 
   return (
-    <div className="rounded-3xl overflow-hidden bg-[#0c0f14] border border-zinc-800/70 shadow-xl">
+    <div
+      className={
+        embedded
+          ? 'overflow-hidden bg-[#0c0f14]'
+          : 'rounded-3xl overflow-hidden bg-[#0c0f14] border border-zinc-800/70 shadow-xl'
+      }
+    >
       {/* Foto limpia y despejada (sin botones tapando la parte superior) */}
       <div className="court-hero-photo relative h-48 sm:h-56 w-full overflow-hidden">
         <img
@@ -100,8 +118,8 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
 
         {/* Badge minimalista de barrio */}
         <div className="absolute top-3.5 left-3.5">
-          <span className="px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-black uppercase tracking-wider text-[#10b981] flex items-center gap-1.5 shadow-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#f97316] animate-pulse" />
+          <span className="px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-black uppercase tracking-wider text-[var(--accent)] flex items-center gap-1.5 shadow-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
             {court.neighborhood}
           </span>
         </div>
@@ -112,7 +130,7 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
             {court.name}
           </h2>
           <p className="text-xs text-zinc-300 font-medium flex items-center gap-1.5 truncate m-0">
-            <MapPin className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
+            <MapPin className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
             {court.address}
           </p>
         </div>
@@ -126,7 +144,7 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
             href={court.mapsDirectUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 py-2 px-3 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-black text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm"
+            className="flex-1 py-2 px-3 rounded-2xl bg-[var(--accent)] hover:brightness-110 text-black text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm"
             title="Abrir ubicación exacta en Google Maps"
           >
             <Navigation className="w-3.5 h-3.5 fill-black" />
@@ -139,12 +157,12 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
             onClick={handleShare}
             className={`py-2 px-3 rounded-2xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
               copied
-                ? 'bg-[#10b981]/20 border-[#10b981] text-[#10b981]'
+                ? 'bg-[var(--accent)]/20 border-[var(--accent)] text-[var(--accent)]'
                 : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:text-white'
             }`}
             title="Copiar enlace directo de esta cancha"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5 text-[#10b981]" />}
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5 text-[var(--accent)]" />}
             <span className="hidden sm:inline">{copied ? '¡Copiado!' : 'Compartir'}</span>
           </button>
 
@@ -171,7 +189,7 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
               onClick={handleOpenReport}
               className={`py-2 px-3 rounded-2xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:cursor-default ${
                 alreadyReported
-                  ? 'bg-emerald-950/60 border-[#10b981]/50 text-[#10b981]'
+                  ? 'bg-[var(--accent)]/15 border-[var(--accent)]/50 text-[var(--accent)]'
                   : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-rose-400 hover:border-rose-500/40'
               }`}
               title={
@@ -181,7 +199,7 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
               }
             >
               {alreadyReported ? (
-                <Check className="w-3.5 h-3.5 text-[#10b981]" />
+                <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
               ) : (
                 <Flag className="w-3.5 h-3.5" />
               )}
@@ -193,11 +211,9 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
         {/* Detalles minimalistas en una línea */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-zinc-400">
           <div className="flex items-center gap-2 font-semibold">
-            {court.sports.map((sport) => (
-              <span key={sport} className="text-zinc-300">
-                {sport === 'futbol' ? '⚽ Fútbol Sala' : '🏀 Basket 3x3'}
-              </span>
-            ))}
+            <span className="text-[var(--accent)] font-extrabold">
+              {sportMode === 'basket' ? '🏀 Basket 3x3' : '⚽ Fútbol Sala'}
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span>{court.surface}</span>
@@ -233,7 +249,7 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
 
             <form onSubmit={handleSubmitReport} className="space-y-3">
               <div className="space-y-1.5">
-                {REPORT_PRESETS.map((preset) => (
+                {reportPresets.map((preset) => (
                   <button
                     key={preset}
                     type="button"
@@ -254,8 +270,12 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
                 maxLength={120}
                 value={reportExtra}
                 onChange={(e) => setReportExtra(e.target.value)}
-                placeholder="Detalle opcional (ej: falta red en portería)..."
-                className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#10b981]"
+                placeholder={
+                  sportMode === 'basket'
+                    ? 'Detalle opcional (ej: falta red en la canasta)...'
+                    : 'Detalle opcional (ej: falta red en portería)...'
+                }
+                className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[var(--accent)]"
               />
 
               <div className="flex items-center gap-2 pt-1">

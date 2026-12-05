@@ -1,5 +1,4 @@
 import React, { useRef, useEffect } from 'react';
-import type { SportType } from '../types';
 import type { DayOption } from '../utils/storage';
 import type { WeatherDay } from '../utils/weather';
 import { Map, LayoutGrid, Star } from 'lucide-react';
@@ -10,8 +9,6 @@ interface ExploreHeaderProps {
   days: DayOption[];
   selectedDate: string;
   onSelectDate: (dateString: string) => void;
-  activeSport: SportType | 'all';
-  onSelectSport: (sport: SportType | 'all') => void;
   viewMode: 'cards' | 'map';
   onSelectViewMode: (mode: 'cards' | 'map') => void;
   filterFavoritesOnly: boolean;
@@ -23,8 +20,6 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
   days,
   selectedDate,
   onSelectDate,
-  activeSport,
-  onSelectSport,
   viewMode,
   onSelectViewMode,
   filterFavoritesOnly,
@@ -68,7 +63,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
               onClick={() => onSelectDate(day.dateString)}
               className={`flex flex-col items-center justify-center min-w-[60px] py-2 px-2 rounded-2xl border transition-all cursor-pointer shrink-0 ${
                 isSelected
-                  ? 'bg-gradient-to-b from-[#10b981] to-emerald-600 text-black border-[#10b981] shadow-lg shadow-[#10b981]/25 scale-105 font-black'
+                  ? 'bg-gradient-to-b from-[var(--accent)] to-[var(--accent-dark)] text-black border-[var(--accent)] shadow-lg shadow-[rgba(var(--accent-rgb),0.28)] scale-105 font-black'
                   : 'bg-[#0f1318] text-zinc-400 border-zinc-800/80 hover:border-zinc-700 hover:text-white'
               }`}
             >
@@ -114,7 +109,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
             onClick={() => onSelectViewMode('cards')}
             className={`py-1.5 px-3 rounded-xl text-xs font-black uppercase flex items-center gap-1.5 transition cursor-pointer ${
               viewMode === 'cards'
-                ? 'bg-[#10b981] text-black shadow-md'
+                ? 'bg-[var(--accent)] text-black shadow-md'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -127,7 +122,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
             onClick={() => onSelectViewMode('map')}
             className={`py-1.5 px-3 rounded-xl text-xs font-black uppercase flex items-center gap-1.5 transition cursor-pointer ${
               viewMode === 'map'
-                ? 'bg-[#10b981] text-black shadow-md'
+                ? 'bg-[var(--accent)] text-black shadow-md'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -152,43 +147,6 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
             }`}
           />
           <span className="truncate">Solo favoritas</span>
-        </button>
-      </div>
-
-      {/* 3. Filtro de Deporte a ancho completo (simétrico, sin desbordar jamás en móvil) */}
-      <div className="grid grid-cols-3 gap-1 bg-[#0c0f14] p-1 rounded-2xl border border-zinc-800">
-        <button
-          type="button"
-          onClick={() => onSelectSport('all')}
-          className={`py-1.5 px-2 rounded-xl text-[11px] font-black uppercase transition cursor-pointer text-center ${
-            activeSport === 'all'
-              ? 'bg-zinc-800 text-white shadow-sm'
-              : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          Todos
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectSport('futbol')}
-          className={`py-1.5 px-2 rounded-xl text-[11px] font-black uppercase transition cursor-pointer flex items-center justify-center gap-1 ${
-            activeSport === 'futbol'
-              ? 'bg-[#10b981] text-black shadow-sm'
-              : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          <span>⚽</span> Fútbol
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectSport('basket')}
-          className={`py-1.5 px-2 rounded-xl text-[11px] font-black uppercase transition cursor-pointer flex items-center justify-center gap-1 ${
-            activeSport === 'basket'
-              ? 'bg-[#10b981] text-black shadow-sm'
-              : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          <span>🏀</span> Basket
         </button>
       </div>
     </div>

@@ -100,7 +100,10 @@ export const GpsModal: React.FC<GpsModalProps> = ({
       particleCount: 90,
       spread: 75,
       origin: { y: 0.6 },
-      colors: ['#10b981', '#10b981', '#3b82f6'],
+      colors:
+        player.sport === 'basket'
+          ? ['#f97316', '#fb923c', '#ffffff']
+          : ['#10b981', '#34d399', '#ffffff'],
     });
 
     onConfirmSuccess(player.id, result.delta, court.id);
@@ -112,7 +115,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/30">
+            <div className="p-2 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30">
               <Navigation className="w-5 h-5 animate-pulse" />
             </div>
             <div>
@@ -132,7 +135,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
 
         {confirmed && pointsSummary ? (
           <div className="py-6 text-center space-y-3">
-            <div className="w-16 h-16 rounded-full bg-[#10b981]/20 border-2 border-[#10b981] text-[#10b981] flex items-center justify-center mx-auto text-3xl">
+            <div className="w-16 h-16 rounded-full bg-[var(--accent)]/20 border-2 border-[var(--accent)] text-[var(--accent)] flex items-center justify-center mx-auto text-3xl">
               <CheckCircle2 className="w-9 h-9" />
             </div>
 
@@ -144,8 +147,8 @@ export const GpsModal: React.FC<GpsModalProps> = ({
               {pointsSummary.label}
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#10b981]/15 border border-[#10b981]/30 text-[#10b981] text-xs font-black uppercase">
-              <Flame className="w-4 h-4 fill-[#10b981]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)] text-xs font-black uppercase">
+              <Flame className="w-4 h-4 fill-[#ef4444] text-[#ef4444]" />
               <span>+{pointsSummary.delta} Puntos de Fiabilidad</span>
             </div>
 
@@ -157,7 +160,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
             <div className="pt-4">
               <button
                 onClick={onClose}
-                className="w-full py-2.5 rounded-xl bg-[#10b981] hover:bg-[#34d399] text-black font-black text-sm uppercase tracking-wider transition cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black font-black text-sm uppercase tracking-wider transition cursor-pointer"
               >
                 Genial, a jugar
               </button>
@@ -168,13 +171,13 @@ export const GpsModal: React.FC<GpsModalProps> = ({
             {/* Status Card */}
             <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800 text-center space-y-2">
               <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-400">
-                <MapPin className="w-4 h-4 text-[#10b981]" />
+                <MapPin className="w-4 h-4 text-[var(--accent)]" />
                 <span>Pistas de {court.name} ({court.neighborhood})</span>
               </div>
 
               {loading ? (
                 <div className="py-4 space-y-2">
-                  <div className="w-8 h-8 border-2 border-[#10b981] border-t-transparent rounded-full animate-spin mx-auto" />
+                  <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin mx-auto" />
                   <p className="text-xs text-zinc-400">
                     Calculando tu distancia GPS a la pista...
                   </p>
@@ -227,7 +230,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
                 onClick={() => handleConfirm()}
                 className={`w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer ${
                   isInsideRange && !loading
-                    ? 'bg-[#10b981] text-black shadow-lg shadow-[#10b981]/20 active:scale-95'
+                    ? 'bg-[var(--accent)] text-black shadow-lg active:scale-95'
                     : 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700/50'
                 }`}
               >

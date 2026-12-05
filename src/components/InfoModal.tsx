@@ -14,7 +14,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
       <div className="bg-[#0c0f14] border border-zinc-800 rounded-3xl w-full max-w-lg p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/20">
+            <div className="p-2 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -38,7 +38,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
           {/* 1. Puntos de Fiabilidad */}
           <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2">
             <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
-              <Flame className="w-4 h-4 fill-amber-400 text-amber-400" />
+              <Flame className="w-4 h-4 fill-[#ef4444] text-[#ef4444]" />
               ¿Qué son los Puntos de Fiabilidad?
             </div>
             <p className="text-zinc-300 leading-relaxed">
@@ -65,9 +65,9 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
           </div>
 
           {/* 2. Asistencias en la Cancha */}
-          <div className="p-3.5 rounded-2xl bg-[#10b981]/10 border border-[#10b981]/20 space-y-1.5">
-            <div className="flex items-center gap-2 text-[#10b981] font-bold text-sm">
-              <Award className="w-4 h-4 text-[#10b981]" />
+          <div className="p-3.5 rounded-2xl bg-[var(--accent)]/10 border border-[var(--accent)]/20 space-y-1.5">
+            <div className="flex items-center gap-2 text-[var(--accent)] font-bold text-sm">
+              <Award className="w-4 h-4 text-[var(--accent)]" />
               ¿Qué indica "X jugados aquí"?
             </div>
             <p className="text-zinc-300 leading-relaxed">
@@ -78,7 +78,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
           {/* 3. Confirmación por Ubicación GPS */}
           <div className="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-1.5">
             <div className="flex items-center gap-2 text-white font-bold text-sm">
-              <MapPin className="w-4 h-4 text-[#10b981]" />
+              <MapPin className="w-4 h-4 text-[var(--accent)]" />
               ¿Por qué requiere ubicación GPS?
             </div>
             <p className="text-zinc-300 leading-relaxed">
@@ -101,7 +101,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
         <div className="pt-2">
           <button
             onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider transition cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black font-black text-xs uppercase tracking-wider transition cursor-pointer"
           >
             Entendido, volver a las canchas
           </button>

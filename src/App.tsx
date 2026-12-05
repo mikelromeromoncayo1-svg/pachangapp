@@ -73,6 +73,7 @@ import {
 
 const STORAGE_ACTIVE_TAB_KEY = 'pachangapp_active_tab_v1';
 const STORAGE_THEME_KEY = 'pachangapp_theme_v1';
+const STORAGE_SPORT_MODE_KEY = 'pachangapp_sport_mode_v1';
 
 export function App() {
   // Modo Día / Noche persistido en localStorage
@@ -85,12 +86,40 @@ export function App() {
     }
   });
 
+  // Modo Deporte (Fútbol = verde / Basket = naranja) persistido en localStorage
+  const [sportMode, setSportModeState] = useState<SportType>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_SPORT_MODE_KEY);
+      return saved === 'basket' ? 'basket' : 'futbol';
+    } catch {
+      return 'futbol';
+    }
+  });
+
   useEffect(() => {
     document.documentElement.classList.toggle('light', theme === 'light');
     try {
       localStorage.setItem(STORAGE_THEME_KEY, theme);
     } catch {}
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('sport-basket', sportMode === 'basket');
+    try {
+      localStorage.setItem(STORAGE_SPORT_MODE_KEY, sportMode);
+    } catch {}
+  }, [sportMode]);
+
+  const setSportMode = (mode: SportType) => {
+    setSportModeState(mode);
+    setOpenOtherChatCourtId(null);
+    try {
+      const savedCourt = localStorage.getItem(`pachangapp_selected_court_${mode}_v1`);
+      if (savedCourt) {
+        setSelectedCourtIdState(savedCourt);
+      }
+    } catch {}
+  };
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   // Estado de navegación con persistencia en localStorage para no perder la pestaña al apagar pantalla
@@ -120,10 +149,13 @@ export function App() {
 
   const days7 = getNext7Days();
 
-  // Filtros de Exploración (recordar la última cancha elegida al recargar; a partir de las 22:00 abre el día siguiente)
+  // Filtros de Exploración (recordar la última cancha elegida por deporte; a partir de las 22:00 abre el día siguiente)
   const [selectedCourtId, setSelectedCourtIdState] = useState<string>(() => {
     try {
-      const saved = localStorage.getItem('pachangapp_selected_court_v1');
+      const savedMode = localStorage.getItem(STORAGE_SPORT_MODE_KEY) === 'basket' ? 'basket' : 'futbol';
+      const saved =
+        localStorage.getItem(`pachangapp_selected_court_${savedMode}_v1`) ||
+        localStorage.getItem('pachangapp_selected_court_v1');
       if (saved) return saved;
     } catch {}
     return user.favoriteCourtIds[0] || 'biurdana';
@@ -133,6 +165,7 @@ export function App() {
     setSelectedCourtIdState(id);
     try {
       localStorage.setItem('pachangapp_selected_court_v1', id);
+      localStorage.setItem(`pachangapp_selected_court_${sportMode}_v1`, id);
     } catch {}
   };
   const [selectedDate, setSelectedDate] = useState<string>(() => {
@@ -147,7 +180,6 @@ export function App() {
   const selectedDateLabel = selectedDayObj
     ? `${selectedDayObj.dayName === 'MAÑ' ? 'MAÑANA' : selectedDayObj.dayName} ${selectedDayObj.dayNumber} ${selectedDayObj.monthName}`
     : selectedDate;
-  const [activeSport, setActiveSport] = useState<SportType | 'all'>('all');
   const [viewMode, setViewMode] = useState<'cards' | 'map'>('cards');
   const [filterFavoritesOnly, setFilterFavoritesOnly] = useState<boolean>(false);
 
@@ -352,13 +384,14 @@ export function App() {
 
   const normalizedUserNick = user.nick.trim().toLowerCase();
 
-  // Compromiso activo del usuario (en la fecha seleccionada o próximo, ordenado por fecha más cercana)
+  // Compromiso activo del usuario para el deporte actual (ordenado por fecha más cercana)
   const userActiveCommitment = [...players]
     .sort((a, b) => `${a.targetDate} ${a.targetTime}`.localeCompare(`${b.targetDate} ${b.targetTime}`))
     .find(
       (p) =>
         ((p.userId && p.userId === user.id) || p.nick.trim().toLowerCase() === normalizedUserNick) &&
         p.status === 'committed' &&
+        p.sport === sportMode &&
         (p.targetDate === selectedDate || p.targetDate >= getTodayDateString())
     );
 
@@ -382,21 +415,35 @@ export function App() {
     ? Math.ceil((userLastConfirmed.confirmedAt + FOUR_HOURS_MS - Date.now()) / (1000 * 60 * 60))
     : 0;
 
-  // Canchas visibles según favoritos
+  // Canchas del deporte activo y filtro de favoritas
+  const sportCourts = courts.filter((c) => c.sports.includes(sportMode));
   const visibleCourts = filterFavoritesOnly
-    ? courts.filter((c) => user.favoriteCourtIds.includes(c.id))
-    : courts;
+    ? sportCourts.filter((c) => user.favoriteCourtIds.includes(c.id))
+    : sportCourts;
 
   const selectedCourt =
-    courts.find((c) => c.id === selectedCourtId) || courts[0] || visibleCourts[0];
+    sportCourts.find((c) => c.id === selectedCourtId) ||
+    visibleCourts[0] ||
+    sportCourts[0] ||
+    courts[0];
 
   // Jugadores filtrados para la cancha actual, fecha y deporte activo
   const filteredPlayers = players.filter((p) => {
     const matchesCourt = p.courtId === selectedCourt.id;
     const matchesDate = p.targetDate === selectedDate;
-    const matchesSport = activeSport === 'all' || p.sport === activeSport;
+    const matchesSport = p.sport === sportMode;
     return matchesCourt && matchesDate && matchesSport;
   });
+
+  // Helper para filtrar mensajes por cancha y deporte activo
+  const getCourtMessagesForSport = (courtId: string) =>
+    messages.filter((m) => {
+      if (m.courtId !== courtId) return false;
+      if (m.sport) return m.sport === sportMode;
+      if (m.text.startsWith('🏀')) return sportMode === 'basket';
+      if (m.text.startsWith('⚽')) return sportMode === 'futbol';
+      return true;
+    });
 
   const sortedPlayers = [...filteredPlayers].sort((a, b) => {
     if (a.status === 'confirmed' && b.status !== 'confirmed') return -1;
@@ -490,12 +537,22 @@ export function App() {
     };
 
     const previousToRemove = players.filter(
-      (p) => p.nick === user.nick && p.status === 'committed' && p.targetDate === selectedDate
+      (p) =>
+        p.nick === user.nick &&
+        p.status === 'committed' &&
+        p.sport === data.sport &&
+        p.targetDate === selectedDate
     );
     previousToRemove.forEach((p) => deleteCloudPlayer(p.id));
 
     const cleaned = players.filter(
-      (p) => !(p.nick === user.nick && p.status === 'committed' && p.targetDate === selectedDate)
+      (p) =>
+        !(
+          p.nick === user.nick &&
+          p.status === 'committed' &&
+          p.sport === data.sport &&
+          p.targetDate === selectedDate
+        )
     );
 
     const updatedPlayers = [newRecord, ...cleaned];
@@ -514,6 +571,7 @@ export function App() {
     const sysMsg: ChatMessage = {
       id: 'msg_sys_' + Date.now(),
       courtId: data.courtId,
+      sport: data.sport,
       senderId: user.id,
       senderNick: data.nick,
       senderAvatar: data.avatarUrl || user.avatarUrl,
@@ -671,7 +729,7 @@ export function App() {
         onComplete={(newProfile, preferredSport) => {
           setUser(newProfile);
           saveUserProfile(newProfile);
-          setActiveSport(preferredSport);
+          setSportMode(preferredSport === 'basket' ? 'basket' : 'futbol');
           if (newProfile.favoriteCourtIds[0]) {
             setSelectedCourtId(newProfile.favoriteCourtIds[0]);
           }
@@ -682,28 +740,57 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090b0e] text-zinc-100 flex flex-col pb-28 overflow-x-hidden">
+    <div className="min-h-screen text-zinc-100 flex flex-col pb-28 overflow-x-hidden">
       {/* Navbar Superior */}
       <Header
         user={user}
         theme={theme}
+        sportMode={sportMode}
         onToggleTheme={toggleTheme}
         onOpenInfo={() => setIsInfoOpen(true)}
         onOpenProfile={() => setActiveTab('profile')}
       />
 
       <main className="flex-1 max-w-xl w-full mx-auto px-3 sm:px-4 py-3 space-y-4">
+        {/* Switch global Modo Fútbol (verde) ↔ Modo Basket (naranja) para Explorar y Mis Citas */}
+        {(activeTab === 'explore' || activeTab === 'commitments') && (
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0c0f14] border border-zinc-800 shadow-lg">
+            <button
+              type="button"
+              onClick={() => setSportMode('futbol')}
+              className={`py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                sportMode === 'futbol'
+                  ? 'bg-gradient-to-r from-[#10b981] to-emerald-600 text-black shadow-lg shadow-[#10b981]/25'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <span className="text-sm">⚽</span>
+              <span>Fútbol</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSportMode('basket')}
+              className={`py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                sportMode === 'basket'
+                  ? 'bg-gradient-to-r from-[#f97316] to-orange-600 text-black shadow-lg shadow-[#f97316]/25'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <span className="text-sm">🏀</span>
+              <span>Basket</span>
+            </button>
+          </div>
+        )}
+
         {/* ==================== TAB 1: EXPLORAR ==================== */}
         {activeTab === 'explore' && (
           <div className="space-y-4 animate-in fade-in duration-200">
-            {/* Header de Exploración en tarjeta con borde naranja neón */}
-            <div className="p-3 rounded-3xl bg-[#0c0f14] border-2 border-[#f97316]/80 shadow-[0_0_20px_rgba(249,115,22,0.22)]">
+            {/* Header de Exploración en tarjeta con borde blanco neón estilo faro */}
+            <div className="p-3 rounded-3xl bg-[#0c0f14] neon-headlight">
               <ExploreHeader
                 days={days7}
                 selectedDate={selectedDate}
                 onSelectDate={setSelectedDate}
-                activeSport={activeSport}
-                onSelectSport={setActiveSport}
                 viewMode={viewMode}
                 onSelectViewMode={setViewMode}
                 filterFavoritesOnly={filterFavoritesOnly}
@@ -715,7 +802,7 @@ export function App() {
             {/* Aviso de Cooldown si ya confirmó recientemente */}
             {isCooldownActive && selectedDate === getTodayDateString() && (
               <div className="p-3 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-300">
-                <Clock className="w-4 h-4 text-[#10b981] shrink-0" />
+                <Clock className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 <span>
                   Has confirmado asistencia recientemente. Podrás apuntarte a otra pachanga en <strong>{cooldownRemainingHours} horas</strong>.
                 </span>
@@ -724,9 +811,9 @@ export function App() {
 
             {/* Banner discreto para instalar como App en el móvil */}
             {!isStandalone && !installBannerDismissed && (installPrompt || isIos) && (
-              <div className="px-3 py-2.5 rounded-2xl bg-emerald-950/40 border border-[#10b981]/30 flex items-center justify-between gap-2 text-xs">
+              <div className="px-3 py-2.5 rounded-2xl bg-[var(--accent)]/12 border border-[var(--accent)]/30 flex items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Download className="w-4 h-4 text-[#10b981] shrink-0" />
+                  <Download className="w-4 h-4 text-[var(--accent)] shrink-0" />
                   <span className="text-zinc-200 font-medium truncate">
                     {installPrompt
                       ? 'Instala PachangAPP en tu móvil'
@@ -738,7 +825,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={handleInstallPwa}
-                      className="px-2.5 py-1 rounded-xl bg-[#10b981] text-black font-black text-[10px] uppercase cursor-pointer"
+                      className="px-2.5 py-1 rounded-xl bg-[var(--accent)] text-black font-black text-[10px] uppercase cursor-pointer"
                     >
                       Instalar
                     </button>
@@ -768,7 +855,8 @@ export function App() {
                   courts={visibleCourts}
                   selectedCourtId={selectedCourt.id}
                   onSelectCourt={setSelectedCourtId}
-                  players={players.filter((p) => p.targetDate === selectedDate)}
+                  players={players.filter((p) => p.targetDate === selectedDate && p.sport === sportMode)}
+                  sportMode={sportMode}
                   onOpenAddCourt={() => setIsAddCourtOpen(true)}
                   onViewportChange={(center, zoom) => setMapViewport({ center, zoom })}
                 />
@@ -778,186 +866,204 @@ export function App() {
                 courts={visibleCourts}
                 selectedCourtId={selectedCourt.id}
                 onSelectCourt={setSelectedCourtId}
-                players={players.filter((p) => p.targetDate === selectedDate)}
-                activeSport={activeSport}
+                players={players.filter((p) => p.targetDate === selectedDate && p.sport === sportMode)}
+                sportMode={sportMode}
               />
             )}
 
-            {/* Ficha Visual de la Cancha Seleccionada con Foto Real y botón Fav */}
-            <CourtHero
-              court={selectedCourt}
-              isFavorite={user.favoriteCourtIds.includes(selectedCourt.id)}
-              onToggleFavorite={() => handleToggleFavorite(selectedCourt.id)}
-              onReportCourt={(c, reason) =>
-                handleSendReport({
-                  userId: user.id,
-                  userNick: user.nick,
-                  courtId: c.id,
-                  category: 'cancha_rota',
-                  message: `Reporte en "${c.name}": ${reason}`,
-                })
-              }
-            />
+            {/* Bloque UNIFICADO con borde blanco neón estilo faro (Cancha + Apuntados + Chat) con caída en eje Z al cambiar */}
+            <div
+              key={`${sportMode}-${selectedCourt.id}`}
+              className="rounded-3xl bg-[#0c0f14] neon-headlight overflow-hidden animate-brick-drop"
+            >
+              {/* Ficha Visual de la Cancha Seleccionada con Foto Real y botón Fav */}
+              <CourtHero
+                court={selectedCourt}
+                sportMode={sportMode}
+                isFavorite={user.favoriteCourtIds.includes(selectedCourt.id)}
+                onToggleFavorite={() => handleToggleFavorite(selectedCourt.id)}
+                embedded={true}
+                onReportCourt={(c, reason) =>
+                  handleSendReport({
+                    userId: user.id,
+                    userNick: user.nick,
+                    courtId: c.id,
+                    category: 'cancha_rota',
+                    message: `Reporte en "${c.name}": ${reason}`,
+                  })
+                }
+              />
 
-            {/* Tablón de la Cancha Seleccionada en cuadro redondeado con borde naranja neón */}
-            <div className="p-3.5 rounded-3xl bg-[#0c0f14] border-2 border-[#f97316]/80 shadow-[0_0_20px_rgba(249,115,22,0.22)] space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                <div className="flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-[#10b981]" />
-                  <span className="text-xs font-black uppercase tracking-widest text-zinc-300">
-                    QUIÉNES VAN // {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '')}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-lg bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30 text-[10px] font-black">
-                    {sortedPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)} PERSONAS
-                  </span>
+              {/* Tablón de apuntados integrado en el mismo cuadro */}
+              <div className="p-3.5 border-t border-zinc-800/80 space-y-3">
+                <div className="space-y-2 px-0.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <Users className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                      <span className="text-xs font-black uppercase tracking-widest text-zinc-300 truncate">
+                        QUIÉNES VAN // {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}
+                      </span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 text-[10px] font-black shrink-0">
+                      {sortedPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)} PERS.
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    {/* Botón WhatsApp: "Falta gente" */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const total = sortedPlayers.reduce(
+                          (sum, p) => sum + 1 + (p.extraFriends || 0),
+                          0
+                        );
+                        const shareUrl = `${window.location.origin}${window.location.pathname}?court=${selectedCourt.id}`;
+                        const dayLabel = selectedDate === getTodayDateString() ? 'HOY' : selectedDate;
+                        const sportEmoji = sportMode === 'basket' ? '🏀' : '⚽';
+                        const sportWord = sportMode === 'basket' ? 'basket' : 'fútbol';
+                        const msg =
+                          total > 0
+                            ? `${sportEmoji} ¡Pachanga de ${sportWord} en ${selectedCourt.name} (${dayLabel})! Ya somos ${total} apuntados. ¿Alguien se baja? 👉 ${shareUrl}`
+                            : `${sportEmoji} ¿Bajamos a jugar al ${sportWord} en ${selectedCourt.name} (${dayLabel})? Apúntate aquí para ver quién va 👉 ${shareUrl}`;
+                        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                      }}
+                      className="flex-1 px-2.5 py-1.5 rounded-xl bg-[var(--accent)]/20 hover:bg-[var(--accent)]/30 text-[var(--accent)] border border-[var(--accent)]/40 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer truncate"
+                      title="Avisar por WhatsApp si falta gente para completar equipo"
+                    >
+                      <Share2 className="w-3 h-3 shrink-0" />
+                      <span className="truncate">Falta gente (WhatsApp)</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                      className="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5 cursor-pointer transition shrink-0"
+                      title="Fecha elegida en el selector de arriba (pulsa para cambiar)"
+                    >
+                      <Calendar className="w-3 h-3 text-[var(--accent)] shrink-0" />
+                      <span>{selectedDateLabel}</span>
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {/* Botón WhatsApp: "Falta gente" */}
+                {/* Resumen rápido por horas */}
+                {timeSummary.length > 0 && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    {timeSummary.map(([slot, count]) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
+                        onClick={() => {
+                          setJoinDefaultTime(slot);
+                          setIsJoinOpen(true);
+                        }}
+                        className="px-2.5 py-1.5 rounded-xl bg-[#0f1318] hover:border-[var(--accent)]/60 border border-zinc-800 text-[11px] font-bold text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer transition disabled:opacity-50"
+                        title={`Apuntarte a las ${slot}`}
+                      >
+                        <span className="text-[var(--accent)] font-black">{slot}</span>
+                        <span className="text-zinc-400">· {count} {count === 1 ? 'pers.' : 'pers.'}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {sortedPlayers.length === 0 ? (
+                  <div className="py-8 px-4 rounded-2xl bg-[#0f1318] border border-zinc-800/80 text-center space-y-3">
+                    <div className="w-14 h-14 rounded-2xl bg-zinc-900 flex items-center justify-center mx-auto text-3xl shadow-inner border border-zinc-800">
+                      {sportMode === 'basket' ? '🏀' : '⚽'}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-black uppercase tracking-wider text-white">
+                        {sportMode === 'basket'
+                          ? 'Nadie apuntado al basket para este día'
+                          : 'Nadie apuntado al fútbol para este día'}
+                      </h3>
+                      <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-1">
+                        {sportMode === 'basket'
+                          ? 'Sé el primero en montar un 3x3 o pachanga de basket en el barrio.'
+                          : 'Sé el primero en avisar a la gente del barrio para jugar una pachanga.'}
+                      </p>
+                    </div>
+                    <button
+                      disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
+                      onClick={() => setIsJoinOpen(true)}
+                      className="px-5 py-2.5 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition active:scale-95 cursor-pointer disabled:opacity-50"
+                    >
+                      Apuntarme a {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {sortedPlayers.map((player) => (
+                      <PlayerCard
+                        key={player.id}
+                        player={player}
+                        courtName={selectedCourt.name}
+                        isCurrentUser={player.nick.trim().toLowerCase() === normalizedUserNick}
+                        onConfirmAtLocation={(p) => setGpsModalTarget(p)}
+                        onOpenCancelModal={(p) => setCancelModalTarget(p)}
+                        onOpenInfo={() => setIsInfoOpen(true)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Vista previa del Chat de la Cancha integrada al final del mismo bloque */}
+              {(() => {
+                const courtMsgs = getCourtMessagesForSport(selectedCourt.id);
+                const lastMsg = courtMsgs[courtMsgs.length - 1];
+                const totalSigned = sortedPlayers.reduce(
+                  (sum, p) => sum + 1 + (p.extraFriends || 0),
+                  0
+                );
+                const shortCourt = selectedCourt.name
+                  .replace('Pistas de ', '')
+                  .replace('Canchas de ', '')
+                  .replace('Pistas Deportivas ', '');
+                return (
                   <button
                     type="button"
                     onClick={() => {
-                      const total = sortedPlayers.reduce(
-                        (sum, p) => sum + 1 + (p.extraFriends || 0),
-                        0
-                      );
-                      const shareUrl = `${window.location.origin}${window.location.pathname}?court=${selectedCourt.id}`;
-                      const dayLabel = selectedDate === getTodayDateString() ? 'HOY' : selectedDate;
-                      const msg =
-                        total > 0
-                          ? `⚽🏀 ¡Pachanga en ${selectedCourt.name} (${dayLabel})! Ya somos ${total} apuntados. ¿Alguien se baja? 👉 ${shareUrl}`
-                          : `⚽🏀 ¿Bajamos a jugar a ${selectedCourt.name} (${dayLabel})? Apúntate aquí para ver quién va 👉 ${shareUrl}`;
-                      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                      if (userActiveCommitment?.courtId !== selectedCourt.id) {
+                        setOpenOtherChatCourtId(selectedCourt.id);
+                      }
+                      setActiveTab('commitments');
                     }}
-                    className="px-2.5 py-1 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-[#10b981] border border-[#10b981]/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition active:scale-95 cursor-pointer"
-                    title="Avisar por WhatsApp si falta gente para completar equipo"
+                    className="w-full text-left px-3.5 py-3 bg-[#0f1318] hover:bg-zinc-900 border-t border-zinc-800/80 transition flex items-center justify-between gap-3 cursor-pointer"
                   >
-                    <Share2 className="w-3 h-3" />
-                    <span>Falta gente (WhatsApp)</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    className="px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1 cursor-pointer transition"
-                    title="Fecha elegida en el selector de arriba (pulsa para cambiar)"
-                  >
-                    <Calendar className="w-3 h-3 text-[#10b981]" />
-                    <span>{selectedDateLabel} · Elegido arriba</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Resumen rápido por horas */}
-              {timeSummary.length > 0 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                  {timeSummary.map(([slot, count]) => (
-                    <button
-                      key={slot}
-                      type="button"
-                      disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
-                      onClick={() => {
-                        setJoinDefaultTime(slot);
-                        setIsJoinOpen(true);
-                      }}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#0f1318] hover:border-[#10b981]/60 border border-zinc-800 text-[11px] font-bold text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer transition disabled:opacity-50"
-                      title={`Apuntarte a las ${slot}`}
-                    >
-                      <span className="text-[#10b981] font-black">{slot}</span>
-                      <span className="text-zinc-400">· {count} {count === 1 ? 'pers.' : 'pers.'}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {sortedPlayers.length === 0 ? (
-                <div className="py-10 px-4 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center space-y-3">
-                  <div className="w-14 h-14 rounded-2xl bg-zinc-900 flex items-center justify-center mx-auto text-3xl shadow-inner border border-zinc-800">
-                    {activeSport === 'futbol' ? '⚽' : activeSport === 'basket' ? '🏀' : '🔥'}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                      Nadie apuntado todavía para este día
-                    </h3>
-                    <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-1">
-                      Sé el primero en avisar a la gente del barrio para jugar una pachanga.
-                    </p>
-                  </div>
-                  <button
-                    disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
-                    onClick={() => setIsJoinOpen(true)}
-                    className="px-5 py-2.5 bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  >
-                    Apuntarme a {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '')}
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {sortedPlayers.map((player) => (
-                    <PlayerCard
-                      key={player.id}
-                      player={player}
-                      courtName={selectedCourt.name}
-                      isCurrentUser={player.nick.trim().toLowerCase() === normalizedUserNick}
-                      onConfirmAtLocation={(p) => setGpsModalTarget(p)}
-                      onOpenCancelModal={(p) => setCancelModalTarget(p)}
-                      onOpenInfo={() => setIsInfoOpen(true)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Vista previa del Chat de la Cancha seleccionada */}
-            {(() => {
-              const courtMsgs = messages.filter((m) => m.courtId === selectedCourt.id);
-              const lastMsg = courtMsgs[courtMsgs.length - 1];
-              const totalSigned = sortedPlayers.reduce(
-                (sum, p) => sum + 1 + (p.extraFriends || 0),
-                0
-              );
-              const shortCourt = selectedCourt.name
-                .replace('Pistas de ', '')
-                .replace('Canchas de ', '')
-                .replace('Pistas Deportivas ', '');
-              return (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (userActiveCommitment?.courtId !== selectedCourt.id) {
-                      setOpenOtherChatCourtId(selectedCourt.id);
-                    }
-                    setActiveTab('commitments');
-                  }}
-                  className="w-full text-left p-3.5 rounded-2xl bg-[#0c0f14] hover:border-[#10b981]/50 border border-zinc-800 transition flex items-center justify-between gap-3 cursor-pointer"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                        <MessageCircle className="w-3.5 h-3.5 text-[#10b981]" />
-                        Chat de {shortCourt}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-zinc-800 text-[10px] font-bold text-zinc-300">
-                        {courtMsgs.length > 0 ? `${courtMsgs.length} mens.` : 'Sin mensajes'}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#10b981]/15 text-[10px] font-bold text-[#10b981]">
-                        {totalSigned} apuntados
-                      </span>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
+                          <MessageCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
+                          Chat {sportMode === 'basket' ? '🏀' : '⚽'} {shortCourt}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-zinc-800 text-[10px] font-bold text-zinc-300">
+                          {courtMsgs.length > 0 ? `${courtMsgs.length} mens.` : 'Sin mensajes'}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--accent)]/15 text-[10px] font-bold text-[var(--accent)]">
+                          {totalSigned} apuntados
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-zinc-400 truncate m-0">
+                        {lastMsg
+                          ? `${lastMsg.senderNick}: ${lastMsg.text}`
+                          : sportMode === 'basket'
+                          ? 'Toca para preguntar o avisar si bajas a echar unos tiros'
+                          : 'Toca para preguntar o avisar si bajas a jugar'}
+                      </p>
                     </div>
-                    <p className="text-[11px] text-zinc-400 truncate m-0">
-                      {lastMsg
-                        ? `${lastMsg.senderNick}: ${lastMsg.text}`
-                        : 'Toca para preguntar o avisar si bajas a jugar'}
-                    </p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-                </button>
-              );
-            })()}
+                    <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                  </button>
+                );
+              })()}
+            </div>
 
             {/* Espacio Publicitario */}
             <div className="p-3.5 rounded-2xl bg-[#0c0f14] border border-dashed border-zinc-800 text-center space-y-1">
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#10b981]">
+              <div className="flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[var(--accent)]">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>ESPACIO DE ANUNCIOS & PATROCINIO LOCAL</span>
               </div>
@@ -977,9 +1083,9 @@ export function App() {
             {/* Tarjeta de Compromiso Activo + su Chat directo */}
             {userActiveCommitment ? (
               <>
-                <div className="p-4 rounded-3xl bg-[#0c0f14] border-2 border-[#10b981] shadow-[0_0_22px_rgba(16,185,129,0.28)] space-y-3">
+                <div className="p-4 rounded-3xl bg-[#0c0f14] neon-headlight space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#10b981] text-black text-[10px] font-black uppercase tracking-wider">
+                    <span className="px-2.5 py-1 rounded-lg bg-[var(--accent)] text-black text-[10px] font-black uppercase tracking-wider">
                       {(() => {
                         const today = getTodayDateString();
                         const tomorrow = days7[1]?.dateString;
@@ -1004,10 +1110,10 @@ export function App() {
 
                   <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800">
                     <span className="text-xs text-zinc-300 font-bold flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-[#10b981]" />
+                      <Clock className="w-4 h-4 text-[var(--accent)]" />
                       Hora prevista:
                     </span>
-                    <span className="text-sm font-black text-[#10b981]">
+                    <span className="text-sm font-black text-[var(--accent)]">
                       {userActiveCommitment.targetTime}
                     </span>
                   </div>
@@ -1023,7 +1129,7 @@ export function App() {
 
                     <button
                       onClick={() => setGpsModalTarget(userActiveCommitment)}
-                      className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-lg transition active:scale-95 cursor-pointer"
+                      className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-lg transition active:scale-95 cursor-pointer"
                     >
                       Confirmar en Pista (GPS)
                     </button>
@@ -1034,6 +1140,7 @@ export function App() {
                 <CourtChat
                   courtId={userActiveCommitment.courtId}
                   courtName={activeCommitmentCourt.name}
+                  sportMode={sportMode}
                   user={user}
                   messages={messages}
                   courtPlayers={players}
@@ -1050,23 +1157,27 @@ export function App() {
                 />
               </>
             ) : (
-              <div className="py-8 px-4 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center space-y-3">
+              <div className="py-8 px-4 rounded-3xl bg-[#0c0f14] neon-headlight text-center space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-zinc-900 flex items-center justify-center mx-auto text-2xl border border-zinc-800">
-                  📅
+                  {sportMode === 'basket' ? '🏀' : '⚽'}
                 </div>
                 <div>
                   <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                    No tienes citas activas
+                    {sportMode === 'basket'
+                      ? 'No tienes citas de Basket activas'
+                      : 'No tienes citas de Fútbol activas'}
                   </h3>
                   <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-1">
-                    Apúntate en "Explorar" o entra abajo en el chat de cualquier cancha.
+                    Apúntate en "Explorar" o entra abajo en el chat de cualquier cancha de {sportMode === 'basket' ? 'basket' : 'fútbol'}.
                   </p>
                 </div>
                 <button
                   onClick={() => setActiveTab('explore')}
-                  className="px-5 py-2.5 bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition active:scale-95 cursor-pointer"
+                  className="px-5 py-2.5 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition active:scale-95 cursor-pointer"
                 >
-                  Explorar Canchas de Pamplona
+                  {sportMode === 'basket'
+                    ? 'Explorar Canchas de Basket'
+                    : 'Explorar Canchas de Fútbol'}
                 </button>
               </div>
             )}
@@ -1075,7 +1186,7 @@ export function App() {
             <div className="space-y-2.5 pt-1">
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-black uppercase tracking-widest text-zinc-400">
-                  Chats de las canchas
+                  {sportMode === 'basket' ? '🏀 Chats de canchas (Basket)' : '⚽ Chats de canchas (Fútbol)'}
                 </span>
                 <span className="text-[10px] font-bold text-zinc-500">
                   Toca para abrir
@@ -1083,13 +1194,18 @@ export function App() {
               </div>
 
               {(userActiveCommitment
-                ? courts.filter((c) => c.id !== userActiveCommitment.courtId)
-                : courts
+                ? sportCourts.filter((c) => c.id !== userActiveCommitment.courtId)
+                : sportCourts
               ).map((c) => {
                 const isOpen = openOtherChatCourtId === c.id;
-                const cMsgs = messages.filter((m) => m.courtId === c.id);
+                const cMsgs = getCourtMessagesForSport(c.id);
                 const cPlayersToday = players
-                  .filter((p) => p.courtId === c.id && p.targetDate === getTodayDateString())
+                  .filter(
+                    (p) =>
+                      p.courtId === c.id &&
+                      p.sport === sportMode &&
+                      p.targetDate === getTodayDateString()
+                  )
                   .reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0);
                 const shortName = c.name
                   .replace('Pistas de ', '')
@@ -1103,17 +1219,17 @@ export function App() {
                       onClick={() => setOpenOtherChatCourtId(isOpen ? null : c.id)}
                       className={`w-full px-3.5 py-3 rounded-2xl border flex items-center justify-between gap-2 transition cursor-pointer ${
                         isOpen
-                          ? 'bg-[#10b981]/10 border-[#10b981]/50 text-white'
+                          ? 'bg-[var(--accent)]/10 border-[var(--accent)]/50 text-white'
                           : 'bg-[#0c0f14] border-zinc-800 hover:border-zinc-700 text-zinc-200'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <MessageCircle className="w-4 h-4 text-[#10b981] shrink-0" />
+                        <MessageCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />
                         <span className="text-xs font-black uppercase truncate">{shortName}</span>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {cPlayersToday > 0 && (
-                          <span className="px-2 py-0.5 rounded-md bg-[#10b981]/15 text-[#10b981] text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] text-[10px] font-bold">
                             {cPlayersToday} hoy
                           </span>
                         )}
@@ -1122,7 +1238,7 @@ export function App() {
                         </span>
                         <ChevronRight
                           className={`w-4 h-4 text-zinc-400 transition-transform ${
-                            isOpen ? 'rotate-90 text-[#10b981]' : ''
+                            isOpen ? 'rotate-90 text-[var(--accent)]' : ''
                           }`}
                         />
                       </div>
@@ -1132,6 +1248,7 @@ export function App() {
                       <CourtChat
                         courtId={c.id}
                         courtName={c.name}
+                        sportMode={sportMode}
                         user={user}
                         messages={messages}
                         courtPlayers={players}
@@ -1211,10 +1328,13 @@ export function App() {
             <button
               disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
               onClick={() => setIsJoinOpen(true)}
-              className="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#10b981] to-emerald-500 hover:brightness-110 text-black font-display font-black text-sm uppercase tracking-wider shadow-2xl shadow-[#10b981]/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black font-display font-black text-sm uppercase tracking-wider shadow-2xl shadow-[rgba(var(--accent-rgb),0.32)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Plus className="w-5 h-5 stroke-[3]" />
-              <span>Me apunto a {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}</span>
+              <span>
+                {sportMode === 'basket' ? '🏀 ' : '⚽ '}Me apunto a{' '}
+                {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}
+              </span>
             </button>
           </div>
         </div>
@@ -1235,7 +1355,7 @@ export function App() {
           setJoinDefaultTime(undefined);
         }}
         court={selectedCourt}
-        defaultSport={activeSport === 'all' ? 'futbol' : activeSport}
+        defaultSport={sportMode}
         defaultTime={joinDefaultTime}
         selectedDate={selectedDate}
         selectedDateLabel={selectedDateLabel}

@@ -64,6 +64,7 @@ export interface ReportItem {
 export interface ChatMessage {
   id: string;
   courtId: string;
+  sport?: SportType;
   senderId?: string;
   senderNick: string;
   senderAvatar?: string;

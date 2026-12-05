@@ -120,7 +120,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="flex items-center gap-4">
           {/* Avatar con botón de galería */}
           <div className="relative group shrink-0">
-            <div className="w-18 h-18 rounded-3xl overflow-hidden bg-zinc-800 border-2 border-[#10b981] shadow-xl flex items-center justify-center text-3xl">
+            <div className="w-18 h-18 rounded-3xl overflow-hidden bg-zinc-800 border-2 border-[var(--accent)] shadow-xl flex items-center justify-center text-3xl">
               {user.avatarUrl.length > 4 ? (
                 <img
                   src={user.avatarUrl}
@@ -135,7 +135,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="absolute -bottom-1 -right-1 p-2 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-black shadow-lg transition active:scale-95 cursor-pointer"
+              className="absolute -bottom-1 -right-1 p-2 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black shadow-lg transition active:scale-95 cursor-pointer"
               title="Subir foto de mi galería o cámara"
             >
               <Camera className="w-4 h-4 stroke-[2.5]" />
@@ -161,11 +161,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   required
                   value={nick}
                   onChange={(e) => setNick(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-white font-black text-sm tracking-wide focus:outline-none focus:border-[#10b981]"
+                  className="w-full px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-white font-black text-sm tracking-wide focus:outline-none focus:border-[var(--accent)]"
                 />
                 <button
                   type="submit"
-                  className="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-[#10b981] border border-zinc-700 transition cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-[var(--accent)] border border-zinc-700 transition cursor-pointer"
                 >
                   Guardar
                 </button>
@@ -175,7 +175,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="mt-2 text-[11px] font-black uppercase text-[#10b981] hover:underline flex items-center gap-1 cursor-pointer"
+              className="mt-2 text-[11px] font-black uppercase text-[var(--accent)] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5" />
               Cambiar foto desde mi galería
@@ -194,10 +194,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
           <div className="p-3 rounded-2xl bg-zinc-950/70 border border-zinc-800 text-center space-y-1">
             <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-400">
-              <Flame className="w-3.5 h-3.5 text-[#10b981] fill-[#10b981]" />
+              <Flame className="w-3.5 h-3.5 text-[#ef4444] fill-[#ef4444]" />
               Puntos Fiabilidad
             </div>
-            <div className="text-xl font-black text-[#10b981]">
+            <div className="text-xl font-black text-[var(--accent)]">
               {user.reliabilityScore} PTS
             </div>
             <span className="text-[10px] font-bold text-zinc-400 block">
@@ -242,7 +242,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   <span className="font-bold text-white block">{court.name}</span>
                   <span className="text-[10px] text-zinc-400">{court.neighborhood}</span>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-zinc-800 text-[#10b981] font-black text-xs border border-zinc-700">
+                <span className="px-2.5 py-1 rounded-lg bg-zinc-800 text-[var(--accent)] font-black text-xs border border-zinc-700">
                   {count} {count === 1 ? 'partido' : 'partidos'}
                 </span>
               </div>
@@ -255,7 +255,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       <div className="p-4 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-3">
         <div>
           <h3 className="text-xs font-black uppercase tracking-wider text-white m-0 flex items-center gap-1.5">
-            <Send className="w-3.5 h-3.5 text-[#10b981]" />
+            <Send className="w-3.5 h-3.5 text-[var(--accent)]" />
             Buzón de Sugerencias y Reportes
           </h3>
           <p className="text-[11px] text-zinc-400 mt-0.5 m-0">
@@ -270,7 +270,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               onClick={() => setReportCategory('sugerencia')}
               className={`py-1.5 px-2 rounded-xl border font-bold text-[11px] transition cursor-pointer ${
                 reportCategory === 'sugerencia'
-                  ? 'bg-[#10b981] text-black border-[#10b981]'
+                  ? 'bg-[var(--accent)] text-black border-[var(--accent)]'
                   : 'bg-zinc-800 text-zinc-400 border-zinc-700'
               }`}
             >
@@ -300,7 +300,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-[#10b981] font-black text-xs uppercase tracking-wider border border-zinc-700 transition cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-[var(--accent)] font-black text-xs uppercase tracking-wider border border-zinc-700 transition cursor-pointer flex items-center justify-center gap-1.5"
           >
             <Send className="w-3.5 h-3.5" />
             Enviar mensaje al desarrollador
@@ -317,17 +317,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* PANEL EXCLUSIVO DEL DESARROLLADOR */}
       {user.isDeveloper && (
-        <div className="p-4 rounded-3xl bg-zinc-950 border-2 border-[#10b981]/50 shadow-2xl space-y-3">
+        <div className="p-4 rounded-3xl bg-zinc-950 border-2 border-[var(--accent)]/50 shadow-2xl space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-[#10b981] text-black font-black text-xs">
+              <span className="p-1.5 rounded-lg bg-[var(--accent)] text-black font-black text-xs">
                 DEV
               </span>
               <div>
                 <h3 className="text-xs font-black uppercase tracking-wider text-white m-0">
                   Panel de Administrador / Desarrollador
                 </h3>
-                <p className="text-[10px] text-[#10b981] m-0">
+                <p className="text-[10px] text-[var(--accent)] m-0">
                   Solo visible para ti (Mikel)
                 </p>
               </div>
@@ -339,7 +339,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 onClick={() => setDevTab('reports')}
                 className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase transition cursor-pointer ${
                   devTab === 'reports'
-                    ? 'bg-[#10b981] text-black'
+                    ? 'bg-[var(--accent)] text-black'
                     : 'bg-zinc-800 text-zinc-400'
                 }`}
               >
@@ -350,7 +350,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 onClick={() => setDevTab('courts')}
                 className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase transition cursor-pointer ${
                   devTab === 'courts'
-                    ? 'bg-[#10b981] text-black'
+                    ? 'bg-[var(--accent)] text-black'
                     : 'bg-zinc-800 text-zinc-400'
                 }`}
               >
@@ -477,11 +477,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   setDevPinError(false);
                 }}
                 placeholder="PIN DEV"
-                className="w-24 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#10b981]"
+                className="w-24 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-[var(--accent)]"
               />
               <button
                 type="submit"
-                className="px-2.5 py-1 rounded-lg bg-[#10b981] text-black font-black text-[10px] uppercase cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[var(--accent)] text-black font-black text-[10px] uppercase cursor-pointer"
               >
                 Entrar
               </button>

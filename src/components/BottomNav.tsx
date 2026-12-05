@@ -22,7 +22,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           onClick={() => onSelectTab('explore')}
           className={`flex flex-col items-center justify-center py-1.5 px-5 rounded-2xl cursor-pointer ${
             activeTab === 'explore'
-              ? 'text-[#10b981]'
+              ? 'text-[var(--accent)]'
               : 'text-zinc-400 hover:text-white'
           }`}
         >
@@ -37,12 +37,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           onClick={() => onSelectTab('commitments')}
           className={`relative flex flex-col items-center justify-center py-1.5 px-5 rounded-2xl cursor-pointer ${
             activeTab === 'commitments'
-              ? 'text-[#10b981]'
+              ? 'text-[var(--accent)]'
               : 'text-zinc-400 hover:text-white'
           }`}
         >
           {hasActiveCommitment && (
-            <span className="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-[#f97316] animate-ping" />
+            <span className="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
           )}
           <CalendarCheck className={`w-5 h-5 ${activeTab === 'commitments' ? 'stroke-[2.6]' : 'stroke-[2]'}`} />
           <span className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
@@ -55,7 +55,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           onClick={() => onSelectTab('profile')}
           className={`flex flex-col items-center justify-center py-1.5 px-5 rounded-2xl cursor-pointer ${
             activeTab === 'profile'
-              ? 'text-[#10b981]'
+              ? 'text-[var(--accent)]'
               : 'text-zinc-400 hover:text-white'
           }`}
         >

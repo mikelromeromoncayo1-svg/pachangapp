@@ -71,11 +71,11 @@ export const CancelModal: React.FC<CancelModalProps> = ({
               className="w-full p-3.5 rounded-2xl bg-zinc-800/80 hover:bg-zinc-800 border border-zinc-700/80 text-left transition cursor-pointer group space-y-1"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-[#10b981] flex items-center gap-1.5">
+                <span className="text-xs font-black uppercase tracking-wider text-[var(--accent)] flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   Cambiar la hora de mi cita
                 </span>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#10b981]/20 text-[#10b981] border border-[#10b981]/30">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[var(--accent)]/20 text-[var(--accent)] border border-[var(--accent)]/30">
                   0 PTS (SIN PENALIZACIÓN)
                 </span>
               </div>
@@ -125,7 +125,7 @@ export const CancelModal: React.FC<CancelModalProps> = ({
                     onClick={() => setSelectedTime(time)}
                     className={`py-2 rounded-xl text-xs font-black border transition cursor-pointer ${
                       selectedTime === time
-                        ? 'bg-[#10b981] text-black border-[#10b981]'
+                        ? 'bg-[var(--accent)] text-black border-[var(--accent)]'
                         : 'bg-zinc-800 text-zinc-300 border-zinc-700 hover:border-zinc-600'
                     }`}
                   >
@@ -146,7 +146,7 @@ export const CancelModal: React.FC<CancelModalProps> = ({
               <button
                 type="button"
                 onClick={handleSaveTime}
-                className="w-2/3 py-2.5 rounded-xl bg-[#10b981] hover:bg-[#34d399] text-black text-xs font-black uppercase tracking-wider transition cursor-pointer"
+                className="w-2/3 py-2.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black text-xs font-black uppercase tracking-wider transition cursor-pointer"
               >
                 Guardar nueva hora
               </button>

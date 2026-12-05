@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { Court, PlayerRecord } from '../types';
+import type { Court, PlayerRecord, SportType } from '../types';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Plus, Lock, Move } from 'lucide-react';
@@ -9,6 +9,7 @@ interface CourtMapProps {
   selectedCourtId: string;
   onSelectCourt: (courtId: string) => void;
   players: PlayerRecord[];
+  sportMode: SportType;
   onOpenAddCourt: () => void;
   onViewportChange?: (center: { lat: number; lng: number }, zoom: number) => void;
 }
@@ -18,6 +19,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
   selectedCourtId,
   onSelectCourt,
   players,
+  sportMode,
   onOpenAddCourt,
   onViewportChange,
 }) => {
@@ -118,23 +120,27 @@ export const CourtMap: React.FC<CourtMapProps> = ({
         .filter((p) => p.status === 'confirmed')
         .reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0);
 
-      // Pin deportivo estilizado en verde esmeralda y negro
+      const accentHex = sportMode === 'basket' ? '#f97316' : '#10b981';
+      const accentBrightHex = sportMode === 'basket' ? '#fb923c' : '#34d399';
+      const sportEmoji = sportMode === 'basket' ? '🏀' : '⚽';
+
+      // Pin deportivo estilizado en verde (fútbol) o naranja (basket)
       const customIcon = L.divIcon({
         className: 'custom-court-marker',
         html: `
           <div class="relative cursor-pointer transition-transform duration-300 ${
             isSelected ? 'scale-125 z-50' : 'scale-100 z-10 hover:scale-110'
           }">
-            <div class="w-10 h-10 rounded-2xl ${
+            <div style="${
               isSelected
-                ? 'bg-[#10b981] text-black ring-4 ring-[#10b981]/50 shadow-2xl'
-                : 'bg-zinc-900 text-white border-2 border-[#10b981] shadow-lg'
-            } flex items-center justify-center font-black text-sm">
-              ${court.sports.includes('futbol') ? '⚽' : '🏀'}
+                ? `background: ${accentHex}; color: #000; box-shadow: 0 0 0 4px ${accentHex}66, 0 10px 25px rgba(0,0,0,0.5);`
+                : `background: #18181b; color: #fff; border: 2px solid ${accentHex};`
+            }" class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shadow-lg">
+              ${sportEmoji}
             </div>
             ${
               confirmedCount > 0
-                ? `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-zinc-950 animate-pulse"></span>`
+                ? `<span style="background: ${accentBrightHex};" class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-zinc-950 animate-pulse"></span>`
                 : ''
             }
           </div>
@@ -150,7 +156,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
       // Popup informativo estilo Google Maps
       marker.bindPopup(`
         <div style="font-family: inherit; color: #f4f4f5; background: #090b0e; padding: 10px; border-radius: 16px; border: 1px solid #1e2530; min-width: 200px;">
-          <div style="font-weight: 900; text-transform: uppercase; font-size: 13px; color: #10b981; margin-bottom: 2px;">
+          <div style="font-weight: 900; text-transform: uppercase; font-size: 13px; color: ${accentHex}; margin-bottom: 2px;">
             ${court.name}
           </div>
           <div style="font-size: 10px; color: #94a3b8; margin-bottom: 8px;">
@@ -158,14 +164,14 @@ export const CourtMap: React.FC<CourtMapProps> = ({
           </div>
           <div style="font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 8px; background: #131720; padding: 6px; border-radius: 8px;">
             👥 ${totalCount} apuntados hoy ${
-              confirmedCount > 0 ? `<br><span style="color: #34d399;">⚡ ${confirmedCount} en la pista</span>` : ''
+              confirmedCount > 0 ? `<br><span style="color: ${accentBrightHex};">⚡ ${confirmedCount} en la pista</span>` : ''
             }
           </div>
           <div style="display: flex; gap: 4px;">
-            <button id="btn-select-${court.id}" style="flex: 1; background: #10b981; color: #000; font-weight: 900; font-size: 11px; padding: 6px 8px; border-radius: 8px; border: none; cursor: pointer; text-transform: uppercase;">
+            <button id="btn-select-${court.id}" style="flex: 1; background: ${accentHex}; color: #000; font-weight: 900; font-size: 11px; padding: 6px 8px; border-radius: 8px; border: none; cursor: pointer; text-transform: uppercase;">
               Ver Cancha
             </button>
-            <button id="btn-share-${court.id}" style="background: #1e2530; color: #10b981; font-size: 11px; padding: 6px 8px; border-radius: 8px; border: 1px solid #27303f; cursor: pointer;" title="Copiar enlace directo">
+            <button id="btn-share-${court.id}" style="background: #1e2530; color: ${accentHex}; font-size: 11px; padding: 6px 8px; border-radius: 8px; border: 1px solid #27303f; cursor: pointer;" title="Copiar enlace directo">
               🔗
             </button>
             <a href="${court.mapsDirectUrl}" target="_blank" style="background: #1e2530; color: #fff; font-size: 11px; padding: 6px 8px; border-radius: 8px; text-decoration: none; display: flex; align-items: center; justify-content: center;" title="Abrir en Google Maps">
@@ -208,7 +214,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
     return () => {
       document.removeEventListener('click', handlePopupClick);
     };
-  }, [courts, selectedCourtId, players]);
+  }, [courts, selectedCourtId, players, sportMode]);
 
   // Si cambia la cancha seleccionada desde fuera, volar a ella
   useEffect(() => {
@@ -240,7 +246,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
             onClick={() => setMapLayerType('satellite')}
             className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
               mapLayerType === 'satellite'
-                ? 'bg-[#10b981] text-black shadow-md'
+                ? 'bg-[var(--accent)] text-black shadow-md'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -251,7 +257,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
             onClick={() => setMapLayerType('streets')}
             className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
               mapLayerType === 'streets'
-                ? 'bg-[#10b981] text-black shadow-md'
+                ? 'bg-[var(--accent)] text-black shadow-md'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -263,9 +269,9 @@ export const CourtMap: React.FC<CourtMapProps> = ({
         <button
           type="button"
           onClick={onOpenAddCourt}
-          className="pointer-events-auto px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-900 text-white border border-[#10b981]/50 shadow-xl backdrop-blur-md flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition active:scale-95 cursor-pointer"
+          className="pointer-events-auto px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-900 text-white border border-[var(--accent)]/50 shadow-xl backdrop-blur-md flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition active:scale-95 cursor-pointer"
         >
-          <Plus className="w-4 h-4 text-[#10b981] stroke-[3]" />
+          <Plus className="w-4 h-4 text-[var(--accent)] stroke-[3]" />
           <span>Añadir Cancha</span>
         </button>
       </div>
@@ -274,11 +280,11 @@ export const CourtMap: React.FC<CourtMapProps> = ({
       <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2">
         <div className="p-2 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-zinc-800 text-[10px] text-zinc-300 flex items-center gap-2.5">
           <span className="flex items-center gap-1 font-bold">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
             Seleccionada
           </span>
           <span className="flex items-center gap-1 font-bold">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-bright)] animate-pulse" />
             En pista
           </span>
         </div>
@@ -289,13 +295,13 @@ export const CourtMap: React.FC<CourtMapProps> = ({
           className={`px-2.5 py-2 rounded-xl backdrop-blur-md border text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-lg cursor-pointer transition ${
             isMapLocked
               ? 'bg-zinc-950/90 border-zinc-800 text-zinc-300 hover:text-white'
-              : 'bg-[#10b981] border-[#10b981] text-black'
+              : 'bg-[var(--accent)] border-[var(--accent)] text-black'
           }`}
           title={isMapLocked ? 'Desbloquear para mover el mapa' : 'Fijar mapa para hacer scroll sin moverlo'}
         >
           {isMapLocked ? (
             <>
-              <Move className="w-3 h-3 text-[#10b981]" />
+              <Move className="w-3 h-3 text-[var(--accent)]" />
               <span>Mover</span>
             </>
           ) : (

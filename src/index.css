@@ -10,6 +10,17 @@
     --border-hairline: rgba(255, 255, 255, 0.08);
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
+    --accent: #10b981;
+    --accent-bright: #34d399;
+    --accent-dark: #059669;
+    --accent-rgb: 16, 185, 129;
+  }
+
+  html.sport-basket {
+    --accent: #f97316;
+    --accent-bright: #fb923c;
+    --accent-dark: #ea580c;
+    --accent-rgb: 249, 115, 22;
   }
 
   html.light {
@@ -30,10 +41,24 @@
   body {
     font-family: var(--font-sans);
     background-color: var(--bg-app);
+    background-image: radial-gradient(
+      ellipse 80% 45% at 50% -10%,
+      rgba(var(--accent-rgb), 0.14),
+      transparent 70%
+    );
+    background-repeat: no-repeat;
     color: var(--text-primary);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html.light body {
+    background-image: radial-gradient(
+      ellipse 80% 40% at 50% -10%,
+      rgba(var(--accent-rgb), 0.08),
+      transparent 65%
+    );
   }
 
   h1, h2, h3, .font-display {
@@ -147,8 +172,90 @@ html.light .court-hero-photo .bg-black\/70 span {
   color: #f8fafc !important;
 }
 
-/* Mantener texto oscuro legible dentro de botones verdes/ámbar */
+/* Brillo blanco neón estilo faro de coche en la noche */
+.neon-headlight {
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 8px rgba(255, 255, 255, 0.65),
+    0 0 22px rgba(224, 242, 254, 0.34),
+    0 0 40px rgba(255, 255, 255, 0.16),
+    inset 0 0 12px rgba(255, 255, 255, 0.07);
+}
+
+html.light .neon-headlight {
+  border: 2px solid rgba(203, 213, 225, 0.95);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.95),
+    0 8px 24px rgba(15, 23, 42, 0.08),
+    0 0 18px rgba(148, 163, 184, 0.24);
+}
+
+/* Animación de encaje mecánico en el carrusel de canchas */
+@keyframes reelSnapFromRight {
+  0% {
+    opacity: 0.55;
+    transform: translateX(42px) scale(0.9);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(-4px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes reelSnapFromLeft {
+  0% {
+    opacity: 0.55;
+    transform: translateX(-42px) scale(0.9);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(4px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-reel-right {
+  animation: reelSnapFromRight 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-reel-left {
+  animation: reelSnapFromLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Efecto ladrillo cayendo en el eje Z (desde el usuario hacia la pantalla) al cambiar de cancha */
+@keyframes brickDropZ {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, -10px, 75px) scale(1.065);
+    filter: brightness(1.14);
+  }
+  68% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 2px, 0) scale(0.988);
+    filter: brightness(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-brick-drop {
+  animation: brickDropZ 360ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Mantener texto oscuro legible dentro de botones de acento (verde/naranja) y ámbar */
 html.light .bg-\[\#10b981\],
+html.light .bg-\[var\(--accent\)\],
 html.light .bg-amber-400 {
   color: #090b0e !important;
 }

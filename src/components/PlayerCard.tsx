@@ -24,7 +24,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
     <div
       className={`p-3.5 rounded-2xl border transition-all ${
         isConfirmed
-          ? 'bg-gradient-to-r from-[#0c1410] to-[#0f1914] border-[#10b981]/40 shadow-lg shadow-[#10b981]/5'
+          ? 'bg-[#0f1419] border-[var(--accent)]/50 shadow-lg shadow-[rgba(var(--accent-rgb),0.08)]'
           : 'bg-[#0c0f14] border-zinc-800/80 hover:border-zinc-700'
       }`}
     >
@@ -37,13 +37,13 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                 src={player.avatarUrl}
                 alt={player.nick}
                 className={`w-12 h-12 rounded-2xl object-cover border-2 ${
-                  isConfirmed ? 'border-[#10b981]' : 'border-zinc-700'
+                  isConfirmed ? 'border-[var(--accent)]' : 'border-zinc-700'
                 }`}
               />
             ) : (
               <div
                 className={`w-12 h-12 rounded-2xl bg-zinc-800 border-2 flex items-center justify-center text-2xl ${
-                  isConfirmed ? 'border-[#10b981]' : 'border-zinc-700'
+                  isConfirmed ? 'border-[var(--accent)]' : 'border-zinc-700'
                 }`}
               >
                 {player.avatarUrl || (player.sport === 'futbol' ? '⚽' : '🏀')}
@@ -62,7 +62,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                 {player.nick}
               </span>
               {isCurrentUser && (
-                <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#10b981] text-black">
+                <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[var(--accent)] text-black">
                   TÚ
                 </span>
               )}
@@ -70,14 +70,14 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
 
             {/* Badges de Reputación y Asistencias */}
             <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
-              {/* Puntos de Fiabilidad */}
+              {/* Puntos de Fiabilidad (fuego rojo) */}
               <button
                 type="button"
                 onClick={onOpenInfo}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[#10b981] border border-zinc-700 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[var(--accent)] border border-zinc-700 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
                 title="Puntos de fiabilidad (pulsa para info)"
               >
-                <Flame className="w-3 h-3 fill-[#f97316] text-[#f97316]" />
+                <Flame className="w-3 h-3 fill-[#ef4444] text-[#ef4444]" />
                 <span>{player.reliabilityScore} PTS</span>
                 <Info className="w-2.5 h-2.5 opacity-60 ml-0.5" />
               </button>
@@ -89,13 +89,13 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
                 title="Veces confirmadas jugadas en esta cancha"
               >
-                <Award className="w-3 h-3 text-[#10b981]" />
+                <Award className="w-3 h-3 text-[var(--accent)]" />
                 <span>{player.courtAttendanceCount} JUGADOS AQUÍ</span>
               </button>
 
               {/* Acompañantes (+amigos) */}
               {player.extraFriends && player.extraFriends > 0 ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-950/60 text-[#10b981] border border-[#10b981]/40 text-[10px] font-black uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/40 text-[10px] font-black uppercase tracking-wider">
                   <Users className="w-3 h-3" />
                   +{player.extraFriends} {player.extraFriends === 1 ? 'amigo' : 'amigos'} ({1 + player.extraFriends} total)
                 </span>
@@ -104,7 +104,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
               {/* Lleva balón */}
               {player.hasBall && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/30 text-[10px] font-black uppercase tracking-wider">
-                  ⚽ Lleva balón
+                  {player.sport === 'basket' ? '🏀 Lleva balón' : '⚽ Lleva balón'}
                 </span>
               )}
             </div>
@@ -114,13 +114,13 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
         {/* Right: Estado & Hora */}
         <div className="text-right flex flex-col items-end">
           {isConfirmed ? (
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#10b981] text-black text-xs font-black uppercase tracking-wider shadow-sm">
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--accent)] text-black text-xs font-black uppercase tracking-wider shadow-sm">
               <CheckCircle2 className="w-3.5 h-3.5 text-black" />
               <span>EN PISTA</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-900 text-zinc-200 border border-zinc-700 text-xs font-black tracking-wider">
-              <Clock className="w-3.5 h-3.5 text-[#10b981]" />
+              <Clock className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{player.targetTime}</span>
             </div>
           )}
@@ -134,7 +134,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
       {/* Notas / Mensaje adicional */}
       {player.notes && (
         <div className="mt-2.5 text-xs text-zinc-300 bg-black/50 px-3 py-2 rounded-xl border border-zinc-800 flex items-start gap-2">
-          <MessageSquare className="w-3.5 h-3.5 text-[#10b981] shrink-0 mt-0.5" />
+          <MessageSquare className="w-3.5 h-3.5 text-[var(--accent)] shrink-0 mt-0.5" />
           <span className="font-medium">"{player.notes}"</span>
         </div>
       )}
@@ -153,7 +153,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
 
           <button
             onClick={() => onConfirmAtLocation(player)}
-            className="px-3.5 py-1.5 bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-md transition active:scale-95 cursor-pointer flex items-center gap-1.5"
+            className="px-3.5 py-1.5 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-md transition active:scale-95 cursor-pointer flex items-center gap-1.5"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             Confirmar en pista (GPS)

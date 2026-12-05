@@ -29,12 +29,20 @@ const TIME_SLOTS = [
   '19:30', '20:00', '20:30', '21:00', '21:30',
 ];
 
-const QUICK_NOTES = [
-  '⚽ Llevo balón',
-  '🧤 Falta portero',
-  '🔥 Pachanga tranquila',
-  '⚡ Buscamos 1-2 más',
-];
+const QUICK_NOTES_BY_SPORT: Record<SportType, string[]> = {
+  futbol: [
+    '⚽ Llevo balón',
+    '🧤 Falta portero',
+    '🔥 Pachanga tranquila',
+    '⚡ Buscamos 1-2 más',
+  ],
+  basket: [
+    '🏀 Llevo balón',
+    '🎯 Partido 3x3',
+    '🔥 Pachanga tranquila',
+    '⚡ Buscamos 1-2 más',
+  ],
+};
 
 function isTimeSlotPassed(slot: string, selectedDate: string): boolean {
   if (selectedDate !== getTodayDateString()) return false;
@@ -72,12 +80,20 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   const [hasBall, setHasBall] = useState<boolean>(false);
 
   useEffect(() => {
-    if (isOpen && defaultTime) {
-      setTargetTime(defaultTime);
+    if (isOpen) {
+      setSport(defaultSport);
+      if (defaultTime) {
+        setTargetTime(defaultTime);
+      }
+      setNotes('');
+      setHasBall(false);
     }
-  }, [isOpen, defaultTime]);
+  }, [isOpen, defaultTime, defaultSport]);
 
   if (!isOpen) return null;
+
+  const isBasket = sport === 'basket';
+  const quickNotes = QUICK_NOTES_BY_SPORT[sport];
 
   const handleQuickNote = (preset: string) => {
     if (preset.includes('balón')) {
@@ -114,9 +130,9 @@ export const JoinModal: React.FC<JoinModalProps> = ({
         <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
           <div>
             <h2 className="text-lg font-black text-white uppercase tracking-tight m-0">
-              Apuntarse a la Pachanga
+              {isBasket ? '🏀 Apuntarse al Basket' : '⚽ Apuntarse al Fútbol'}
             </h2>
-            <p className="text-xs text-[#10b981] font-bold uppercase tracking-wider m-0 mt-0.5">
+            <p className="text-xs text-[var(--accent)] font-bold uppercase tracking-wider m-0 mt-0.5">
               {court.name} ({court.neighborhood})
             </p>
           </div>
@@ -129,40 +145,20 @@ export const JoinModal: React.FC<JoinModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Deporte */}
-          <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-              ¿A qué vas a jugar?
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setSport('futbol')}
-                className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-2 font-bold text-sm transition cursor-pointer ${
-                  sport === 'futbol'
-                    ? 'bg-[#10b981] text-black border-[#10b981] shadow-md'
-                    : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:bg-zinc-800'
-                }`}
-              >
-                <span className="text-lg">⚽</span> Fútbol Sala
-              </button>
-              <button
-                type="button"
-                onClick={() => setSport('basket')}
-                className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-2 font-bold text-sm transition cursor-pointer ${
-                  sport === 'basket'
-                    ? 'bg-[#10b981] text-black border-[#10b981] shadow-md'
-                    : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:bg-zinc-800'
-                }`}
-              >
-                <span className="text-lg">🏀</span> Baloncesto 3x3
-              </button>
-            </div>
+          {/* Deporte activo */}
+          <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[var(--accent)]/12 border border-[var(--accent)]/40">
+            <span className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
+              Modo activo
+            </span>
+            <span className="text-xs font-black text-[var(--accent)] uppercase tracking-wider flex items-center gap-1.5">
+              <span>{isBasket ? '🏀' : '⚽'}</span>
+              <span>{isBasket ? 'Baloncesto 3x3' : 'Fútbol Sala'}</span>
+            </span>
           </div>
 
           {/* Hora prevista */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
               Hora prevista ({selectedDateLabel})
             </label>
             {availableSlots.length === 0 ? (
@@ -183,7 +179,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
                         passed
                           ? 'bg-zinc-950 text-zinc-700 border-zinc-900 cursor-not-allowed line-through'
                           : targetTime === time
-                          ? 'bg-[#10b981] text-black border-[#10b981] shadow-md cursor-pointer'
+                          ? 'bg-[var(--accent)] text-black border-[var(--accent)] shadow-md cursor-pointer'
                           : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700 cursor-pointer'
                       }`}
                     >
@@ -197,7 +193,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
 
           {/* Nick */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
               Tu Nick o Nombre de cancha
             </label>
             <input
@@ -205,19 +201,19 @@ export const JoinModal: React.FC<JoinModalProps> = ({
               required
               value={nick}
               onChange={(e) => setNick(e.target.value)}
-              placeholder="Ej: Mikel_Basket, Iñigo, Dani..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500"
+              placeholder={isBasket ? 'Ej: Mikel_Basket, Iñigo, Dani...' : 'Ej: Iñigo_10, Dani, Mikel...'}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
 
           {/* Foto voluntaria (URL o Emoji) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Camera className="w-3.5 h-3.5 text-emerald-400" />
+              <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
+                <Camera className="w-3.5 h-3.5 text-[var(--accent)]" />
                 Foto de perfil (Voluntaria para dar seriedad)
               </label>
-              <span className="text-[10px] text-slate-400">Opcional</span>
+              <span className="text-[10px] text-zinc-400">Opcional</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -225,18 +221,22 @@ export const JoinModal: React.FC<JoinModalProps> = ({
                 type="text"
                 value={avatarUrl}
                 onChange={(e) => setAvatarUrl(e.target.value)}
-                placeholder="Pega enlace de foto o escribe un emoji (🔥, ⚽, ⚡)"
-                className="flex-1 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
+                placeholder={
+                  isBasket
+                    ? 'Pega enlace de foto o escribe un emoji (🏀, 🔥, ⚡)'
+                    : 'Pega enlace de foto o escribe un emoji (⚽, 🔥, ⚡)'
+                }
+                className="flex-1 px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-[var(--accent)]"
               />
-              <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-lg shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center text-lg shrink-0">
                 {avatarUrl.length <= 4 ? (
-                  avatarUrl || '⚽'
+                  avatarUrl || (isBasket ? '🏀' : '⚽')
                 ) : (
                   <img
                     src={avatarUrl}
                     alt="preview"
                     className="w-full h-full rounded-xl object-cover"
-                    onError={() => setAvatarUrl('⚽')}
+                    onError={() => setAvatarUrl(isBasket ? '🏀' : '⚽')}
                   />
                 )}
               </div>
@@ -245,8 +245,8 @@ export const JoinModal: React.FC<JoinModalProps> = ({
 
           {/* Acompañantes (+amigos) */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#10b981]" />
+            <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[var(--accent)]" />
               ¿Vas con amigos que no tienen la app?
             </label>
             <div className="grid grid-cols-5 gap-1.5">
@@ -257,7 +257,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
                   onClick={() => setExtraFriends(count)}
                   className={`py-2 rounded-xl text-xs font-black border transition cursor-pointer ${
                     extraFriends === count
-                      ? 'bg-[#10b981] text-black border-[#10b981] shadow-md'
+                      ? 'bg-[var(--accent)] text-black border-[var(--accent)] shadow-md'
                       : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
                   }`}
                 >
@@ -269,11 +269,11 @@ export const JoinModal: React.FC<JoinModalProps> = ({
 
           {/* Notas + Mensajes predeterminados */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
               Aviso rápido o comentario
             </label>
             <div className="flex flex-wrap gap-1.5 mb-2">
-              {QUICK_NOTES.map((preset) => {
+              {quickNotes.map((preset) => {
                 const isActive = notes.includes(preset);
                 return (
                   <button
@@ -282,7 +282,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
                     onClick={() => handleQuickNote(preset)}
                     className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                       isActive
-                        ? 'bg-[#10b981]/20 border-[#10b981] text-[#10b981]'
+                        ? 'bg-[var(--accent)]/20 border-[var(--accent)] text-[var(--accent)]'
                         : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700'
                     }`}
                   >
@@ -295,17 +295,21 @@ export const JoinModal: React.FC<JoinModalProps> = ({
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Ej: Llevo balón / Somos 3 / ¿Alguien para 3x3?"
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
+              placeholder={
+                isBasket
+                  ? 'Ej: Llevo balón / Somos 3 / ¿Alguien para 3x3 o 21?'
+                  : 'Ej: Llevo balón / Falta portero / Somos 4 para 5v5'
+              }
+              className="w-full px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
 
           {/* Info de compromiso */}
-          <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/20 text-[11px] text-emerald-300 space-y-1">
+          <div className="p-3 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/25 text-[11px] text-[var(--accent-bright)] space-y-1">
             <p className="font-bold flex items-center gap-1">
               ⚡ Estado inicial: Comprometido a ir
             </p>
-            <p className="text-slate-400">
+            <p className="text-zinc-400">
               Al llegar a la pista, pulsa "Confirmar en el lugar". El GPS validará tu asistencia y te sumará hasta +10 puntos de fiabilidad.
             </p>
           </div>
@@ -315,13 +319,13 @@ export const JoinModal: React.FC<JoinModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition cursor-pointer"
+              className="w-1/3 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-xs transition cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[#10b981] to-emerald-600 hover:brightness-110 text-black font-black uppercase tracking-wider text-xs shadow-xl transition cursor-pointer active:scale-95"
+              className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black font-black uppercase tracking-wider text-xs shadow-xl transition cursor-pointer active:scale-95"
             >
               Confirmar mi compromiso
             </button>

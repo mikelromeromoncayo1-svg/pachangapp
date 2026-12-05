@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import type { ChatMessage, PlayerRecord, UserProfile } from '../types';
+import type { ChatMessage, PlayerRecord, SportType, UserProfile } from '../types';
 import { cleanChatMessage, getTodayDateString } from '../utils/storage';
 import { Send, AlertCircle, ShieldCheck, Flag, X } from 'lucide-react';
 
 interface CourtChatProps {
   courtId: string;
   courtName: string;
+  sportMode: SportType;
   user: UserProfile;
   messages: ChatMessage[];
   courtPlayers?: PlayerRecord[];
@@ -14,16 +15,27 @@ interface CourtChatProps {
   onClose?: () => void;
 }
 
-const QUICK_CHIPS = [
-  '¡Llevo balón! ⚽🏀',
-  '¿Quién más se apunta? 👥',
-  '¡Por favor, puntualidad! ⏱️',
-  '¡Ya estoy en la pista! 📍',
-];
+const QUICK_CHIPS_BY_SPORT: Record<SportType, string[]> = {
+  futbol: [
+    '¡Llevo balón! ⚽',
+    '¿Falta portero? 🧤',
+    '¿Quién más se apunta? 👥',
+    '¡Ya estoy en la pista! 📍',
+    '¡Por favor, puntualidad! ⏱️',
+  ],
+  basket: [
+    '¡Llevo balón! 🏀',
+    '¿Hacemos un 3x3? 🎯',
+    '¿Quién más se apunta? 👥',
+    '¡Ya estoy en la pista! 📍',
+    '¡Por favor, puntualidad! ⏱️',
+  ],
+};
 
 export const CourtChat: React.FC<CourtChatProps> = ({
   courtId,
   courtName,
+  sportMode,
   user,
   messages,
   courtPlayers = [],
@@ -31,6 +43,8 @@ export const CourtChat: React.FC<CourtChatProps> = ({
   onReportUser,
   onClose,
 }) => {
+  const quickChips = QUICK_CHIPS_BY_SPORT[sportMode];
+  const isBasket = sportMode === 'basket';
   const [inputText, setInputText] = useState('');
   const [warning, setWarning] = useState<string | null>(null);
   const [reportedMsgIds, setReportedMsgIds] = useState<string[]>(() => {
@@ -46,8 +60,15 @@ export const CourtChat: React.FC<CourtChatProps> = ({
   const lastSendTimeRef = useRef<number>(0);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
-  // Filtrar mensajes de esta cancha
-  const courtMessages = messages.filter((m) => m.courtId === courtId);
+  // Filtrar mensajes de esta cancha y deporte activo
+  const courtMessages = messages.filter((m) => {
+    if (m.courtId !== courtId) return false;
+    if (m.sport) return m.sport === sportMode;
+    // Compatibilidad con mensajes antiguos sin campo sport
+    if (m.text.startsWith('🏀')) return sportMode === 'basket';
+    if (m.text.startsWith('⚽')) return sportMode === 'futbol';
+    return true;
+  });
 
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -78,6 +99,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
     const newMessage: ChatMessage = {
       id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
       courtId,
+      sport: sportMode,
       senderId: user.id,
       senderNick: user.nick,
       senderAvatar: user.avatarUrl,
@@ -103,18 +125,20 @@ export const CourtChat: React.FC<CourtChatProps> = ({
         <div>
           <div className="flex items-center gap-1.5">
             <h3 className="text-xs font-black uppercase tracking-wider text-white m-0">
-              Chat de Cancha // {courtName.replace('Pistas de ', '').replace('Canchas de ', '')}
+              {isBasket ? '🏀' : '⚽'} Chat // {courtName.replace('Pistas de ', '').replace('Canchas de ', '')}
             </h3>
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
           </div>
           <p className="text-[10px] text-zinc-400 font-medium m-0 mt-0.5">
-            Coordina partidillos, balones y llegadas
+            {isBasket
+              ? 'Coordina 3x3, balones de basket y llegadas'
+              : 'Coordina pachangas de fútbol, balones y llegadas'}
           </p>
         </div>
 
         <div className="flex items-center gap-1.5">
           <div className="flex items-center gap-1 text-[10px] font-bold text-zinc-400 px-2 py-1 rounded-lg bg-zinc-800/80 border border-zinc-700">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#10b981]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span className="hidden sm:inline">Filtro anti-spam</span>
           </div>
           {onClose && (
@@ -152,7 +176,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
 
             // Buscar si quien escribe tiene un partido apuntado en esta cancha para mostrar su hora
             const senderCommitment = courtPlayers
-              .filter((p) => p.courtId === courtId && p.nick === msg.senderNick)
+              .filter((p) => p.courtId === courtId && p.sport === sportMode && p.nick === msg.senderNick)
               .sort((a, b) => `${a.targetDate} ${a.targetTime}`.localeCompare(`${b.targetDate} ${b.targetTime}`))[0];
 
             const commitmentBadge = senderCommitment
@@ -179,7 +203,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                       return liveAvatar && liveAvatar.length > 4 ? (
                         <img src={liveAvatar} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        liveAvatar || '⚽'
+                        liveAvatar || (isBasket ? '🏀' : '⚽')
                       );
                     })()}
                   </div>
@@ -188,18 +212,18 @@ export const CourtChat: React.FC<CourtChatProps> = ({
                 <div
                   className={`max-w-[80%] rounded-2xl px-3 py-2 text-xs shadow-md ${
                     isMe
-                      ? 'bg-[#10b981] text-black font-semibold rounded-br-none'
+                      ? 'bg-[var(--accent)] text-black font-semibold rounded-br-none'
                       : 'bg-zinc-800 text-zinc-100 rounded-bl-none border border-zinc-700'
                   }`}
                 >
                   {!isMe ? (
                     <div className="flex items-center justify-between gap-2 mb-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11px] font-black text-[#10b981]">
+                        <span className="text-[11px] font-black text-[var(--accent)]">
                           {msg.senderNick}
                         </span>
                         {commitmentBadge && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
                             {commitmentBadge}
                           </span>
                         )}
@@ -264,7 +288,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
 
       {/* Botones de mensajes rápidos */}
       <div className="px-3 py-1.5 bg-zinc-950/60 border-t border-zinc-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        {QUICK_CHIPS.map((chip) => (
+        {quickChips.map((chip) => (
           <button
             key={chip}
             type="button"
@@ -283,13 +307,17 @@ export const CourtChat: React.FC<CourtChatProps> = ({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Escribe un mensaje para la cancha..."
-          className="flex-1 px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-[#10b981]"
+          placeholder={
+            isBasket
+              ? 'Escribe un mensaje para la pachanga de basket...'
+              : 'Escribe un mensaje para la pachanga de fútbol...'
+          }
+          className="flex-1 px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-[var(--accent)]"
         />
         <button
           type="button"
           onClick={() => handleSend()}
-          className="p-2 rounded-xl bg-[#10b981] hover:bg-[#34d399] text-black transition cursor-pointer active:scale-95 shrink-0"
+          className="p-2 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black transition cursor-pointer active:scale-95 shrink-0"
         >
           <Send className="w-4 h-4 stroke-[2.5]" />
         </button>

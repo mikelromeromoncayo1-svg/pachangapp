@@ -32,7 +32,7 @@ export const ReplaceModal: React.FC<ReplaceModalProps> = ({
             <h2 className="text-base font-black text-white uppercase tracking-tight m-0">
               Cambiar de cancha
             </h2>
-            <p className="text-xs text-[#10b981] font-bold uppercase tracking-wider m-0">
+            <p className="text-xs text-[var(--accent)] font-bold uppercase tracking-wider m-0">
               1 solo compromiso activo por día
             </p>
           </div>
@@ -59,20 +59,20 @@ export const ReplaceModal: React.FC<ReplaceModalProps> = ({
             </div>
 
             <div className="flex items-center justify-center text-zinc-500 py-0.5">
-              <ArrowRight className="w-4 h-4 text-[#10b981]" />
+              <ArrowRight className="w-4 h-4 text-[var(--accent)]" />
             </div>
 
             <div className="flex items-center justify-between text-white font-black">
-              <span className="text-[#10b981]">Nuevo destino:</span>
-              <span className="text-sm text-[#10b981]">
+              <span className="text-[var(--accent)]">Nuevo destino:</span>
+              <span className="text-sm text-[var(--accent)]">
                 {newCourt.name} ({newTime})
               </span>
             </div>
           </div>
 
           {/* Aviso 0 puntos */}
-          <div className="p-3 rounded-xl bg-[#10b981]/10 border border-[#10b981]/20 text-[11px] text-zinc-300 flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-[#10b981] shrink-0 mt-0.5" />
+          <div className="p-3 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[11px] text-zinc-300 flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
             <span>
               <strong>¡Tranquilo! No pierdes puntos de fiabilidad (0 pts).</strong> Al sustituir un compromiso por otro se entiende que sigues con ganas de jugar en otra cancha.
             </span>
@@ -94,7 +94,7 @@ export const ReplaceModal: React.FC<ReplaceModalProps> = ({
               onConfirmReplace();
               onClose();
             }}
-            className="w-2/3 py-2.5 rounded-xl bg-[#10b981] hover:bg-[#34d399] text-black text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-lg active:scale-95"
+            className="w-2/3 py-2.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-lg active:scale-95"
           >
             Sí, moverme a esta cancha
           </button>
