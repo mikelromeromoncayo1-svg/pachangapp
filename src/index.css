@@ -505,6 +505,82 @@ html.light .neon-headlight {
   animation: rondoBallLoop 4.2s ease-in-out infinite;
 }
 
+/* Movimiento articulado de brazos y piernas para los muñequitos */
+@keyframes legSwingL {
+  0%, 100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes legSwingR {
+  0%, 100% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes armSwingL {
+  0%, 100% {
+    transform: rotate(14deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes armSwingR {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes doubtArm {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+.limb-leg-l {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: legSwingL 0.85s ease-in-out infinite;
+}
+
+.limb-leg-r {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: legSwingR 0.85s ease-in-out infinite;
+}
+
+.limb-arm-l {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: armSwingL 0.95s ease-in-out infinite;
+}
+
+.limb-arm-r {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: armSwingR 0.95s ease-in-out infinite;
+}
+
+.limb-doubt-arm {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: doubtArm 2.2s ease-in-out infinite;
+}
+
 /* Velo translúcido del fondo del chat en Modo Día */
 html.light .chat-backdrop-veil {
   background: linear-gradient(

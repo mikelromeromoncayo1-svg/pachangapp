@@ -11,10 +11,32 @@ interface CourtChatBackdropProps {
 
 type SkyPhase = 'dawn' | 'day' | 'sunset' | 'night';
 
-function getSkyPhase(hour: number): SkyPhase {
-  if (hour >= 6 && hour < 9) return 'dawn';
-  if (hour >= 9 && hour < 17) return 'day';
-  if (hour >= 17 && hour < 21) return 'sunset';
+/**
+ * Calcula la fase del cielo real para Pamplona según el mes del año y la hora decimal
+ * (en invierno anochece sobre las 18:30, en entretiempo ~20:00 y en verano ~21:30).
+ */
+function getSkyPhase(date: Date): SkyPhase {
+  const month = date.getMonth(); // 0 = ene .. 11 = dic
+  const h = date.getHours() + date.getMinutes() / 60;
+
+  // Verano (mayo - agosto)
+  if (month >= 4 && month <= 7) {
+    if (h >= 6 && h < 8) return 'dawn';
+    if (h >= 8 && h < 20) return 'day';
+    if (h >= 20 && h < 21.5) return 'sunset';
+    return 'night';
+  }
+  // Invierno (noviembre - febrero)
+  if (month >= 10 || month <= 1) {
+    if (h >= 7.5 && h < 9) return 'dawn';
+    if (h >= 9 && h < 17) return 'day';
+    if (h >= 17 && h < 18.5) return 'sunset';
+    return 'night';
+  }
+  // Primavera / Otoño (marzo-abril, septiembre-octubre)
+  if (h >= 7 && h < 8.5) return 'dawn';
+  if (h >= 8.5 && h < 18.5) return 'day';
+  if (h >= 18.5 && h < 20) return 'sunset';
   return 'night';
 }
 
@@ -36,18 +58,17 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
   crowdCount,
 }) => {
   const uid = useId().replace(/:/g, '');
-  const [hour, setHour] = useState<number>(() => new Date().getHours());
+  const [nowDate, setNowDate] = useState<Date>(() => new Date());
 
   // Comprobar cambio de hora en vivo cada minuto para animar transiciones si alguien mira en ese momento
   useEffect(() => {
     const timer = window.setInterval(() => {
-      const nextHour = new Date().getHours();
-      setHour((prev) => (prev !== nextHour ? nextHour : prev));
+      setNowDate(new Date());
     }, 60_000);
     return () => window.clearInterval(timer);
   }, []);
 
-  const phase = getSkyPhase(hour);
+  const phase = getSkyPhase(nowDate);
 
   const isRainy = Boolean(
     weather &&
@@ -412,31 +433,41 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
           <g>
             {crowdCount === 0 ? (
               /* 0 apuntados: personita en la línea de banda con el balón dudando si entrar */
-              <g transform="translate(132, 248)">
+              <g transform="translate(142, 266)">
                 <g className="animate-sideline-hesitate">
                   <ellipse cx="0" cy="24" rx="10" ry="2.8" fill="rgba(0,0,0,0.45)" />
                   {/* Balón junto a su pie en la línea de banda */}
                   <circle
-                    cx="11"
+                    cx="12"
                     cy="21"
                     r="4"
                     fill={isBasket ? '#f97316' : '#f8fafc'}
                     stroke="#090b0e"
                     strokeWidth="1"
                   />
-                  {/* Personita mirando hacia el campo */}
+                  {/* Personita mirando hacia el campo con brazos y piernas animados */}
                   <circle cx="0" cy="-6" r="5.4" fill="#f8fafc" stroke="#0f172a" strokeWidth="1.2" />
                   <line x1="0" y1="0" x2="0" y2="14" stroke="#f8fafc" strokeWidth="2.4" strokeLinecap="round" />
-                  <path d="M0 4 L8 1 L11 -3" fill="none" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="-6" y2="11" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                  <path
+                    d="M0 4 L8 1 L11 -3"
+                    fill="none"
+                    stroke="#f8fafc"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="limb-doubt-arm"
+                  />
+                  <line x1="0" y1="4" x2="-6" y2="11" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" className="limb-arm-l" />
                   <line x1="0" y1="14" x2="-4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
-                  <line x1="0" y1="14" x2="4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
+                  <line x1="0" y1="14" x2="5" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" className="limb-leg-r" style={{ animationDuration: '2.2s' }} />
                   <text
-                    x="0"
-                    y="-17"
+                    x="13"
+                    y="-10"
                     textAnchor="middle"
                     fill={accentHex}
-                    fontSize="16"
+                    stroke="#090b0e"
+                    strokeWidth="0.8"
+                    paintOrder="stroke"
+                    fontSize="17"
                     fontWeight="900"
                     className="animate-wonder-float"
                   >
@@ -451,10 +482,10 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                   <ellipse cx="0" cy="19" rx="8" ry="2.4" fill="rgba(0,0,0,0.45)" />
                   <circle cx="0" cy="-6" r="5" fill={accentHex} stroke="#090b0e" strokeWidth="1.1" />
                   <line x1="0" y1="-1" x2="0" y2="11" stroke={accentHex} strokeWidth="2.3" strokeLinecap="round" />
-                  <line x1="0" y1="3" x2="7" y2="6" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
-                  <line x1="0" y1="3" x2="-5" y2="8" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
-                  <line x1="0" y1="11" x2="-4" y2="18" stroke={accentHex} strokeWidth="2.1" strokeLinecap="round" />
-                  <line x1="0" y1="11" x2="5" y2="18" stroke={accentHex} strokeWidth="2.1" strokeLinecap="round" />
+                  <line x1="0" y1="3" x2="7" y2="7" stroke={accentHex} strokeWidth="2" strokeLinecap="round" className="limb-arm-r" />
+                  <line x1="0" y1="3" x2="-6" y2="8" stroke={accentHex} strokeWidth="2" strokeLinecap="round" className="limb-arm-l" />
+                  <line x1="0" y1="11" x2="-4" y2="18" stroke={accentHex} strokeWidth="2.1" strokeLinecap="round" className="limb-leg-l" />
+                  <line x1="0" y1="11" x2="5" y2="18" stroke={accentHex} strokeWidth="2.1" strokeLinecap="round" className="limb-leg-r" />
                 </g>
                 {/* Balón animado: toques/botes -> disparo/tiro -> vuelve */}
                 <g transform="translate(12, 16)">
@@ -478,10 +509,10 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                     <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="rgba(0,0,0,0.45)" />
                     <circle cx="0" cy="-6" r="5" fill="#f8fafc" stroke="#090b0e" strokeWidth="1" />
                     <line x1="0" y1="-1" x2="0" y2="10" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
-                    <line x1="0" y1="2" x2="6" y2="5" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" />
-                    <line x1="0" y1="2" x2="-4" y2="8" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" />
-                    <line x1="0" y1="10" x2="-3.5" y2="17" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
-                    <line x1="0" y1="10" x2="4" y2="17" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                    <line x1="0" y1="2" x2="6" y2="6" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" className="limb-arm-r" />
+                    <line x1="0" y1="2" x2="-5" y2="8" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" className="limb-arm-l" />
+                    <line x1="0" y1="10" x2="-3.5" y2="17" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" className="limb-leg-l" style={{ animationDuration: '1.2s' }} />
+                    <line x1="0" y1="10" x2="4" y2="17" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" className="limb-leg-r" style={{ animationDuration: '1.2s' }} />
                   </g>
                 </g>
 
@@ -491,10 +522,10 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                     <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="rgba(0,0,0,0.45)" />
                     <circle cx="0" cy="-6" r="5" fill={accentHex} stroke="#090b0e" strokeWidth="1" />
                     <line x1="0" y1="-1" x2="0" y2="10" stroke={accentHex} strokeWidth="2.2" strokeLinecap="round" />
-                    <line x1="0" y1="2" x2="-6" y2="5" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" />
-                    <line x1="0" y1="2" x2="4" y2="8" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" />
-                    <line x1="0" y1="10" x2="-4" y2="17" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
-                    <line x1="0" y1="10" x2="3.5" y2="17" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
+                    <line x1="0" y1="2" x2="-6" y2="6" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" className="limb-arm-l" style={{ animationDelay: '0.4s' }} />
+                    <line x1="0" y1="2" x2="5" y2="8" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" className="limb-arm-r" style={{ animationDelay: '0.4s' }} />
+                    <line x1="0" y1="10" x2="-4" y2="17" stroke={accentHex} strokeWidth="2" strokeLinecap="round" className="limb-leg-l" style={{ animationDuration: '1.2s', animationDelay: '0.5s' }} />
+                    <line x1="0" y1="10" x2="3.5" y2="17" stroke={accentHex} strokeWidth="2" strokeLinecap="round" className="limb-leg-r" style={{ animationDuration: '1.2s', animationDelay: '0.5s' }} />
                   </g>
                 </g>
 
@@ -549,6 +580,8 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                         stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
                         strokeWidth="1.8"
                         strokeLinecap="round"
+                        className="limb-arm-r"
+                        style={{ animationDelay: pos.delay }}
                       />
                       <line
                         x1="0"
@@ -558,6 +591,8 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                         stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
                         strokeWidth="1.8"
                         strokeLinecap="round"
+                        className="limb-arm-l"
+                        style={{ animationDelay: pos.delay }}
                       />
                       <line
                         x1="0"
@@ -567,6 +602,8 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                         stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
                         strokeWidth="2"
                         strokeLinecap="round"
+                        className="limb-leg-l"
+                        style={{ animationDelay: pos.delay, animationDuration: '1.1s' }}
                       />
                       <line
                         x1="0"
@@ -576,6 +613,8 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                         stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
                         strokeWidth="2"
                         strokeLinecap="round"
+                        className="limb-leg-r"
+                        style={{ animationDelay: pos.delay, animationDuration: '1.1s' }}
                       />
                     </g>
                   </g>

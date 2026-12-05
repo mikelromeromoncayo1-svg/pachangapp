@@ -1086,7 +1086,7 @@ export function App() {
                       }
                       setActiveTab('commitments');
                     }}
-                    className="group relative w-full text-left border-t border-zinc-800/80 overflow-hidden min-h-[192px] flex flex-col justify-between p-3.5 cursor-pointer"
+                    className="group relative w-full text-left border-t border-zinc-800/80 overflow-hidden min-h-[244px] flex flex-col justify-between p-3.5 cursor-pointer"
                   >
                     {/* Fondo vivo con montañas, focos públicos y corro creciendo según apuntados */}
                     <CourtChatBackdrop
@@ -1157,8 +1157,8 @@ export function App() {
                       </div>
                     </div>
 
-                    {/* Espacio inferior libre para dejar lucir la pista, los focos y las personitas animadas */}
-                    <div className="relative z-10 h-16 flex items-end justify-end">
+                    {/* Espacio inferior amplio para dejar lucir la pista, los focos, el "?" y los muñequitos sin taparlos */}
+                    <div className="relative z-10 h-28 flex items-end justify-end">
                       {totalSigned > 8 && (
                         <span className="px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-black text-[var(--accent)] border border-[var(--accent)]/40">
                           +{totalSigned - 8} más en pista
