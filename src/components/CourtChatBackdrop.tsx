@@ -445,20 +445,26 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                     stroke="#090b0e"
                     strokeWidth="1"
                   />
-                  {/* Personita mirando hacia el campo con brazos y piernas animados */}
+                  {/* Cabeza y tronco */}
                   <circle cx="0" cy="-6" r="5.4" fill="#f8fafc" stroke="#0f172a" strokeWidth="1.2" />
                   <line x1="0" y1="0" x2="0" y2="14" stroke="#f8fafc" strokeWidth="2.4" strokeLinecap="round" />
-                  <path
-                    d="M0 4 L8 1 L11 -3"
-                    fill="none"
-                    stroke="#f8fafc"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    className="limb-doubt-arm"
-                  />
-                  <line x1="0" y1="4" x2="-6" y2="11" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" className="limb-arm-l" />
+                  {/* Brazo derecho pivotando desde el hombro en gesto de duda */}
+                  <g transform="translate(0, 4)">
+                    <path
+                      d="M0 0 L8 -3 L11 -7"
+                      fill="none"
+                      stroke="#f8fafc"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className="limb-doubt-arm"
+                    />
+                  </g>
+                  <line x1="0" y1="4" x2="-6" y2="11" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                  {/* Piernas (pie delantero tantea el balón) */}
                   <line x1="0" y1="14" x2="-4" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
-                  <line x1="0" y1="14" x2="5" y2="23" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" className="limb-leg-r" style={{ animationDuration: '2.2s' }} />
+                  <g transform="translate(0, 14)">
+                    <line x1="0" y1="0" x2="5" y2="9" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" className="limb-doubt-arm" />
+                  </g>
                   <text
                     x="13"
                     y="-10"
@@ -476,16 +482,58 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                 </g>
               </g>
             ) : crowdCount === 1 ? (
-              /* 1 apuntado: da toques/botes, tira a portería/canasta y recoge el balón en bucle */
+              /* 1 apuntado: toques/botes, chute/tiro y correr a recoger el balón 100% sincronizado */
               <g transform="translate(206, 272)">
                 <g className="animate-solo-player">
                   <ellipse cx="0" cy="19" rx="8" ry="2.4" fill="rgba(0,0,0,0.45)" />
                   <circle cx="0" cy="-6" r="5" fill={accentHex} stroke="#090b0e" strokeWidth="1.1" />
                   <line x1="0" y1="-1" x2="0" y2="11" stroke={accentHex} strokeWidth="2.3" strokeLinecap="round" />
-                  <line x1="0" y1="3" x2="7" y2="7" stroke={accentHex} strokeWidth="2" strokeLinecap="round" className="limb-arm-r" />
-                  <line x1="0" y1="3" x2="-6" y2="8" stroke={accentHex} strokeWidth="2" strokeLinecap="round" className="limb-arm-l" />
-                  <line x1="0" y1="11" x2="-4" y2="18" stroke={accentHex} strokeWidth="2.1" strokeLinecap="round" className="limb-leg-l" />
-                  <line x1="0" y1="11" x2="5" y2="18" stroke={accentHex} strokeWidth="2.1" strokeLinecap="round" className="limb-leg-r" />
+                  {/* Brazos pivotando desde el hombro (0, 3) */}
+                  <g transform="translate(0, 3)">
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="7"
+                      y2="5"
+                      stroke={accentHex}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className={isBasket ? 'solo-bask-arm-r' : 'solo-fut-arm-r'}
+                    />
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="-6"
+                      y2="5"
+                      stroke={accentHex}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className={isBasket ? 'solo-bask-arm-l' : 'solo-fut-arm-l'}
+                    />
+                  </g>
+                  {/* Piernas pivotando desde la cadera (0, 11) */}
+                  <g transform="translate(0, 11)">
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="-3.5"
+                      y2="7.5"
+                      stroke={accentHex}
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      className="solo-fut-leg-l"
+                    />
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="4"
+                      y2="7.5"
+                      stroke={accentHex}
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      className="solo-fut-leg-r"
+                    />
+                  </g>
                 </g>
                 {/* Balón animado: toques/botes -> disparo/tiro -> vuelve */}
                 <g transform="translate(12, 16)">
@@ -501,31 +549,71 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                 </g>
               </g>
             ) : crowdCount === 2 ? (
-              /* 2 apuntados: se pasan el balón frente a frente */
+              /* 2 apuntados: se pasan el balón frente a frente sincronizados con cada pase */
               <g>
                 {/* Jugador izquierda */}
                 <g transform="translate(148, 276)">
-                  <g className="animate-corro-bob" style={{ animationDelay: '0s' }}>
-                    <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="rgba(0,0,0,0.45)" />
-                    <circle cx="0" cy="-6" r="5" fill="#f8fafc" stroke="#090b0e" strokeWidth="1" />
-                    <line x1="0" y1="-1" x2="0" y2="10" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
-                    <line x1="0" y1="2" x2="6" y2="6" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" className="limb-arm-r" />
-                    <line x1="0" y1="2" x2="-5" y2="8" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" className="limb-arm-l" />
-                    <line x1="0" y1="10" x2="-3.5" y2="17" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" className="limb-leg-l" style={{ animationDuration: '1.2s' }} />
-                    <line x1="0" y1="10" x2="4" y2="17" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" className="limb-leg-r" style={{ animationDuration: '1.2s' }} />
+                  <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="rgba(0,0,0,0.45)" />
+                  <circle cx="0" cy="-6" r="5" fill="#f8fafc" stroke="#090b0e" strokeWidth="1" />
+                  <line x1="0" y1="-1" x2="0" y2="10" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" />
+                  <g transform="translate(0, 2)">
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="6"
+                      y2="4"
+                      stroke="#f8fafc"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      className={isBasket ? 'pass-throw-l' : ''}
+                    />
+                    <line x1="0" y1="0" x2="-5" y2="6" stroke="#f8fafc" strokeWidth="1.9" strokeLinecap="round" />
+                  </g>
+                  <g transform="translate(0, 10)">
+                    <line x1="0" y1="0" x2="-3.5" y2="7" stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="4"
+                      y2="7"
+                      stroke="#f8fafc"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className={!isBasket ? 'pass-kick-l' : ''}
+                    />
                   </g>
                 </g>
 
                 {/* Jugador derecha */}
                 <g transform="translate(252, 276)">
-                  <g className="animate-corro-bob" style={{ animationDelay: '0.45s' }}>
-                    <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="rgba(0,0,0,0.45)" />
-                    <circle cx="0" cy="-6" r="5" fill={accentHex} stroke="#090b0e" strokeWidth="1" />
-                    <line x1="0" y1="-1" x2="0" y2="10" stroke={accentHex} strokeWidth="2.2" strokeLinecap="round" />
-                    <line x1="0" y1="2" x2="-6" y2="6" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" className="limb-arm-l" style={{ animationDelay: '0.4s' }} />
-                    <line x1="0" y1="2" x2="5" y2="8" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" className="limb-arm-r" style={{ animationDelay: '0.4s' }} />
-                    <line x1="0" y1="10" x2="-4" y2="17" stroke={accentHex} strokeWidth="2" strokeLinecap="round" className="limb-leg-l" style={{ animationDuration: '1.2s', animationDelay: '0.5s' }} />
-                    <line x1="0" y1="10" x2="3.5" y2="17" stroke={accentHex} strokeWidth="2" strokeLinecap="round" className="limb-leg-r" style={{ animationDuration: '1.2s', animationDelay: '0.5s' }} />
+                  <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="rgba(0,0,0,0.45)" />
+                  <circle cx="0" cy="-6" r="5" fill={accentHex} stroke="#090b0e" strokeWidth="1" />
+                  <line x1="0" y1="-1" x2="0" y2="10" stroke={accentHex} strokeWidth="2.2" strokeLinecap="round" />
+                  <g transform="translate(0, 2)">
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="-6"
+                      y2="4"
+                      stroke={accentHex}
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      className={isBasket ? 'pass-throw-r' : ''}
+                    />
+                    <line x1="0" y1="0" x2="5" y2="6" stroke={accentHex} strokeWidth="1.9" strokeLinecap="round" />
+                  </g>
+                  <g transform="translate(0, 10)">
+                    <line
+                      x1="0"
+                      y1="0"
+                      x2="-4"
+                      y2="7"
+                      stroke={accentHex}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className={!isBasket ? 'pass-kick-r' : ''}
+                    />
+                    <line x1="0" y1="0" x2="3.5" y2="7" stroke={accentHex} strokeWidth="2" strokeLinecap="round" />
                   </g>
                 </g>
 
@@ -572,50 +660,50 @@ export const CourtChatBackdrop: React.FC<CourtChatBackdropProps> = ({
                         strokeWidth="2.2"
                         strokeLinecap="round"
                       />
-                      <line
-                        x1="0"
-                        y1="2"
-                        x2={pos.flip ? -6 : 6}
-                        y2="5"
-                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        className="limb-arm-r"
-                        style={{ animationDelay: pos.delay }}
-                      />
-                      <line
-                        x1="0"
-                        y1="2"
-                        x2={pos.flip ? 4 : -4}
-                        y2="8"
-                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        className="limb-arm-l"
-                        style={{ animationDelay: pos.delay }}
-                      />
-                      <line
-                        x1="0"
-                        y1="10"
-                        x2="-3.5"
-                        y2="17"
-                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        className="limb-leg-l"
-                        style={{ animationDelay: pos.delay, animationDuration: '1.1s' }}
-                      />
-                      <line
-                        x1="0"
-                        y1="10"
-                        x2="3.5"
-                        y2="17"
-                        stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        className="limb-leg-r"
-                        style={{ animationDelay: pos.delay, animationDuration: '1.1s' }}
-                      />
+                      <g transform="translate(0, 2)">
+                        <line
+                          x1="0"
+                          y1="0"
+                          x2={pos.flip ? -6 : 6}
+                          y2="3.5"
+                          stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          className={isBasket ? 'rondo-kick' : ''}
+                          style={{ animationDelay: `${idx * 0.65}s` }}
+                        />
+                        <line
+                          x1="0"
+                          y1="0"
+                          x2={pos.flip ? 4 : -4}
+                          y2="6"
+                          stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                        />
+                      </g>
+                      <g transform="translate(0, 10)">
+                        <line
+                          x1="0"
+                          y1="0"
+                          x2="-3.5"
+                          y2="7"
+                          stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                        />
+                        <line
+                          x1="0"
+                          y1="0"
+                          x2="3.5"
+                          y2="7"
+                          stroke={idx % 2 === 0 ? '#f8fafc' : accentHex}
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          className={!isBasket ? 'rondo-kick' : ''}
+                          style={{ animationDelay: `${idx * 0.65}s` }}
+                        />
+                      </g>
                     </g>
                   </g>
                 ))}

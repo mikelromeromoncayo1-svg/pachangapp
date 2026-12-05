@@ -505,81 +505,156 @@ html.light .neon-headlight {
   animation: rondoBallLoop 4.2s ease-in-out infinite;
 }
 
-/* Movimiento articulado de brazos y piernas para los muñequitos */
-@keyframes legSwingL {
+/* Movimiento articulado SINCRONIZADO con toques, chute, carrera y pases */
+@keyframes doubtArm {
   0%, 100% {
-    transform: rotate(-14deg);
+    transform: rotate(-6deg);
   }
   50% {
     transform: rotate(18deg);
   }
 }
 
-@keyframes legSwingR {
-  0%, 100% {
-    transform: rotate(16deg);
-  }
-  50% {
-    transform: rotate(-16deg);
-  }
+/* 1 apuntado FÚTBOL (6.8s): 0-40% toques | 42-54% chute fuerte | 58-78% corre a por balón | 80-84% recoge | 85-100% vuelve */
+@keyframes soloFutLegR {
+  0%, 100% { transform: rotate(0deg); }
+  5% { transform: rotate(-28deg); }
+  12% { transform: rotate(4deg); }
+  21% { transform: rotate(-30deg); }
+  28% { transform: rotate(4deg); }
+  37% { transform: rotate(-26deg); }
+  42% { transform: rotate(36deg); }   /* carga el chute atrás */
+  48% { transform: rotate(-52deg); }  /* chute fuerte hacia la portería */
+  56% { transform: rotate(6deg); }
+  62% { transform: rotate(-28deg); }  /* zancadas corriendo */
+  67% { transform: rotate(24deg); }
+  72% { transform: rotate(-28deg); }
+  77% { transform: rotate(20deg); }
+  82% { transform: rotate(0deg); }    /* para a recoger */
+  88% { transform: rotate(-26deg); }  /* zancadas volviendo */
+  93% { transform: rotate(24deg); }
+  97% { transform: rotate(-16deg); }
 }
 
-@keyframes armSwingL {
-  0%, 100% {
-    transform: rotate(14deg);
-  }
-  50% {
-    transform: rotate(-18deg);
-  }
+@keyframes soloFutLegL {
+  0%, 56%, 82%, 100% { transform: rotate(0deg); } /* pierna de apoyo firme durante toques y chute */
+  62% { transform: rotate(24deg); }
+  67% { transform: rotate(-26deg); }
+  72% { transform: rotate(24deg); }
+  77% { transform: rotate(-22deg); }
+  88% { transform: rotate(24deg); }
+  93% { transform: rotate(-24deg); }
+  97% { transform: rotate(14deg); }
 }
 
-@keyframes armSwingR {
-  0%, 100% {
-    transform: rotate(-16deg);
-  }
-  50% {
-    transform: rotate(16deg);
-  }
+@keyframes soloFutArmR {
+  0%, 40%, 100% { transform: rotate(-12deg); }
+  43% { transform: rotate(-38deg); }  /* equilibrio al cargar chute */
+  49% { transform: rotate(34deg); }   /* impulso del chute */
+  62% { transform: rotate(26deg); }   /* braceo corriendo */
+  67% { transform: rotate(-24deg); }
+  72% { transform: rotate(26deg); }
+  77% { transform: rotate(-20deg); }
+  82% { transform: rotate(28deg); }   /* se agacha a coger balón */
+  88% { transform: rotate(22deg); }
+  93% { transform: rotate(-22deg); }
 }
 
-@keyframes doubtArm {
-  0%, 100% {
-    transform: rotate(-8deg);
-  }
-  50% {
-    transform: rotate(16deg);
-  }
+@keyframes soloFutArmL {
+  0%, 40%, 100% { transform: rotate(14deg); }
+  43% { transform: rotate(36deg); }
+  49% { transform: rotate(-32deg); }
+  62% { transform: rotate(-24deg); }
+  67% { transform: rotate(24deg); }
+  72% { transform: rotate(-24deg); }
+  77% { transform: rotate(20deg); }
+  82% { transform: rotate(-10deg); }
+  88% { transform: rotate(-22deg); }
+  93% { transform: rotate(22deg); }
 }
 
-.limb-leg-l {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: legSwingL 0.85s ease-in-out infinite;
+/* 1 apuntado BASKET (6.8s): 0-40% botes | 42-54% tiro a canasta | 58-78% corre a rebote | 80-84% coge | 85-100% vuelve */
+@keyframes soloBaskArmR {
+  0%, 100% { transform: rotate(-18deg); }
+  7% { transform: rotate(22deg); }    /* bote 1 */
+  15% { transform: rotate(-18deg); }
+  23% { transform: rotate(22deg); }   /* bote 2 */
+  31% { transform: rotate(-18deg); }
+  38% { transform: rotate(16deg); }   /* bote 3 */
+  45% { transform: rotate(-118deg); } /* brazos arriba tirando a canasta */
+  54% { transform: rotate(-105deg); } /* muñeca arriba tras tiro */
+  62% { transform: rotate(24deg); }   /* corre al rebote */
+  67% { transform: rotate(-24deg); }
+  72% { transform: rotate(24deg); }
+  77% { transform: rotate(-20deg); }
+  82% { transform: rotate(-65deg); }  /* coge el rebote */
+  88% { transform: rotate(20deg); }
+  93% { transform: rotate(-20deg); }
 }
 
-.limb-leg-r {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: legSwingR 0.85s ease-in-out infinite;
+@keyframes soloBaskArmL {
+  0%, 40%, 100% { transform: rotate(10deg); }
+  45% { transform: rotate(112deg); }  /* brazo izquierdo sube acompañando tiro */
+  54% { transform: rotate(95deg); }
+  62% { transform: rotate(-24deg); }
+  67% { transform: rotate(24deg); }
+  72% { transform: rotate(-24deg); }
+  77% { transform: rotate(20deg); }
+  82% { transform: rotate(55deg); }   /* coge rebote con 2 manos */
+  88% { transform: rotate(-20deg); }
+  93% { transform: rotate(20deg); }
 }
 
-.limb-arm-l {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: armSwingL 0.95s ease-in-out infinite;
+/* 2 apuntados: golpeo/pase sincronizado con la salida del balón */
+@keyframes passKickLeft {
+  0% { transform: rotate(-42deg); }   /* pasa el balón hacia la derecha */
+  12% { transform: rotate(0deg); }
+  92% { transform: rotate(18deg); }   /* prepara el golpeo */
+  100% { transform: rotate(-42deg); }
 }
 
-.limb-arm-r {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: armSwingR 0.95s ease-in-out infinite;
+@keyframes passKickRight {
+  0%, 40%, 62%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(-18deg); }  /* prepara */
+  50% { transform: rotate(42deg); }   /* devuelve el pase hacia la izquierda */
+}
+
+@keyframes passThrowLeft {
+  0% { transform: rotate(-65deg); }
+  14% { transform: rotate(-10deg); }
+  90% { transform: rotate(-10deg); }
+  100% { transform: rotate(-65deg); }
+}
+
+@keyframes passThrowRight {
+  0%, 40%, 64%, 100% { transform: rotate(10deg); }
+  50% { transform: rotate(65deg); }
+}
+
+@keyframes rondoKick {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  80% { transform: rotate(16deg); }
+  88% { transform: rotate(-32deg); }
 }
 
 .limb-doubt-arm {
-  transform-box: fill-box;
-  transform-origin: left center;
   animation: doubtArm 2.2s ease-in-out infinite;
 }
+
+.solo-fut-leg-r { animation: soloFutLegR 6.8s ease-in-out infinite; }
+.solo-fut-leg-l { animation: soloFutLegL 6.8s ease-in-out infinite; }
+.solo-fut-arm-r { animation: soloFutArmR 6.8s ease-in-out infinite; }
+.solo-fut-arm-l { animation: soloFutArmL 6.8s ease-in-out infinite; }
+
+.solo-bask-arm-r { animation: soloBaskArmR 6.8s ease-in-out infinite; }
+.solo-bask-arm-l { animation: soloBaskArmL 6.8s ease-in-out infinite; }
+
+.pass-kick-l { animation: passKickLeft 2.4s ease-in-out infinite; }
+.pass-kick-r { animation: passKickRight 2.4s ease-in-out infinite; }
+.pass-throw-l { animation: passThrowLeft 2.6s ease-in-out infinite; }
+.pass-throw-r { animation: passThrowRight 2.6s ease-in-out infinite; }
+
+.rondo-kick { animation: rondoKick 4.2s ease-in-out infinite; }
 
 /* Velo translúcido del fondo del chat en Modo Día */
 html.light .chat-backdrop-veil {
