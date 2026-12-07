@@ -1,17 +1,15 @@
 import React, { useState, useRef } from 'react';
 import type { UserProfile, Court, ReportItem, PlayerRecord } from '../types';
 import { AvatarCropModal } from './AvatarCropModal';
+import { TierIcon } from './TierIcon';
 import { getReliabilityTier, getPlayedBadgeClass } from '../utils/tiers';
 import {
   Camera,
-  Flame,
   Award,
   Send,
   CheckCircle2,
   Check,
   Trash2,
-  Zap,
-  Sparkles,
 } from 'lucide-react';
 
 interface ProfileViewProps {
@@ -212,13 +210,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
           <div className={`p-3 rounded-2xl border text-center space-y-1 ${tier.badgeClass}`}>
             <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
-              {tier.isLightning ? (
-                <Zap className="w-3.5 h-3.5 animate-pulse" style={{ fill: tier.iconFill, color: tier.iconStroke }} />
-              ) : tier.isCosmic ? (
-                <Sparkles className="w-3.5 h-3.5 animate-pulse" style={{ color: tier.iconFill }} />
-              ) : (
-                <Flame className="w-3.5 h-3.5" style={{ fill: tier.iconFill, color: tier.iconStroke }} />
-              )}
+              <TierIcon tierId={tier.id} className="w-4 h-4" />
               Fiabilidad
             </div>
             <div className="text-xl font-black text-white drop-shadow-sm">

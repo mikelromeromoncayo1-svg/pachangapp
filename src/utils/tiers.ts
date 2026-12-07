@@ -27,7 +27,7 @@ export function getReliabilityTier(score: number): ReliabilityTier {
   if (score >= 280) {
     return {
       id: 'lightning',
-      label: '⚡ Modo Rayo',
+      label: 'Modo Rayo',
       minPoints: 280,
       badgeClass: 'tier-badge-lightning text-amber-100 border-amber-300/70',
       iconFill: '#fde047',
@@ -40,7 +40,7 @@ export function getReliabilityTier(score: number): ReliabilityTier {
   if (score >= 200) {
     return {
       id: 'cosmic',
-      label: '🌌 Modo Espacial',
+      label: 'Modo Espacial',
       minPoints: 200,
       badgeClass: 'tier-badge-cosmic text-fuchsia-100 border-fuchsia-400/60',
       iconFill: '#e879f9',
@@ -53,7 +53,7 @@ export function getReliabilityTier(score: number): ReliabilityTier {
   if (score >= 150) {
     return {
       id: 'blue_fire',
-      label: '💙 Fuego Azul',
+      label: 'Fuego Azul',
       minPoints: 150,
       badgeClass: 'tier-badge-blue-fire text-sky-200 border-sky-400/60',
       iconFill: '#38bdf8',
@@ -65,7 +65,7 @@ export function getReliabilityTier(score: number): ReliabilityTier {
   if (score >= 120) {
     return {
       id: 'purple_fire',
-      label: '💜 Fuego Morado',
+      label: 'Fuego Morado',
       minPoints: 120,
       badgeClass: 'tier-badge-purple-fire text-purple-200 border-purple-400/60',
       iconFill: '#a855f7',
@@ -77,7 +77,7 @@ export function getReliabilityTier(score: number): ReliabilityTier {
   if (score >= 100) {
     return {
       id: 'fire',
-      label: '🔥 Fuego',
+      label: 'Fuego',
       minPoints: 100,
       badgeClass: 'tier-badge-fire text-[#f0abfc] border-fuchsia-500/45',
       iconFill: '#d946ef',

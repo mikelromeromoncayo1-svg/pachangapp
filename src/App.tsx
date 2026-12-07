@@ -1726,6 +1726,7 @@ export function App() {
           onClose={() => setGpsModalTarget(null)}
           player={gpsModalTarget}
           court={courts.find((c) => c.id === gpsModalTarget.courtId) || selectedCourt}
+          isDeveloper={user.isDeveloper}
           onConfirmSuccess={handleConfirmGpsSuccess}
         />
       )}

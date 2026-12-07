@@ -1,5 +1,6 @@
 import React from 'react';
-import { X, Flame, Award, MapPin, Clock, ShieldCheck } from 'lucide-react';
+import { X, Award, MapPin, Clock, ShieldCheck } from 'lucide-react';
+import { TierIcon } from './TierIcon';
 
 interface InfoModalProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
           {/* 1. Puntos de Fiabilidad */}
           <div className="p-3.5 rounded-2xl bg-fuchsia-500/10 border border-fuchsia-500/25 space-y-2">
             <div className="flex items-center gap-2 text-[#e879f9] font-bold text-sm">
-              <Flame className="w-4 h-4 fill-[#d946ef] text-[#e879f9]" />
+              <TierIcon tierId="fire" className="w-4 h-4" />
               ¿Qué son los Puntos de Fiabilidad?
             </div>
             <p className="text-zinc-300 leading-relaxed">
@@ -73,20 +74,25 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                 Rangos visuales según tus puntos:
               </span>
               <div className="flex flex-wrap gap-1.5">
-                <span className="px-2 py-0.5 rounded-lg border border-fuchsia-500/45 tier-badge-fire text-[#f0abfc] text-[10px] font-black">
-                  100+ 🔥 Fuego
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-fuchsia-500/45 tier-badge-fire text-[#f0abfc] text-[10px] font-black">
+                  <TierIcon tierId="fire" className="w-3.5 h-3.5" />
+                  100+ Fuego
                 </span>
-                <span className="px-2 py-0.5 rounded-lg border border-purple-400/60 tier-badge-purple-fire text-purple-200 text-[10px] font-black">
-                  120+ 💜 Fuego Morado
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-purple-400/60 tier-badge-purple-fire text-purple-200 text-[10px] font-black">
+                  <TierIcon tierId="purple_fire" className="w-3.5 h-3.5" />
+                  120+ Fuego Morado
                 </span>
-                <span className="px-2 py-0.5 rounded-lg border border-sky-400/60 tier-badge-blue-fire text-sky-200 text-[10px] font-black">
-                  150+ 💙 Fuego Azul
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-sky-400/60 tier-badge-blue-fire text-sky-200 text-[10px] font-black">
+                  <TierIcon tierId="blue_fire" className="w-3.5 h-3.5" />
+                  150+ Fuego Azul
                 </span>
-                <span className="px-2 py-0.5 rounded-lg border border-fuchsia-400/60 tier-badge-cosmic text-fuchsia-100 text-[10px] font-black">
-                  200+ 🌌 Espacial
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-fuchsia-400/60 tier-badge-cosmic text-fuchsia-100 text-[10px] font-black">
+                  <TierIcon tierId="cosmic" className="w-3.5 h-3.5" />
+                  200+ Espacial
                 </span>
-                <span className="px-2 py-0.5 rounded-lg border border-amber-300/70 tier-badge-lightning text-amber-100 text-[10px] font-black">
-                  280+ ⚡ Modo Rayo
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-amber-300/70 tier-badge-lightning text-amber-100 text-[10px] font-black">
+                  <TierIcon tierId="lightning" className="w-3.5 h-3.5" />
+                  280+ Modo Rayo
                 </span>
               </div>
             </div>

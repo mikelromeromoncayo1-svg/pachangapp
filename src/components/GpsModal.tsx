@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import type { Court, PlayerRecord } from '../types';
 import { calculateDistanceMeters, calculateReliabilityDelta } from '../utils/geo';
-import confetti from 'canvas-confetti';
+import { getReliabilityTier } from '../utils/tiers';
+import { TierIcon } from './TierIcon';
 import {
   MapPin,
   CheckCircle2,
@@ -9,7 +10,6 @@ import {
   X,
   Navigation,
   Sparkles,
-  Flame,
   Award,
   ShieldAlert,
 } from 'lucide-react';
@@ -19,6 +19,7 @@ interface GpsModalProps {
   onClose: () => void;
   player: PlayerRecord;
   court: Court;
+  isDeveloper?: boolean;
   onConfirmSuccess: (playerId: string, pointsDelta: number, courtId: string) => void;
 }
 
@@ -27,6 +28,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
   onClose,
   player,
   court,
+  isDeveloper = false,
   onConfirmSuccess,
 }) => {
   const [loading, setLoading] = useState(true);
@@ -115,19 +117,12 @@ export const GpsModal: React.FC<GpsModalProps> = ({
 
     setPointsSummary(result);
     setConfirmed(true);
-
-    confetti({
-      particleCount: 90,
-      spread: 75,
-      origin: { y: 0.6 },
-      colors:
-        player.sport === 'basket'
-          ? ['#f97316', '#fb923c', '#ffffff']
-          : ['#10b981', '#34d399', '#ffffff'],
-    });
-
     onConfirmSuccess(player.id, result.delta, court.id);
   };
+
+  const nextTier = getReliabilityTier(
+    Math.max(0, player.reliabilityScore + (pointsSummary?.delta || 0))
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
@@ -154,9 +149,60 @@ export const GpsModal: React.FC<GpsModalProps> = ({
         </div>
 
         {confirmed && pointsSummary ? (
-          <div className="py-6 text-center space-y-3">
-            <div className="w-16 h-16 rounded-full bg-[var(--accent)]/20 border-2 border-[var(--accent)] text-[var(--accent)] flex items-center justify-center mx-auto text-3xl">
-              <CheckCircle2 className="w-9 h-9" />
+          <div className="relative py-6 text-center space-y-3 overflow-hidden">
+            {/* Escena fluida de Llamarada + Relámpago estilo Duolingo / Balatro */}
+            <div className="relative w-28 h-28 mx-auto flex items-center justify-center">
+              {/* Ondas expansivas de energía */}
+              <span
+                className="absolute inset-3 rounded-full border-2 border-[#e879f9]/80 animate-surge-ring"
+                style={{ animationDelay: '0s' }}
+              />
+              <span
+                className="absolute inset-3 rounded-full border-2 border-[var(--accent)]/80 animate-surge-ring"
+                style={{ animationDelay: '0.45s' }}
+              />
+
+              {/* Chispas / brasas ascendiendo */}
+              <span className="absolute left-4 bottom-8 w-2 h-2 rounded-full bg-[#fde047] shadow-[0_0_8px_#fde047] animate-ember-rise" style={{ animationDelay: '0.1s' }} />
+              <span className="absolute right-5 bottom-10 w-1.5 h-1.5 rounded-full bg-[#e879f9] shadow-[0_0_8px_#e879f9] animate-ember-rise" style={{ animationDelay: '0.45s' }} />
+              <span className="absolute left-9 bottom-6 w-1.5 h-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)] animate-ember-rise" style={{ animationDelay: '0.75s' }} />
+              <span className="absolute right-8 bottom-6 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#fff] animate-ember-rise" style={{ animationDelay: '1.05s' }} />
+
+              {/* Emblema animado de llamarada + relámpago */}
+              <div className="relative z-10 w-24 h-24 rounded-full bg-gradient-to-b from-fuchsia-500/25 via-[var(--accent)]/20 to-transparent border-2 border-white/80 shadow-[0_0_28px_rgba(232,121,249,0.5)] flex items-center justify-center animate-flame-surge">
+                <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  {/* Llamarada fluida exterior */}
+                  <g className="animate-flame-flicker">
+                    <path
+                      d="M32 7C32 7 48 19 48 35C48 46.5 41 56 32 56C22.5 56 16 48 16 37.5C16 29.5 20.5 22.8 24 19.5C23.8 24 26.2 26.5 28 27.5C27.2 20 29.5 12.5 32 7Z"
+                      fill="url(#gpsFlameGrad)"
+                      stroke="#ffffff"
+                      strokeWidth="1.5"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M32 25C32 25 40 32 40 40.5C40 47 36.5 52 32 52C27.5 52 24.5 47.5 24.5 41.8C24.5 36.2 28.2 30.8 32 25Z"
+                      fill="#fef08a"
+                      opacity="0.92"
+                    />
+                  </g>
+                  {/* Relámpago eléctrico atravesando el centro */}
+                  <path
+                    d="M36 14L23 35H32L28 52L43 29H34L36 14Z"
+                    fill="#ffffff"
+                    stroke="#38bdf8"
+                    strokeWidth="1.3"
+                    strokeLinejoin="round"
+                  />
+                  <defs>
+                    <linearGradient id="gpsFlameGrad" x1="32" y1="7" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#fde047" />
+                      <stop offset="45%" stopColor="#f97316" />
+                      <stop offset="100%" stopColor="#d946ef" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
             </div>
 
             <h3 className="text-lg font-black text-white uppercase tracking-tight m-0">
@@ -171,7 +217,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
               key={animatedDelta}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-fuchsia-500/20 border-2 border-fuchsia-400/60 text-[#f0abfc] text-sm font-black uppercase shadow-[0_0_20px_rgba(217,70,239,0.35)] animate-score-pop"
             >
-              <Flame className="w-4 h-4 fill-[#d946ef] text-[#f0abfc]" />
+              <TierIcon tierId={nextTier.id} className="w-4 h-4" />
               <span>
                 {animatedDelta > 0 ? `+${animatedDelta}` : animatedDelta} Puntos de Fiabilidad
               </span>
@@ -235,7 +281,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
                     {isInsideRange ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        ¡Estás dentro de la cancha! (Radio: 250m)
+                        ¡Estás dentro de la cancha! (Radio: 150m)
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold border border-amber-500/30">
@@ -273,26 +319,28 @@ export const GpsModal: React.FC<GpsModalProps> = ({
               </button>
             </div>
 
-            {/* Modo Prueba para probar desde casa */}
-            <div className="p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black text-amber-400 uppercase tracking-wider flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Modo de Prueba / Demo
-                </span>
-                <span className="text-[10px] text-zinc-500">Prueba desde casa</span>
+            {/* Modo Prueba oculto: solo visible cuando el modo DEV está activado */}
+            {isDeveloper && (
+              <div className="p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-black text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Modo DEV · Simulador GPS
+                  </span>
+                  <span className="text-[10px] text-zinc-500">Solo desarrollador</span>
+                </div>
+                <p className="text-[11px] text-zinc-400 leading-normal m-0">
+                  Pulsa este botón para validar asistencia desde casa y probar la animación y puntos.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleConfirm()}
+                  className="w-full mt-1.5 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-black uppercase tracking-wider transition cursor-pointer"
+                >
+                  Simular llegada a {court.name}
+                </button>
               </div>
-              <p className="text-[11px] text-zinc-400 leading-normal m-0">
-                Pulsa este botón para validar tu asistencia al momento y comprobar cómo se suman los puntos de fiabilidad y el confetti.
-              </p>
-              <button
-                type="button"
-                onClick={() => handleConfirm()}
-                className="w-full mt-1.5 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-black uppercase tracking-wider transition cursor-pointer"
-              >
-                🚀 Simular que he llegado a {court.name}
-              </button>
-            </div>
+            )}
           </div>
         )}
       </div>

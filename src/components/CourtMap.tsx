@@ -27,6 +27,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<{ [courtId: string]: L.Marker }>({});
+  const openPopupCourtIdRef = useRef<string | null>(null);
   // Satélite activado por defecto como solicitó el usuario para mejor vista de pistas
   const [mapLayerType, setMapLayerType] = useState<'streets' | 'satellite'>('satellite');
   const [isMapLocked, setIsMapLocked] = useState<boolean>(() =>
@@ -70,6 +71,12 @@ export const CourtMap: React.FC<CourtMapProps> = ({
         const center = map.getCenter();
         const zoom = map.getZoom();
         onViewportChange?.({ lat: center.lat, lng: center.lng }, zoom);
+      });
+
+      // Cerrar popup al tocar fuera en el mapa
+      map.on('click', () => {
+        openPopupCourtIdRef.current = null;
+        map.closePopup();
       });
 
       mapInstanceRef.current = map;
@@ -153,8 +160,9 @@ export const CourtMap: React.FC<CourtMapProps> = ({
         icon: customIcon,
       }).addTo(map);
 
-      // Popup informativo estilo Google Maps
-      marker.bindPopup(`
+      // Popup informativo estilo Google Maps (autoPan: false evita que flyTo lo cierre al instante)
+      marker.bindPopup(
+        `
         <div style="font-family: inherit; color: #f4f4f5; background: #090b0e; padding: 10px; border-radius: 16px; border: 1px solid #1e2530; min-width: 200px;">
           <div style="font-weight: 900; text-transform: uppercase; font-size: 13px; color: ${accentHex}; margin-bottom: 2px;">
             ${court.name}
@@ -179,17 +187,27 @@ export const CourtMap: React.FC<CourtMapProps> = ({
             </a>
           </div>
         </div>
-      `);
+      `,
+        { autoPan: false, closeOnClick: false }
+      );
 
-      marker.on('click', () => {
+      marker.on('click', (ev) => {
+        L.DomEvent.stopPropagation(ev);
+        openPopupCourtIdRef.current = court.id;
         onSelectCourt(court.id);
+        marker.openPopup();
         map.flyTo([court.coordinates.lat, court.coordinates.lng], 15, {
-          duration: 0.8,
+          duration: 0.65,
         });
       });
 
       markersRef.current[court.id] = marker;
     });
+
+    // Mantener abierto el popup de la cancha clicada tras re-renderizar los marcadores
+    if (openPopupCourtIdRef.current && markersRef.current[openPopupCourtIdRef.current]) {
+      markersRef.current[openPopupCourtIdRef.current].openPopup();
+    }
 
     const handlePopupClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -216,18 +234,17 @@ export const CourtMap: React.FC<CourtMapProps> = ({
     };
   }, [courts, selectedCourtId, players, sportMode]);
 
-  // Si cambia la cancha seleccionada desde fuera, volar a ella
+  // Si cambia la cancha seleccionada desde fuera, volar a ella sin cerrar el popup
   useEffect(() => {
     const selected = courts.find((c) => c.id === selectedCourtId);
     if (selected && mapInstanceRef.current) {
       mapInstanceRef.current.flyTo(
         [selected.coordinates.lat, selected.coordinates.lng],
         15,
-        { duration: 0.8 }
+        { duration: 0.65 }
       );
-      const marker = markersRef.current[selected.id];
-      if (marker) {
-        marker.openPopup();
+      if (openPopupCourtIdRef.current === selected.id && markersRef.current[selected.id]) {
+        markersRef.current[selected.id].openPopup();
       }
     }
   }, [selectedCourtId]);

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import type { PlayerRecord } from '../types';
 import { getReliabilityTier, getPlayedBadgeClass } from '../utils/tiers';
-import { CheckCircle2, Clock, Award, Flame, Info, MessageSquare, XCircle, Users, Flag, Zap, Sparkles } from 'lucide-react';
+import { TierIcon } from './TierIcon';
+import { CheckCircle2, Clock, Award, Info, MessageSquare, XCircle, Users, Flag } from 'lucide-react';
 
 interface PlayerCardProps {
   player: PlayerRecord;
@@ -91,22 +92,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase tracking-wider cursor-pointer transition ${tier.badgeClass}`}
                 title={`${tier.label} · Puntos de fiabilidad (pulsa para info)`}
               >
-                {tier.isLightning ? (
-                  <Zap
-                    className="w-3 h-3 animate-pulse"
-                    style={{ fill: tier.iconFill, color: tier.iconStroke }}
-                  />
-                ) : tier.isCosmic ? (
-                  <Sparkles
-                    className="w-3 h-3 animate-pulse"
-                    style={{ color: tier.iconFill }}
-                  />
-                ) : (
-                  <Flame
-                    className="w-3 h-3"
-                    style={{ fill: tier.iconFill, color: tier.iconStroke }}
-                  />
-                )}
+                <TierIcon tierId={tier.id} className="w-3.5 h-3.5" />
                 <span>{player.reliabilityScore} PTS</span>
                 <Info className="w-2.5 h-2.5 opacity-60 ml-0.5" />
               </button>

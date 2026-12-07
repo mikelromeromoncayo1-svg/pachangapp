@@ -1,8 +1,9 @@
 import React from 'react';
 import type { SportType, UserProfile } from '../types';
 import { PachangLogo } from './PachangLogo';
+import { TierIcon } from './TierIcon';
 import { getReliabilityTier } from '../utils/tiers';
-import { Info, Flame, Sun, Moon, Bell, Zap, Sparkles } from 'lucide-react';
+import { Info, Sun, Moon, Bell } from 'lucide-react';
 
 interface HeaderProps {
   user: UserProfile;
@@ -118,13 +119,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {user.nick}
               </div>
               <div className="flex items-center gap-0.5 text-[10px] font-black text-[#e879f9]">
-                {tier.isLightning ? (
-                  <Zap className="w-2.5 h-2.5 animate-pulse" style={{ fill: tier.iconFill, color: tier.iconStroke }} />
-                ) : tier.isCosmic ? (
-                  <Sparkles className="w-2.5 h-2.5 animate-pulse" style={{ color: tier.iconFill }} />
-                ) : (
-                  <Flame className="w-2.5 h-2.5" style={{ fill: tier.iconFill, color: tier.iconStroke }} />
-                )}
+                <TierIcon tierId={tier.id} className="w-3 h-3" />
                 <span>{user.reliabilityScore} PTS</span>
               </div>
             </div>
