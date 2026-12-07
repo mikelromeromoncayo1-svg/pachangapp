@@ -1,21 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <clipPath id="p-clip">
-      <path d="M 14 54 L 20 10 H 38 C 48 10 53 15 51.5 23.5 C 50 32 43.5 37 33.5 37 H 26.5 L 24 54 Z M 28.8 18.2 L 27.4 28.8 H 33.5 C 38.2 28.8 41.2 26.7 41.8 23.4 C 42.3 20.1 40.1 18.2 35.5 18.2 Z" clip-rule="evenodd" />
+    <clipPath id="left-half">
+      <polygon points="0,0 39.5,5 22.5,32.5 35.5,32.5 18.5,59 0,64" />
     </clipPath>
-    <linearGradient id="g-green" x1="12" y1="10" x2="32" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34d399" />
-      <stop offset="50%" stop-color="#10b981" />
-      <stop offset="100%" stop-color="#059669" />
+    <clipPath id="right-half">
+      <polygon points="64,0 39.5,5 22.5,32.5 35.5,32.5 18.5,59 64,64" />
+    </clipPath>
+    <clipPath id="p-shape">
+      <path d="M 11.5 56 L 18.8 8 H 39.5 C 50.5 8 56 13.6 54.3 23.2 C 52.6 32.8 45.2 38.2 34.2 38.2 H 26.2 L 23.4 56 Z M 28.4 17.2 L 26.8 29.2 H 33.8 C 39.0 29.2 42.4 26.9 43.1 23.1 C 43.7 19.3 41.2 17.2 36.2 17.2 Z" clip-rule="evenodd" />
+    </clipPath>
+    <linearGradient id="g-green" x1="10" y1="8" x2="34" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6ee7b7" />
+      <stop offset="42%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
     </linearGradient>
-    <linearGradient id="g-orange" x1="28" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#fb923c" />
-      <stop offset="50%" stop-color="#f97316" />
-      <stop offset="100%" stop-color="#ea580c" />
+    <linearGradient id="g-orange" x1="28" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fdba74" />
+      <stop offset="42%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#c2410c" />
     </linearGradient>
+    <radialGradient id="glow-g" cx="30%" cy="64%" r="44%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-o" cx="70%" cy="34%" r="44%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0" />
+    </radialGradient>
     <filter id="neon" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2.2" result="b1" />
-      <feGaussianBlur stdDeviation="4.5" result="b2" />
+      <feGaussianBlur stdDeviation="1.9" result="b1" />
+      <feGaussianBlur stdDeviation="4" result="b2" />
       <feMerge>
         <feMergeNode in="b2" />
         <feMergeNode in="b1" />
@@ -23,13 +37,21 @@
       </feMerge>
     </filter>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#090b0e" stroke="#ffffff" stroke-opacity="0.75" stroke-width="2" />
-  <g clip-path="url(#p-clip)">
-    <polygon points="0,0 38,6 22,32.5 34,32.5 19,58 0,64" fill="url(#g-green)" />
-    <polygon points="64,0 38,6 22,32.5 34,32.5 19,58 64,64" fill="url(#g-orange)" />
-    <path d="M 38 6 L 22 32.5 L 34 32.5 L 19 58" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" filter="url(#neon)" />
-    <path d="M 38 6 L 22 32.5 L 34 32.5 L 19 58" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <rect width="64" height="64" rx="14" fill="#07090d" />
+  <rect width="64" height="64" rx="14" fill="url(#glow-g)" />
+  <rect width="64" height="64" rx="14" fill="url(#glow-o)" />
+  <g transform="translate(-0.85, 0.75)" clip-path="url(#left-half)">
+    <path d="M 11.5 56 L 18.8 8 H 39.5 C 50.5 8 56 13.6 54.3 23.2 C 52.6 32.8 45.2 38.2 34.2 38.2 H 26.2 L 23.4 56 Z M 28.4 17.2 L 26.8 29.2 H 33.8 C 39.0 29.2 42.4 26.9 43.1 23.1 C 43.7 19.3 41.2 17.2 36.2 17.2 Z" fill-rule="evenodd" fill="url(#g-green)" />
+    <path d="M 11.5 56 L 18.8 8 H 39.5 C 50.5 8 56 13.6 54.3 23.2 C 52.6 32.8 45.2 38.2 34.2 38.2 H 26.2 L 23.4 56 Z M 28.4 17.2 L 26.8 29.2 H 33.8 C 39.0 29.2 42.4 26.9 43.1 23.1 C 43.7 19.3 41.2 17.2 36.2 17.2 Z" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" opacity="0.85" filter="url(#neon)" />
+    <path d="M 11.5 56 L 18.8 8 H 39.5 C 50.5 8 56 13.6 54.3 23.2 C 52.6 32.8 45.2 38.2 34.2 38.2 H 26.2 L 23.4 56 Z M 28.4 17.2 L 26.8 29.2 H 33.8 C 39.0 29.2 42.4 26.9 43.1 23.1 C 43.7 19.3 41.2 17.2 36.2 17.2 Z" fill="none" stroke="#ffffff" stroke-width="1.75" stroke-linejoin="round" />
   </g>
-  <path d="M 14 54 L 20 10 H 38 C 48 10 53 15 51.5 23.5 C 50 32 43.5 37 33.5 37 H 26.5 L 24 54 Z M 28.8 18.2 L 27.4 28.8 H 33.5 C 38.2 28.8 41.2 26.7 41.8 23.4 C 42.3 20.1 40.1 18.2 35.5 18.2 Z" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" opacity="0.85" filter="url(#neon)" />
-  <path d="M 14 54 L 20 10 H 38 C 48 10 53 15 51.5 23.5 C 50 32 43.5 37 33.5 37 H 26.5 L 24 54 Z M 28.8 18.2 L 27.4 28.8 H 33.5 C 38.2 28.8 41.2 26.7 41.8 23.4 C 42.3 20.1 40.1 18.2 35.5 18.2 Z" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round" />
+  <g transform="translate(0.85, -0.75)" clip-path="url(#right-half)">
+    <path d="M 11.5 56 L 18.8 8 H 39.5 C 50.5 8 56 13.6 54.3 23.2 C 52.6 32.8 45.2 38.2 34.2 38.2 H 26.2 L 23.4 56 Z M 28.4 17.2 L 26.8 29.2 H 33.8 C 39.0 29.2 42.4 26.9 43.1 23.1 C 43.7 19.3 41.2 17.2 36.2 17.2 Z" fill-rule="evenodd" fill="url(#g-orange)" />
+    <path d="M 11.5 56 L 18.8 8 H 39.5 C 50.5 8 56 13.6 54.3 23.2 C 52.6 32.8 45.2 38.2 34.2 38.2 H 26.2 L 23.4 56 Z M 28.4 17.2 L 26.8 29.2 H 33.8 C 39.0 29.2 42.4 26.9 43.1 23.1 C 43.7 19.3 41.2 17.2 36.2 17.2 Z" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" opacity="0.85" filter="url(#neon)" />
+    <path d="M 11.5 56 L 18.8 8 H 39.5 C 50.5 8 56 13.6 54.3 23.2 C 52.6 32.8 45.2 38.2 34.2 38.2 H 26.2 L 23.4 56 Z M 28.4 17.2 L 26.8 29.2 H 33.8 C 39.0 29.2 42.4 26.9 43.1 23.1 C 43.7 19.3 41.2 17.2 36.2 17.2 Z" fill="none" stroke="#ffffff" stroke-width="1.75" stroke-linejoin="round" />
+  </g>
+  <g clip-path="url(#p-shape)">
+    <path d="M 39.5 5 L 22.5 32.5 L 35.5 32.5 L 18.5 59" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" filter="url(#neon)" />
+    <path d="M 39.5 5 L 22.5 32.5 L 35.5 32.5 L 18.5 59" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
 </svg>

@@ -72,10 +72,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ courts, onCo
   return (
     <div className="min-h-screen bg-[#090b0e] text-zinc-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-[#0c0f14] border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-5">
-        {/* Marca + Logo P Neón Verde/Naranja */}
+        {/* Marca + Logo P Neón Pro Verde/Naranja */}
         <div className="text-center space-y-2">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#090b0e] flex items-center justify-center border-2 border-white/80 shadow-[0_0_18px_rgba(255,255,255,0.3)]">
-            <PachangLogo className="w-12 h-12" />
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#07090d] flex items-center justify-center border border-white/35 shadow-[0_0_24px_rgba(255,255,255,0.2)] overflow-hidden">
+            <PachangLogo className="w-14 h-14" />
           </div>
 
           <div>
