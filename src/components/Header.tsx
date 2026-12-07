@@ -1,13 +1,15 @@
 import React from 'react';
 import type { SportType, UserProfile } from '../types';
 import { PachangLogo } from './PachangLogo';
-import { Info, Flame, Sun, Moon } from 'lucide-react';
+import { Info, Flame, Sun, Moon, Bell } from 'lucide-react';
 
 interface HeaderProps {
   user: UserProfile;
   theme: 'dark' | 'light';
   sportMode: SportType;
+  unreadNotifications: number;
   onToggleTheme: () => void;
+  onOpenNotifications: () => void;
   onOpenInfo: () => void;
   onOpenProfile: () => void;
 }
@@ -16,7 +18,9 @@ export const Header: React.FC<HeaderProps> = ({
   user,
   theme,
   sportMode,
+  unreadNotifications,
   onToggleTheme,
+  onOpenNotifications,
   onOpenInfo,
   onOpenProfile,
 }) => {
@@ -51,13 +55,13 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Theme + Info + User Quick Bar */}
+        {/* Theme + Notifications + Info + User Quick Bar */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {/* Modo Día / Noche: Sol amarillo, Luna morada */}
           <button
             type="button"
             onClick={onToggleTheme}
-            className="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
             title={theme === 'dark' ? 'Cambiar a Modo Día' : 'Cambiar a Modo Noche'}
           >
             {theme === 'dark' ? (
@@ -67,11 +71,26 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </button>
 
+          {/* Campanita de Notificaciones con indicador rojo de no leídas */}
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
+            title="Notificaciones y avisos de puntos"
+          >
+            <Bell className="w-4 h-4 text-zinc-200" />
+            {unreadNotifications > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white keep-white text-[9px] font-black flex items-center justify-center leading-none shadow-md ring-2 ring-[#090b0e]">
+                {unreadNotifications > 9 ? '9+' : unreadNotifications}
+              </span>
+            )}
+          </button>
+
           {/* Rules / Info (ⓘ) */}
           <button
             type="button"
             onClick={onOpenInfo}
-            className="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
             title="Normas de juego y puntos de fiabilidad"
           >
             <Info className="w-4 h-4 text-[var(--accent)]" />

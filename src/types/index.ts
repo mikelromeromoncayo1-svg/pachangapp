@@ -73,3 +73,13 @@ export interface ChatMessage {
   isSystem?: boolean;
   expiresAt?: number; // timestamp en ms tras el cual caduca (ej: 2h después del partido)
 }
+
+export interface AppNotification {
+  id: string;
+  type: 'penalty' | 'points' | 'cancel' | 'info';
+  title: string;
+  message: string;
+  pointsDelta?: number;
+  createdAt: number;
+  read: boolean;
+}

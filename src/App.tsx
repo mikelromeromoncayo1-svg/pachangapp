@@ -1,5 +1,13 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
-import type { Court, PlayerRecord, SportType, UserProfile, ReportItem, ChatMessage } from './types';
+import type {
+  Court,
+  PlayerRecord,
+  SportType,
+  UserProfile,
+  ReportItem,
+  ChatMessage,
+  AppNotification,
+} from './types';
 import {
   loadStoredPlayers,
   saveStoredPlayers,
@@ -30,6 +38,7 @@ import { ProfileView } from './components/ProfileView';
 import { BottomNav, type ActiveTab } from './components/BottomNav';
 import { JoinModal } from './components/JoinModal';
 import { InfoModal } from './components/InfoModal';
+import { NotificationsModal } from './components/NotificationsModal';
 import { GpsModal } from './components/GpsModal';
 import { CancelModal } from './components/CancelModal';
 import { ReplaceModal } from './components/ReplaceModal';
@@ -77,12 +86,28 @@ const STORAGE_ACTIVE_TAB_KEY = 'pachangapp_active_tab_v1';
 const STORAGE_THEME_KEY = 'pachangapp_theme_v1';
 const STORAGE_SPORT_MODE_KEY = 'pachangapp_sport_mode_v1';
 const STORAGE_PENDING_COMMITMENTS_KEY = 'pachangapp_pending_commitments_v1';
+const STORAGE_NOTIFICATIONS_KEY = 'pachangapp_notifications_v1';
 
 interface PendingCommitmentTrack {
   id: string;
   courtName: string;
   targetDate: string;
   targetTime: string;
+}
+
+function loadNotifications(): AppNotification[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_NOTIFICATIONS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveNotifications(list: AppNotification[]): void {
+  try {
+    localStorage.setItem(STORAGE_NOTIFICATIONS_KEY, JSON.stringify(list.slice(0, 30)));
+  } catch {}
 }
 
 function loadPendingCommitments(): PendingCommitmentTrack[] {
@@ -230,7 +255,46 @@ export function App() {
   const [joinDefaultTime, setJoinDefaultTime] = useState<string | undefined>(undefined);
   const [openOtherChatCourtId, setOpenOtherChatCourtId] = useState<string | null>(null);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>(loadNotifications);
   const [isAddCourtOpen, setIsAddCourtOpen] = useState(false);
+
+  const pushNotification = (notif: Omit<AppNotification, 'id' | 'createdAt' | 'read'>) => {
+    const item: AppNotification = {
+      ...notif,
+      id: 'notif_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+      createdAt: Date.now(),
+      read: false,
+    };
+    setNotifications((prev) => {
+      const next = [item, ...prev].slice(0, 30);
+      saveNotifications(next);
+      return next;
+    });
+  };
+
+  const handleMarkNotifRead = (id: string) => {
+    setNotifications((prev) => {
+      const next = prev.map((n) => (n.id === id ? { ...n, read: true } : n));
+      saveNotifications(next);
+      return next;
+    });
+  };
+
+  const handleMarkAllNotifsRead = () => {
+    setNotifications((prev) => {
+      const next = prev.map((n) => ({ ...n, read: true }));
+      saveNotifications(next);
+      return next;
+    });
+  };
+
+  const handleClearAllNotifs = () => {
+    setNotifications([]);
+    saveNotifications([]);
+  };
+
+  const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
   const [gpsModalTarget, setGpsModalTarget] = useState<PlayerRecord | null>(null);
   const [cancelModalTarget, setCancelModalTarget] = useState<PlayerRecord | null>(null);
   const [pendingNewCommitment, setPendingNewCommitment] = useState<{
@@ -269,11 +333,21 @@ export function App() {
       });
 
       const lastCourt = expired[expired.length - 1].courtName;
-      setNoShowNotice(
+      const msg =
         expired.length === 1
           ? `No confirmaste con GPS tu cita en ${lastCourt} (-5 pts). Recuerda confirmar al llegar o cancelar con tiempo.`
-          : `No confirmaste con GPS ${expired.length} citas pasadas (-${penalty} pts). Recuerda confirmar al llegar o cancelar con tiempo.`
-      );
+          : `No confirmaste con GPS ${expired.length} citas pasadas (-${penalty} pts). Recuerda confirmar al llegar o cancelar con tiempo.`;
+      setNoShowNotice(msg);
+
+      // Guardar en la campanita de notificaciones (no leída) para poder consultarla después
+      expired.forEach((item) => {
+        pushNotification({
+          type: 'penalty',
+          title: 'Cita no confirmada',
+          message: `No confirmaste con GPS tu cita en ${item.courtName} (${item.targetTime}).`,
+          pointsDelta: -5,
+        });
+      });
     };
 
     checkExpiredNoShows();
@@ -727,6 +801,14 @@ export function App() {
       const updatedUser = { ...user, reliabilityScore: newScore };
       setUser(updatedUser);
       saveUserProfile(updatedUser);
+
+      const courtName = courts.find((c) => c.id === targetPlayer?.courtId)?.name || 'la pista';
+      pushNotification({
+        type: 'cancel',
+        title: 'Cancelación a última hora',
+        message: `Cancelaste tu cita en ${courtName} con menos de 1 hora de antelación.`,
+        pointsDelta: -penalty,
+      });
     }
   };
 
@@ -783,6 +865,14 @@ export function App() {
     };
     setUser(updatedUser);
     saveUserProfile(updatedUser);
+
+    const courtName = courts.find((c) => c.id === courtId)?.name || 'la pista';
+    pushNotification({
+      type: 'points',
+      title: 'Asistencia confirmada (GPS)',
+      message: `Confirmaste tu llegada en ${courtName}. ¡Buen partido!`,
+      pointsDelta,
+    });
   };
 
   const handleSendMessage = (msg: ChatMessage) => {
@@ -872,7 +962,9 @@ export function App() {
         user={user}
         theme={theme}
         sportMode={sportMode}
+        unreadNotifications={unreadNotificationsCount}
         onToggleTheme={toggleTheme}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
         onOpenInfo={() => setIsInfoOpen(true)}
         onOpenProfile={() => setActiveTab('profile')}
       />
@@ -1613,6 +1705,15 @@ export function App() {
       <InfoModal
         isOpen={isInfoOpen}
         onClose={() => setIsInfoOpen(false)}
+      />
+
+      <NotificationsModal
+        isOpen={isNotificationsOpen}
+        onClose={() => setIsNotificationsOpen(false)}
+        notifications={notifications}
+        onMarkRead={handleMarkNotifRead}
+        onMarkAllRead={handleMarkAllNotifsRead}
+        onClearAll={handleClearAllNotifs}
       />
 
       {gpsModalTarget && (
