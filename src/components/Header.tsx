@@ -1,5 +1,6 @@
 import React from 'react';
 import type { SportType, UserProfile } from '../types';
+import { PachangLogo } from './PachangLogo';
 import { Info, Flame, Sun, Moon } from 'lucide-react';
 
 interface HeaderProps {
@@ -26,33 +27,8 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-xl mx-auto flex items-center justify-between gap-2 min-w-0">
         {/* Brand: PachangAPP */}
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-9 h-9 shrink-0 rounded-xl bg-[#0b0e13] flex items-center justify-center shadow-lg border border-[var(--accent)]/60 relative overflow-hidden">
-            <svg viewBox="0 0 36 36" className="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="boltGradHeader" x1="16" y1="5" x2="13" y2="29" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#fef08a" />
-                  <stop offset="45%" stopColor="#fb923c" />
-                  <stop offset="100%" stopColor="#ea580c" />
-                </linearGradient>
-              </defs>
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M9 28L13.2 8H22.8C26.9 8 29.2 10.3 28.5 14.3C27.8 18.3 24.8 20.6 20.5 20.6H15.8L14.5 28H9ZM16.6 16.4H20.3C22.2 16.4 23.3 15.6 23.6 14.1C23.9 12.6 22.9 12.0 21.0 12.0H17.4L16.6 16.4Z"
-                fill={isBasket ? '#f97316' : '#10b981'}
-              />
-              <path
-                d="M17.2 5.2L9.8 17.3H14.5L11.2 29.6L21.1 14.9H16.1L19.4 5.2H17.2Z"
-                fill="url(#boltGradHeader)"
-                stroke="#0b0e13"
-                strokeWidth="0.9"
-                strokeLinejoin="round"
-                style={{ filter: 'drop-shadow(0 0 2.5px rgba(249,115,22,0.85))' }}
-              />
-              {/* Destello brillante */}
-              <path d="M17.6 7.2L12.8 15.8H15.2L17.6 7.2Z" fill="#fffbeb" opacity="0.85" />
-              <path d="M18.6 3.5L19.1 5.1L20.7 5.6L19.1 6.1L18.6 7.7L18.1 6.1L16.5 5.6L18.1 5.1Z" fill="#ffffff" />
-            </svg>
+          <div className="w-10 h-10 shrink-0 rounded-xl bg-[#090b0e] flex items-center justify-center border border-white/70 shadow-[0_0_12px_rgba(255,255,255,0.28)] relative overflow-hidden">
+            <PachangLogo className="w-8 h-8" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
