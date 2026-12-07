@@ -1136,7 +1136,10 @@ export function App() {
                         QUIÉNES VAN // {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 text-[10px] font-black shrink-0">
+                    <span
+                      key={sortedPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)}
+                      className="px-2 py-0.5 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 text-[10px] font-black shrink-0 animate-score-pop"
+                    >
                       {sortedPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)} PERS.
                     </span>
                   </div>
@@ -1379,7 +1382,8 @@ export function App() {
             {/* Tarjeta de Compromiso Activo + su Chat directo */}
             {userActiveCommitment ? (
               <>
-                <div className="p-4 rounded-3xl bg-[#0c0f14] neon-headlight space-y-3">
+                <div className="relative p-4 rounded-3xl bg-[#0c0f14] neon-headlight space-y-3 overflow-hidden">
+                  <div className="foil-sheen-layer" />
                   <div className="flex items-center justify-between">
                     <span className="px-2.5 py-1 rounded-lg bg-[var(--accent)] text-black text-[10px] font-black uppercase tracking-wider">
                       {(() => {

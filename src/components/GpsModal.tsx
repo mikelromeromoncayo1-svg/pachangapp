@@ -35,6 +35,26 @@ export const GpsModal: React.FC<GpsModalProps> = ({
   const [isInsideRange, setIsInsideRange] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [pointsSummary, setPointsSummary] = useState<{ delta: number; label: string } | null>(null);
+  const [animatedDelta, setAnimatedDelta] = useState(0);
+
+  useEffect(() => {
+    if (!confirmed || !pointsSummary) return;
+    const target = pointsSummary.delta;
+    if (target <= 0) {
+      setAnimatedDelta(target);
+      return;
+    }
+    setAnimatedDelta(0);
+    let current = 0;
+    const timer = window.setInterval(() => {
+      current += 1;
+      setAnimatedDelta(current);
+      if (current >= target) {
+        window.clearInterval(timer);
+      }
+    }, 48);
+    return () => window.clearInterval(timer);
+  }, [confirmed, pointsSummary]);
 
   const CHECK_RADIUS_METERS = 150; // radio de 150m calibrado para cubrir la pista y sus bancos/alrededores
 
@@ -147,9 +167,14 @@ export const GpsModal: React.FC<GpsModalProps> = ({
               {pointsSummary.label}
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/35 text-[#e879f9] text-xs font-black uppercase">
-              <Flame className="w-4 h-4 fill-[#d946ef] text-[#e879f9]" />
-              <span>+{pointsSummary.delta} Puntos de Fiabilidad</span>
+            <div
+              key={animatedDelta}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-fuchsia-500/20 border-2 border-fuchsia-400/60 text-[#f0abfc] text-sm font-black uppercase shadow-[0_0_20px_rgba(217,70,239,0.35)] animate-score-pop"
+            >
+              <Flame className="w-4 h-4 fill-[#d946ef] text-[#f0abfc]" />
+              <span>
+                {animatedDelta > 0 ? `+${animatedDelta}` : animatedDelta} Puntos de Fiabilidad
+              </span>
             </div>
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold block mt-2">

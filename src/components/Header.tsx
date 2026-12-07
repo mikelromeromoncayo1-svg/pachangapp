@@ -1,7 +1,8 @@
 import React from 'react';
 import type { SportType, UserProfile } from '../types';
 import { PachangLogo } from './PachangLogo';
-import { Info, Flame, Sun, Moon, Bell } from 'lucide-react';
+import { getReliabilityTier } from '../utils/tiers';
+import { Info, Flame, Sun, Moon, Bell, Zap, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   user: UserProfile;
@@ -25,6 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenProfile,
 }) => {
   const isBasket = sportMode === 'basket';
+  const tier = getReliabilityTier(user.reliabilityScore);
 
   return (
     <header className="sticky top-0 z-30 bg-[#090b0e]/95 backdrop-blur-xl border-b border-zinc-800/80 px-3 sm:px-4 py-2.5 shadow-sm">
@@ -116,7 +118,13 @@ export const Header: React.FC<HeaderProps> = ({
                 {user.nick}
               </div>
               <div className="flex items-center gap-0.5 text-[10px] font-black text-[#e879f9]">
-                <Flame className="w-2.5 h-2.5 fill-[#d946ef] text-[#e879f9]" />
+                {tier.isLightning ? (
+                  <Zap className="w-2.5 h-2.5 animate-pulse" style={{ fill: tier.iconFill, color: tier.iconStroke }} />
+                ) : tier.isCosmic ? (
+                  <Sparkles className="w-2.5 h-2.5 animate-pulse" style={{ color: tier.iconFill }} />
+                ) : (
+                  <Flame className="w-2.5 h-2.5" style={{ fill: tier.iconFill, color: tier.iconStroke }} />
+                )}
                 <span>{user.reliabilityScore} PTS</span>
               </div>
             </div>

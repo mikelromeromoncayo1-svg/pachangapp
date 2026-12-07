@@ -189,7 +189,7 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
             </button>
           )}
 
-          {/* Tarjeta CENTRAL SELECCIONADA (con efecto de encaje al cambiar) */}
+          {/* Tarjeta CENTRAL SELECCIONADA (con efecto de encaje + destello foil al cambiar) */}
           <div
             key={`${sportMode}-${selectedCourt.id}`}
             className={`relative z-20 w-[68%] sm:w-[60%] rounded-3xl bg-[#0f1318] ring-2 ring-[var(--accent)] shadow-2xl shadow-[rgba(var(--accent-rgb),0.22)] overflow-hidden text-left ${
@@ -200,6 +200,7 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
                 : ''
             }`}
           >
+            <div className="foil-sheen-layer z-30" />
             <div className="court-hero-photo relative h-24 w-full overflow-hidden bg-zinc-900">
               <img
                 src={selectedCourt.photoUrl}

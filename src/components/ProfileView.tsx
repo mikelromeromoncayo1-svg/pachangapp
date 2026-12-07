@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import type { UserProfile, Court, ReportItem, PlayerRecord } from '../types';
 import { AvatarCropModal } from './AvatarCropModal';
+import { getReliabilityTier, getPlayedBadgeClass } from '../utils/tiers';
 import {
   Camera,
   Flame,
@@ -9,6 +10,8 @@ import {
   CheckCircle2,
   Check,
   Trash2,
+  Zap,
+  Sparkles,
 } from 'lucide-react';
 
 interface ProfileViewProps {
@@ -125,6 +128,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   const totalPlayed = Object.values(user.courtStats).reduce((a, b) => a + b, 0);
+  const tier = getReliabilityTier(user.reliabilityScore);
+  const playedStyle = getPlayedBadgeClass(totalPlayed);
 
   return (
     <div className="space-y-4 pb-8">
@@ -203,35 +208,37 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         )}
 
-        {/* Puntos y Nivel de Fiabilidad */}
+        {/* Puntos y Nivel de Fiabilidad con escala visual progresiva */}
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
-          <div className="p-3 rounded-2xl bg-zinc-950/70 border border-zinc-800 text-center space-y-1">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-400">
-              <Flame className="w-3.5 h-3.5 text-[#e879f9] fill-[#d946ef]" />
-              Puntos Fiabilidad
+          <div className={`p-3 rounded-2xl border text-center space-y-1 ${tier.badgeClass}`}>
+            <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
+              {tier.isLightning ? (
+                <Zap className="w-3.5 h-3.5 animate-pulse" style={{ fill: tier.iconFill, color: tier.iconStroke }} />
+              ) : tier.isCosmic ? (
+                <Sparkles className="w-3.5 h-3.5 animate-pulse" style={{ color: tier.iconFill }} />
+              ) : (
+                <Flame className="w-3.5 h-3.5" style={{ fill: tier.iconFill, color: tier.iconStroke }} />
+              )}
+              Fiabilidad
             </div>
-            <div className="text-xl font-black text-[#e879f9]">
+            <div className="text-xl font-black text-white drop-shadow-sm">
               {user.reliabilityScore} PTS
             </div>
-            <span className="text-[10px] font-bold text-zinc-400 block">
-              {user.reliabilityScore >= 120
-                ? '🌟 Leyenda Local'
-                : user.reliabilityScore >= 95
-                ? '⚡ Muy Cumplidor'
-                : '👍 En juego'}
+            <span className="text-[10px] font-black uppercase tracking-wider block">
+              {tier.label}
             </span>
           </div>
 
-          <div className="p-3 rounded-2xl bg-zinc-950/70 border border-zinc-800 text-center space-y-1">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-400">
-              <Award className="w-3.5 h-3.5 text-cyan-400" />
-              Partidos Jugados
+          <div className={`p-3 rounded-2xl border text-center space-y-1 ${playedStyle.className}`}>
+            <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
+              <Award className="w-3.5 h-3.5" style={{ color: playedStyle.iconColor }} />
+              Partidos
             </div>
-            <div className="text-xl font-black text-cyan-400">
+            <div className="text-xl font-black text-white drop-shadow-sm">
               {totalPlayed}
             </div>
-            <span className="text-[10px] font-bold text-zinc-400 block">
-              Confirmados con GPS
+            <span className="text-[10px] font-bold text-zinc-300 block">
+              Confirmados GPS
             </span>
           </div>
         </div>

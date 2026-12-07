@@ -66,6 +66,30 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                 <span className="text-zinc-400">Si pasan 2 horas desde tu hora marcada sin confirmar con GPS ni cancelar. ¡Siempre compensa más avisar!</span>
               </div>
             </div>
+
+            {/* Escala visual de rangos */}
+            <div className="pt-2 border-t border-fuchsia-500/20 space-y-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-300 block">
+                Rangos visuales según tus puntos:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                <span className="px-2 py-0.5 rounded-lg border border-fuchsia-500/45 tier-badge-fire text-[#f0abfc] text-[10px] font-black">
+                  100+ 🔥 Fuego
+                </span>
+                <span className="px-2 py-0.5 rounded-lg border border-purple-400/60 tier-badge-purple-fire text-purple-200 text-[10px] font-black">
+                  120+ 💜 Fuego Morado
+                </span>
+                <span className="px-2 py-0.5 rounded-lg border border-sky-400/60 tier-badge-blue-fire text-sky-200 text-[10px] font-black">
+                  150+ 💙 Fuego Azul
+                </span>
+                <span className="px-2 py-0.5 rounded-lg border border-fuchsia-400/60 tier-badge-cosmic text-fuchsia-100 text-[10px] font-black">
+                  200+ 🌌 Espacial
+                </span>
+                <span className="px-2 py-0.5 rounded-lg border border-amber-300/70 tier-badge-lightning text-amber-100 text-[10px] font-black">
+                  280+ ⚡ Modo Rayo
+                </span>
+              </div>
+            </div>
           </div>
 
           {/* 2. Asistencias en la Cancha */}

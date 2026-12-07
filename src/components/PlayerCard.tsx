@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { PlayerRecord } from '../types';
-import { CheckCircle2, Clock, Award, Flame, Info, MessageSquare, XCircle, Users, Flag } from 'lucide-react';
+import { getReliabilityTier, getPlayedBadgeClass } from '../utils/tiers';
+import { CheckCircle2, Clock, Award, Flame, Info, MessageSquare, XCircle, Users, Flag, Zap, Sparkles } from 'lucide-react';
 
 interface PlayerCardProps {
   player: PlayerRecord;
@@ -23,15 +24,24 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
   const isConfirmed = player.status === 'confirmed';
   const [avatarReported, setAvatarReported] = useState(false);
   const hasCustomPhoto = Boolean(player.avatarUrl && player.avatarUrl.length > 4);
+  const tier = getReliabilityTier(player.reliabilityScore);
+  const playedStyle = getPlayedBadgeClass(player.courtAttendanceCount);
 
   return (
     <div
-      className={`p-3.5 rounded-2xl border transition-all ${
-        isConfirmed
-          ? 'bg-[#0f1419] border-[var(--accent)]/50 shadow-lg shadow-[rgba(var(--accent-rgb),0.08)]'
-          : 'bg-[#0c0f14] border-zinc-800/80 hover:border-zinc-700'
-      }`}
+      className="card-orbit-border shadow-lg"
+      style={
+        {
+          '--orbit-c1': tier.orbitColor1,
+          '--orbit-c2': tier.orbitColor2,
+        } as React.CSSProperties
+      }
     >
+      <div
+        className={`p-3.5 rounded-[15px] transition-all ${
+          isConfirmed ? 'bg-[#0f1419]' : 'bg-[#0c0f14]'
+        }`}
+      >
       <div className="flex items-start justify-between gap-3">
         {/* Left: Avatar & Nick */}
         <div className="flex items-center gap-3">
@@ -72,16 +82,31 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
               )}
             </div>
 
-            {/* Badges de Reputación y Asistencias */}
+            {/* Badges de Reputación y Asistencias con escala visual progresiva */}
             <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
-              {/* Puntos de Fiabilidad (fucsia) */}
+              {/* Puntos de Fiabilidad (Fuego -> Morado -> Azul -> Espacial -> Rayo) */}
               <button
                 type="button"
                 onClick={onOpenInfo}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-[#e879f9] border border-fuchsia-500/30 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
-                title="Puntos de fiabilidad (pulsa para info)"
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase tracking-wider cursor-pointer transition ${tier.badgeClass}`}
+                title={`${tier.label} · Puntos de fiabilidad (pulsa para info)`}
               >
-                <Flame className="w-3 h-3 fill-[#d946ef] text-[#e879f9]" />
+                {tier.isLightning ? (
+                  <Zap
+                    className="w-3 h-3 animate-pulse"
+                    style={{ fill: tier.iconFill, color: tier.iconStroke }}
+                  />
+                ) : tier.isCosmic ? (
+                  <Sparkles
+                    className="w-3 h-3 animate-pulse"
+                    style={{ color: tier.iconFill }}
+                  />
+                ) : (
+                  <Flame
+                    className="w-3 h-3"
+                    style={{ fill: tier.iconFill, color: tier.iconStroke }}
+                  />
+                )}
                 <span>{player.reliabilityScore} PTS</span>
                 <Info className="w-2.5 h-2.5 opacity-60 ml-0.5" />
               </button>
@@ -90,10 +115,10 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
               <button
                 type="button"
                 onClick={onOpenInfo}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[10px] font-black uppercase tracking-wider cursor-pointer transition"
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase tracking-wider cursor-pointer transition ${playedStyle.className}`}
                 title="Veces confirmadas jugadas en esta cancha"
               >
-                <Award className="w-3 h-3 text-[var(--accent)]" />
+                <Award className="w-3 h-3" style={{ color: playedStyle.iconColor }} />
                 <span>{player.courtAttendanceCount} JUGADOS AQUÍ</span>
               </button>
 
@@ -187,6 +212,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 };

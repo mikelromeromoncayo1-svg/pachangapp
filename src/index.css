@@ -656,6 +656,189 @@ html.light .neon-headlight {
 
 .rondo-kick { animation: rondoKick 4.2s ease-in-out infinite; }
 
+/* ==================== EFECTOS ESTILO BALATRO + ESCALAS DE PUNTOS ==================== */
+
+/* 2 luces desfasadas 180° rotando por el contorno de las tarjetas de apuntados */
+@property --orbit-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes borderOrbit180 {
+  from {
+    --orbit-angle: 0deg;
+  }
+  to {
+    --orbit-angle: 360deg;
+  }
+}
+
+.card-orbit-border {
+  position: relative;
+  border-radius: 1.05rem;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--orbit-angle),
+    rgba(255, 255, 255, 0.08) 0deg 30deg,
+    var(--orbit-c1, var(--accent)) 48deg,
+    #ffffff 54deg,
+    var(--orbit-c1, var(--accent)) 60deg,
+    rgba(255, 255, 255, 0.08) 78deg 210deg,
+    var(--orbit-c2, var(--accent-bright)) 228deg,
+    #ffffff 234deg,
+    var(--orbit-c2, var(--accent-bright)) 240deg,
+    rgba(255, 255, 255, 0.08) 258deg 360deg
+  );
+  animation: borderOrbit180 5.2s linear infinite;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease;
+}
+
+.card-orbit-border:hover {
+  transform: scale(1.014);
+}
+
+.card-orbit-border:active {
+  transform: scale(1.028);
+}
+
+html.light .card-orbit-border {
+  background: conic-gradient(
+    from var(--orbit-angle),
+    rgba(15, 23, 42, 0.08) 0deg 30deg,
+    var(--orbit-c1, var(--accent)) 48deg,
+    #ffffff 54deg,
+    var(--orbit-c1, var(--accent)) 60deg,
+    rgba(15, 23, 42, 0.08) 78deg 210deg,
+    var(--orbit-c2, var(--accent-bright)) 228deg,
+    #ffffff 234deg,
+    var(--orbit-c2, var(--accent-bright)) 240deg,
+    rgba(15, 23, 42, 0.08) 258deg 360deg
+  );
+}
+
+/* Destello diagonal tipo carta foil (Balatro) */
+@keyframes foilSheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  65% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.foil-sheen-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.foil-sheen-layer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 46%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  animation: foilSheenSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Pop elástico tipo Balatro para contadores y puntos */
+@keyframes balatroScorePop {
+  0% {
+    transform: scale(0.72) rotate(-3deg);
+    filter: brightness(1.3);
+  }
+  55% {
+    transform: scale(1.16) rotate(2deg);
+    filter: brightness(1.18);
+  }
+  78% {
+    transform: scale(0.95) rotate(-1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+.animate-score-pop {
+  animation: balatroScorePop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Escalas progresivas de badges (Fuego -> Morado -> Azul -> Espacial -> Rayo) */
+@keyframes cosmicShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes electricSpark {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(253, 224, 71, 0.45), 0 0 16px rgba(56, 189, 248, 0.28);
+    filter: brightness(1);
+  }
+  18% {
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.85), 0 0 24px rgba(253, 224, 71, 0.7);
+    filter: brightness(1.22);
+  }
+  24% {
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
+    filter: brightness(0.98);
+  }
+  30% {
+    box-shadow: 0 0 16px rgba(253, 224, 71, 0.9), 0 0 22px rgba(255, 255, 255, 0.75);
+    filter: brightness(1.26);
+  }
+  42% {
+    box-shadow: 0 0 9px rgba(253, 224, 71, 0.45), 0 0 16px rgba(56, 189, 248, 0.3);
+    filter: brightness(1);
+  }
+}
+
+.tier-badge-fire {
+  background: linear-gradient(135deg, rgba(217, 70, 239, 0.2), rgba(249, 115, 22, 0.16));
+  box-shadow: 0 0 10px rgba(217, 70, 239, 0.22);
+}
+
+.tier-badge-purple-fire {
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.3), rgba(217, 70, 239, 0.26));
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.38);
+}
+
+.tier-badge-blue-fire {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(59, 130, 246, 0.26));
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+}
+
+.tier-badge-cosmic {
+  background: linear-gradient(120deg, #1e1b4b, #701a75, #0e7490, #312e81);
+  background-size: 220% 220%;
+  animation: cosmicShift 4.5s ease infinite;
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.35);
+}
+
+.tier-badge-lightning {
+  background: linear-gradient(120deg, #422006, #b45309, #0369a1, #ca8a04);
+  background-size: 200% 200%;
+  animation: cosmicShift 3s ease infinite, electricSpark 2.2s ease-in-out infinite;
+}
+
 /* Velo translúcido del fondo del chat en Modo Día */
 html.light .chat-backdrop-veil {
   background: linear-gradient(
