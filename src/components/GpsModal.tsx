@@ -120,9 +120,11 @@ export const GpsModal: React.FC<GpsModalProps> = ({
     onConfirmSuccess(player.id, result.delta, court.id);
   };
 
+  const prevTier = getReliabilityTier(player.reliabilityScore);
   const nextTier = getReliabilityTier(
     Math.max(0, player.reliabilityScore + (pointsSummary?.delta || 0))
   );
+  const rankedUp = Boolean(confirmed && pointsSummary && prevTier.id !== nextTier.id);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
@@ -150,60 +152,139 @@ export const GpsModal: React.FC<GpsModalProps> = ({
 
         {confirmed && pointsSummary ? (
           <div className="relative py-6 text-center space-y-3 overflow-hidden">
-            {/* Escena fluida de Llamarada + Relámpago estilo Duolingo / Balatro */}
+            {/* Escena fluida adaptada a la categoría actual (Fuego / Morado / Azul / Espacial / Rayo) */}
             <div className="relative w-28 h-28 mx-auto flex items-center justify-center">
-              {/* Ondas expansivas de energía */}
+              {/* Ondas expansivas con los colores exactos del rango */}
               <span
-                className="absolute inset-3 rounded-full border-2 border-[#e879f9]/80 animate-surge-ring"
-                style={{ animationDelay: '0s' }}
+                className="absolute inset-3 rounded-full border-2 animate-surge-ring"
+                style={{ borderColor: nextTier.textColor, animationDelay: '0s' }}
               />
               <span
-                className="absolute inset-3 rounded-full border-2 border-[var(--accent)]/80 animate-surge-ring"
-                style={{ animationDelay: '0.45s' }}
+                className="absolute inset-3 rounded-full border-2 animate-surge-ring"
+                style={{ borderColor: nextTier.orbitColor2, animationDelay: '0.45s' }}
               />
 
-              {/* Chispas / brasas ascendiendo */}
-              <span className="absolute left-4 bottom-8 w-2 h-2 rounded-full bg-[#fde047] shadow-[0_0_8px_#fde047] animate-ember-rise" style={{ animationDelay: '0.1s' }} />
-              <span className="absolute right-5 bottom-10 w-1.5 h-1.5 rounded-full bg-[#e879f9] shadow-[0_0_8px_#e879f9] animate-ember-rise" style={{ animationDelay: '0.45s' }} />
-              <span className="absolute left-9 bottom-6 w-1.5 h-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)] animate-ember-rise" style={{ animationDelay: '0.75s' }} />
-              <span className="absolute right-8 bottom-6 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#fff] animate-ember-rise" style={{ animationDelay: '1.05s' }} />
+              {/* Chispas / estrellas ascendiendo con el color del rango */}
+              <span
+                className="absolute left-4 bottom-8 w-2 h-2 rounded-full animate-ember-rise"
+                style={{ backgroundColor: nextTier.textColor, boxShadow: `0 0 8px ${nextTier.textColor}`, animationDelay: '0.1s' }}
+              />
+              <span
+                className="absolute right-5 bottom-10 w-1.5 h-1.5 rounded-full animate-ember-rise"
+                style={{ backgroundColor: nextTier.orbitColor2, boxShadow: `0 0 8px ${nextTier.orbitColor2}`, animationDelay: '0.45s' }}
+              />
+              <span
+                className="absolute left-9 bottom-6 w-1.5 h-1.5 rounded-full animate-ember-rise"
+                style={{ backgroundColor: '#ffffff', boxShadow: '0 0 8px #ffffff', animationDelay: '0.75s' }}
+              />
+              <span
+                className="absolute right-8 bottom-6 w-2 h-2 rounded-full animate-ember-rise"
+                style={{ backgroundColor: nextTier.textColor, boxShadow: `0 0 8px ${nextTier.textColor}`, animationDelay: '1.05s' }}
+              />
 
-              {/* Emblema animado de llamarada + relámpago */}
-              <div className="relative z-10 w-24 h-24 rounded-full bg-gradient-to-b from-fuchsia-500/25 via-[var(--accent)]/20 to-transparent border-2 border-white/80 shadow-[0_0_28px_rgba(232,121,249,0.5)] flex items-center justify-center animate-flame-surge">
-                <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  {/* Llamarada fluida exterior */}
-                  <g className="animate-flame-flicker">
+              {/* Emblema animado según la categoría */}
+              <div
+                className="relative z-10 w-24 h-24 rounded-full border-2 border-white/80 flex items-center justify-center animate-flame-surge"
+                style={{
+                  background: `radial-gradient(circle, ${nextTier.glowRgba} 0%, rgba(9,11,14,0.6) 72%)`,
+                  boxShadow: `0 0 30px ${nextTier.glowRgba}`,
+                }}
+              >
+                {nextTier.id === 'lightning' ? (
+                  /* MODO RAYO: relámpago eléctrico dorado + arcos de electricidad */
+                  <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 24L18 28L12 34" stroke="#38bdf8" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="animate-pulse" />
+                    <path d="M54 28L46 32L52 38" stroke="#38bdf8" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="animate-pulse" />
                     <path
-                      d="M32 7C32 7 48 19 48 35C48 46.5 41 56 32 56C22.5 56 16 48 16 37.5C16 29.5 20.5 22.8 24 19.5C23.8 24 26.2 26.5 28 27.5C27.2 20 29.5 12.5 32 7Z"
-                      fill="url(#gpsFlameGrad)"
+                      d="M36 6L16 36H30L25 58L49 27H34L36 6Z"
+                      fill="#fde047"
                       stroke="#ffffff"
-                      strokeWidth="1.5"
+                      strokeWidth="2"
                       strokeLinejoin="round"
                     />
-                    <path
-                      d="M32 25C32 25 40 32 40 40.5C40 47 36.5 52 32 52C27.5 52 24.5 47.5 24.5 41.8C24.5 36.2 28.2 30.8 32 25Z"
-                      fill="#fef08a"
-                      opacity="0.92"
+                    <path d="M34 14L22 33H31L34 14Z" fill="#ffffff" opacity="0.88" />
+                  </svg>
+                ) : nextTier.id === 'cosmic' ? (
+                  /* MODO ESPACIAL: planeta cósmico con anillo orbital y estrellas */
+                  <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse
+                      cx="32"
+                      cy="33"
+                      rx="26"
+                      ry="9.5"
+                      transform="rotate(-24 32 33)"
+                      stroke="#38bdf8"
+                      strokeWidth="3"
                     />
-                  </g>
-                  {/* Relámpago eléctrico atravesando el centro */}
-                  <path
-                    d="M36 14L23 35H32L28 52L43 29H34L36 14Z"
-                    fill="#ffffff"
-                    stroke="#38bdf8"
-                    strokeWidth="1.3"
-                    strokeLinejoin="round"
-                  />
-                  <defs>
-                    <linearGradient id="gpsFlameGrad" x1="32" y1="7" x2="32" y2="56" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#fde047" />
-                      <stop offset="45%" stopColor="#f97316" />
-                      <stop offset="100%" stopColor="#d946ef" />
-                    </linearGradient>
-                  </defs>
-                </svg>
+                    <circle cx="32" cy="32" r="14" fill="url(#cosmicPlanetGrad)" stroke="#f5d0fe" strokeWidth="1.8" />
+                    <circle cx="27" cy="27" r="4" fill="#ffffff" opacity="0.55" />
+                    <path d="M49 10L50.5 14L54.5 15.5L50.5 17L49 21L47.5 17L43.5 15.5L47.5 14Z" fill="#ffffff" className="animate-pulse" />
+                    <path d="M14 44L15 47L18 48L15 49L14 52L13 49L10 48L13 47Z" fill="#38bdf8" className="animate-pulse" />
+                    <defs>
+                      <linearGradient id="cosmicPlanetGrad" x1="18" y1="18" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#e879f9" />
+                        <stop offset="55%" stopColor="#7e22ce" />
+                        <stop offset="100%" stopColor="#0e7490" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                ) : (
+                  /* FUEGO / FUEGO MORADO / FUEGO AZUL: llamarada fluida con paleta de la categoría */
+                  <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g className="animate-flame-flicker">
+                      <path
+                        d="M32 7C32 7 48 19 48 35C48 46.5 41 56 32 56C22.5 56 16 48 16 37.5C16 29.5 20.5 22.8 24 19.5C23.8 24 26.2 26.5 28 27.5C27.2 20 29.5 12.5 32 7Z"
+                        fill="url(#gpsTierFlameGrad)"
+                        stroke="#ffffff"
+                        strokeWidth="1.6"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M32 25C32 25 40 32 40 40.5C40 47 36.5 52 32 52C27.5 52 24.5 47.5 24.5 41.8C24.5 36.2 28.2 30.8 32 25Z"
+                        fill={
+                          nextTier.id === 'blue_fire'
+                            ? '#e0f2fe'
+                            : nextTier.id === 'purple_fire'
+                            ? '#f5d0fe'
+                            : '#fef08a'
+                        }
+                        opacity="0.94"
+                      />
+                    </g>
+                    <defs>
+                      <linearGradient id="gpsTierFlameGrad" x1="32" y1="7" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+                        {nextTier.id === 'blue_fire' ? (
+                          <>
+                            <stop offset="0%" stopColor="#e0f2fe" />
+                            <stop offset="45%" stopColor="#38bdf8" />
+                            <stop offset="100%" stopColor="#0369a1" />
+                          </>
+                        ) : nextTier.id === 'purple_fire' ? (
+                          <>
+                            <stop offset="0%" stopColor="#f5d0fe" />
+                            <stop offset="45%" stopColor="#c084fc" />
+                            <stop offset="100%" stopColor="#7e22ce" />
+                          </>
+                        ) : (
+                          <>
+                            <stop offset="0%" stopColor="#fde047" />
+                            <stop offset="45%" stopColor="#f97316" />
+                            <stop offset="100%" stopColor="#d946ef" />
+                          </>
+                        )}
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                )}
               </div>
             </div>
+
+            {rankedUp && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/30 text-[10px] font-black uppercase tracking-widest text-white animate-score-pop">
+                <TierIcon tierId={nextTier.id} className="w-3.5 h-3.5" />
+                <span>¡Subida de rango! · {nextTier.label}</span>
+              </div>
+            )}
 
             <h3 className="text-lg font-black text-white uppercase tracking-tight m-0">
               ¡Asistencia confirmada en el lugar!
@@ -215,7 +296,8 @@ export const GpsModal: React.FC<GpsModalProps> = ({
 
             <div
               key={animatedDelta}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-fuchsia-500/20 border-2 border-fuchsia-400/60 text-[#f0abfc] text-sm font-black uppercase shadow-[0_0_20px_rgba(217,70,239,0.35)] animate-score-pop"
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl border-2 text-sm font-black uppercase animate-score-pop ${nextTier.badgeClass}`}
+              style={{ color: nextTier.textColor, boxShadow: `0 0 22px ${nextTier.glowRgba}` }}
             >
               <TierIcon tierId={nextTier.id} className="w-4 h-4" />
               <span>

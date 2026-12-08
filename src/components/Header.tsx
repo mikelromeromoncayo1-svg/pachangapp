@@ -118,7 +118,10 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="text-xs font-extrabold text-zinc-200 leading-tight max-w-[60px] sm:max-w-[88px] truncate">
                 {user.nick}
               </div>
-              <div className="flex items-center gap-0.5 text-[10px] font-black text-[#e879f9]">
+              <div
+                className="flex items-center gap-0.5 text-[10px] font-black"
+                style={{ color: tier.textColor }}
+              >
                 <TierIcon tierId={tier.id} className="w-3 h-3" />
                 <span>{user.reliabilityScore} PTS</span>
               </div>

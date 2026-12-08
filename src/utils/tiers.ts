@@ -11,6 +11,8 @@ export interface ReliabilityTier {
   label: string;
   minPoints: number;
   badgeClass: string;
+  textColor: string;
+  glowRgba: string;
   iconFill: string;
   iconStroke: string;
   orbitColor1: string;
@@ -30,6 +32,8 @@ export function getReliabilityTier(score: number): ReliabilityTier {
       label: 'Modo Rayo',
       minPoints: 280,
       badgeClass: 'tier-badge-lightning text-amber-100 border-amber-300/70',
+      textColor: '#fde047',
+      glowRgba: 'rgba(253, 224, 71, 0.55)',
       iconFill: '#fde047',
       iconStroke: '#ffffff',
       orbitColor1: '#fde047',
@@ -43,6 +47,8 @@ export function getReliabilityTier(score: number): ReliabilityTier {
       label: 'Modo Espacial',
       minPoints: 200,
       badgeClass: 'tier-badge-cosmic text-fuchsia-100 border-fuchsia-400/60',
+      textColor: '#e879f9',
+      glowRgba: 'rgba(192, 132, 252, 0.55)',
       iconFill: '#e879f9',
       iconStroke: '#38bdf8',
       orbitColor1: '#c084fc',
@@ -56,6 +62,8 @@ export function getReliabilityTier(score: number): ReliabilityTier {
       label: 'Fuego Azul',
       minPoints: 150,
       badgeClass: 'tier-badge-blue-fire text-sky-200 border-sky-400/60',
+      textColor: '#38bdf8',
+      glowRgba: 'rgba(56, 189, 248, 0.52)',
       iconFill: '#38bdf8',
       iconStroke: '#bae6fd',
       orbitColor1: '#38bdf8',
@@ -68,6 +76,8 @@ export function getReliabilityTier(score: number): ReliabilityTier {
       label: 'Fuego Morado',
       minPoints: 120,
       badgeClass: 'tier-badge-purple-fire text-purple-200 border-purple-400/60',
+      textColor: '#c084fc',
+      glowRgba: 'rgba(168, 85, 247, 0.52)',
       iconFill: '#a855f7',
       iconStroke: '#e879f9',
       orbitColor1: '#c084fc',
@@ -80,6 +90,8 @@ export function getReliabilityTier(score: number): ReliabilityTier {
       label: 'Fuego',
       minPoints: 100,
       badgeClass: 'tier-badge-fire text-[#f0abfc] border-fuchsia-500/45',
+      textColor: '#f0abfc',
+      glowRgba: 'rgba(217, 70, 239, 0.48)',
       iconFill: '#d946ef',
       iconStroke: '#f0abfc',
       orbitColor1: 'var(--accent)',
@@ -91,6 +103,8 @@ export function getReliabilityTier(score: number): ReliabilityTier {
     label: 'En juego',
     minPoints: 0,
     badgeClass: 'bg-zinc-800/90 text-[#e879f9] border-fuchsia-500/30',
+    textColor: '#e879f9',
+    glowRgba: 'rgba(217, 70, 239, 0.35)',
     iconFill: '#d946ef',
     iconStroke: '#e879f9',
     orbitColor1: 'var(--accent)',

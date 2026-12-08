@@ -206,17 +206,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         )}
 
-        {/* Puntos y Nivel de Fiabilidad con escala visual progresiva */}
+        {/* Puntos y Nivel de Fiabilidad con color y brillo acorde a la categoría */}
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
           <div className={`p-3 rounded-2xl border text-center space-y-1 ${tier.badgeClass}`}>
             <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
               <TierIcon tierId={tier.id} className="w-4 h-4" />
               Fiabilidad
             </div>
-            <div className="text-xl font-black text-white drop-shadow-sm">
+            <div
+              className="text-xl font-black drop-shadow-sm"
+              style={{ color: tier.textColor }}
+            >
               {user.reliabilityScore} PTS
             </div>
-            <span className="text-[10px] font-black uppercase tracking-wider block">
+            <span
+              className="text-[10px] font-black uppercase tracking-wider block"
+              style={{ color: tier.textColor }}
+            >
               {tier.label}
             </span>
           </div>
@@ -226,7 +232,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <Award className="w-3.5 h-3.5" style={{ color: playedStyle.iconColor }} />
               Partidos
             </div>
-            <div className="text-xl font-black text-white drop-shadow-sm">
+            <div
+              className="text-xl font-black drop-shadow-sm"
+              style={{ color: playedStyle.iconColor }}
+            >
               {totalPlayed}
             </div>
             <span className="text-[10px] font-bold text-zinc-300 block">
