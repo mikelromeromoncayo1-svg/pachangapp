@@ -98,13 +98,22 @@ export async function deleteCloudReport(reportId: string): Promise<void> {
   await supabase.from('reports').delete().eq('id', reportId);
 }
 
-// --- PERFILES / CÓDIGO DE RECUPERACIÓN ---
+// --- PERFILES / CÓDIGO DE RECUPERACIÓN + GOOGLE AUTH ---
 export async function upsertCloudProfile(profile: import('../types').UserProfile): Promise<boolean> {
-  if (!supabase || !profile.recoveryCode) return false;
+  if (!supabase) return false;
   try {
-    const code = profile.recoveryCode.trim().toUpperCase();
-    const { error } = await supabase.from('profiles').upsert({ id: code, data: profile });
-    return !error;
+    let ok = false;
+    if (profile.recoveryCode) {
+      const code = profile.recoveryCode.trim().toUpperCase();
+      const { error } = await supabase.from('profiles').upsert({ id: code, data: profile });
+      if (!error) ok = true;
+    }
+    if (profile.googleId) {
+      const gKey = `google_${profile.googleId}`;
+      const { error } = await supabase.from('profiles').upsert({ id: gKey, data: profile });
+      if (!error) ok = true;
+    }
+    return ok;
   } catch {
     return false;
   }
@@ -126,4 +135,45 @@ export async function fetchCloudProfileByCode(
   } catch {
     return null;
   }
+}
+
+export async function fetchCloudProfileByGoogleId(
+  googleId: string
+): Promise<import('../types').UserProfile | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('data')
+      .eq('id', `google_${googleId}`)
+      .maybeSingle();
+    if (error || !data?.data) return null;
+    return data.data as import('../types').UserProfile;
+  } catch {
+    return null;
+  }
+}
+
+export async function signInWithGoogle(): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Supabase no está configurado.' };
+  try {
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo },
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'No se pudo iniciar sesión con Google.' };
+  }
+}
+
+export async function signOutGoogle(): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.auth.signOut();
+  } catch {}
 }

@@ -26,6 +26,7 @@ import {
   isMessageValid,
   getTodayDateString,
   getNext7Days,
+  generateRecoveryCode,
 } from './utils/storage';
 import { Header } from './components/Header';
 import { ExploreHeader } from './components/ExploreHeader';
@@ -83,6 +84,7 @@ import {
   deleteCloudReport,
   upsertCloudProfile,
   fetchCloudProfileByCode,
+  fetchCloudProfileByGoogleId,
 } from './utils/supabase';
 
 const STORAGE_ACTIVE_TAB_KEY = 'pachangapp_active_tab_v1';
@@ -276,12 +278,88 @@ export function App() {
     } catch {}
   }, [courts]);
 
-  // Sincronizar perfil con Supabase (si existe código de recuperación) para poder recuperarlo en otro móvil
+  // Sincronizar perfil con Supabase (si existe código de recuperación o Google) para poder recuperarlo en otro móvil
   useEffect(() => {
-    if (isRegistered && user.recoveryCode) {
+    if (isRegistered && (user.recoveryCode || user.googleId)) {
       upsertCloudProfile(user);
     }
   }, [isRegistered, user]);
+
+  // Escuchar sesión de Google (Supabase Auth) para recuperar o vincular perfil automáticamente
+  useEffect(() => {
+    if (!supabase) return;
+
+    const handleAuthUser = async (authUser: {
+      id: string;
+      email?: string;
+      user_metadata?: { full_name?: string; name?: string; avatar_url?: string };
+    }) => {
+      const cloudProfile = await fetchCloudProfileByGoogleId(authUser.id);
+      if (cloudProfile) {
+        setUser(cloudProfile);
+        saveUserProfile(cloudProfile);
+        setIsRegistered(true);
+        return;
+      }
+
+      // Si no existía perfil en la nube para este Google, vincular el actual o crear uno nuevo
+      if (hasRegisteredProfile()) {
+        setUser((prev) => {
+          const linked: UserProfile = {
+            ...prev,
+            googleId: authUser.id,
+            googleEmail: authUser.email,
+            recoveryCode: prev.recoveryCode || generateRecoveryCode(),
+          };
+          saveUserProfile(linked);
+          upsertCloudProfile(linked);
+          return linked;
+        });
+      } else {
+        const googleName =
+          authUser.user_metadata?.full_name ||
+          authUser.user_metadata?.name ||
+          (authUser.email ? authUser.email.split('@')[0] : 'Jugador');
+        const newProfile: UserProfile = {
+          id: 'user_' + authUser.id.slice(0, 10),
+          nick: googleName.slice(0, 22),
+          avatarUrl: authUser.user_metadata?.avatar_url || '⚡',
+          reliabilityScore: 100,
+          courtStats: {
+            biurdana: 0,
+            mendillorri: 0,
+            cuatrovientos: 0,
+            ermitagana: 0,
+          },
+          favoriteCourtIds: ['biurdana'],
+          isDeveloper: false,
+          recoveryCode: generateRecoveryCode(),
+          googleId: authUser.id,
+          googleEmail: authUser.email,
+        };
+        setUser(newProfile);
+        saveUserProfile(newProfile);
+        upsertCloudProfile(newProfile);
+        setIsRegistered(true);
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        handleAuthUser(data.session.user);
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        handleAuthUser(session.user);
+      }
+    });
+
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, []);
 
   // Modales
   const [isJoinOpen, setIsJoinOpen] = useState(false);
