@@ -916,6 +916,22 @@ html.light .card-orbit-border {
   animation: emberRise 1.6s ease-out infinite;
 }
 
+/* Transición fluida al cambiar de pestaña (Explorar / Mis Citas / Perfil) */
+@keyframes tabViewEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.animate-tab-enter {
+  animation: tabViewEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Velo translúcido del fondo del chat en Modo Día */
 html.light .chat-backdrop-veil {
   background: linear-gradient(

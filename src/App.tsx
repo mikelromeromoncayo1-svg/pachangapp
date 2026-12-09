@@ -64,6 +64,7 @@ import {
 } from 'lucide-react';
 import { fetchPamplonaWeather, type WeatherDay } from './utils/weather';
 import { isExpired } from './utils/geo';
+import { triggerHaptic } from './utils/haptics';
 import {
   isCloudEnabled,
   supabase,
@@ -161,6 +162,9 @@ export function App() {
   }, [sportMode]);
 
   const setSportMode = (mode: SportType) => {
+    if (mode !== sportMode) {
+      triggerHaptic('tap');
+    }
     setSportModeState(mode);
     setOpenOtherChatCourtId(null);
     try {
@@ -706,6 +710,7 @@ export function App() {
     setPlayers(updatedPlayers);
     saveStoredPlayers(updatedPlayers);
     upsertCloudPlayer(newRecord);
+    triggerHaptic('success');
 
     // Registrar compromiso pendiente para control de no-confirmación (-5 pts si caduca sin confirmar GPS)
     const replacedIds = new Set(previousToRemove.map((p) => p.id));
@@ -1016,7 +1021,7 @@ export function App() {
 
         {/* ==================== TAB 1: EXPLORAR ==================== */}
         {activeTab === 'explore' && (
-          <div className="space-y-4 animate-in fade-in duration-200">
+          <div className="space-y-4 animate-tab-enter">
             {/* Header de Exploración en tarjeta con borde blanco neón estilo faro */}
             <div className="p-3 rounded-3xl bg-[#0c0f14] neon-headlight">
               <ExploreHeader
@@ -1378,7 +1383,7 @@ export function App() {
 
         {/* ==================== TAB 2: MIS CITAS & CHAT ==================== */}
         {activeTab === 'commitments' && (
-          <div className="space-y-4 animate-in fade-in duration-200">
+          <div className="space-y-4 animate-tab-enter">
             {/* Tarjeta de Compromiso Activo + su Chat directo */}
             {userActiveCommitment ? (
               <>
@@ -1576,7 +1581,7 @@ export function App() {
 
         {/* ==================== TAB 3: PERFIL & DESARROLLADOR ==================== */}
         {activeTab === 'profile' && (
-          <div className="animate-in fade-in duration-200">
+          <div className="animate-tab-enter">
             <ProfileView
               user={user}
               courts={courts}

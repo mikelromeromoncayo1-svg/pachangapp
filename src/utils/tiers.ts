@@ -148,3 +148,42 @@ export function getPlayedBadgeClass(count: number): {
     iconColor: '#38bdf8',
   };
 }
+
+const TIER_MILESTONES = [0, 100, 120, 150, 200, 280] as const;
+
+/**
+ * Calcula el progreso hacia la siguiente categoría visual de Fiabilidad.
+ */
+export function getNextReliabilityProgress(score: number): {
+  currentTier: ReliabilityTier;
+  nextTier: ReliabilityTier | null;
+  pointsNeeded: number;
+  progressPct: number;
+} {
+  const currentTier = getReliabilityTier(score);
+  const nextMilestone = TIER_MILESTONES.find((m) => m > score);
+
+  if (nextMilestone === undefined) {
+    return {
+      currentTier,
+      nextTier: null,
+      pointsNeeded: 0,
+      progressPct: 100,
+    };
+  }
+
+  const nextTier = getReliabilityTier(nextMilestone);
+  const prevMilestone = currentTier.minPoints;
+  const span = Math.max(1, nextMilestone - prevMilestone);
+  const progressPct = Math.min(
+    100,
+    Math.max(4, Math.round(((score - prevMilestone) / span) * 100))
+  );
+
+  return {
+    currentTier,
+    nextTier,
+    pointsNeeded: nextMilestone - score,
+    progressPct,
+  };
+}

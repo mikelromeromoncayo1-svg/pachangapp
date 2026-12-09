@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import type { UserProfile, Court, ReportItem, PlayerRecord } from '../types';
 import { AvatarCropModal } from './AvatarCropModal';
 import { TierIcon } from './TierIcon';
-import { getReliabilityTier, getPlayedBadgeClass } from '../utils/tiers';
+import { getReliabilityTier, getPlayedBadgeClass, getNextReliabilityProgress } from '../utils/tiers';
 import {
   Camera,
   Award,
@@ -127,6 +127,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   const totalPlayed = Object.values(user.courtStats).reduce((a, b) => a + b, 0);
   const tier = getReliabilityTier(user.reliabilityScore);
+  const nextProgress = getNextReliabilityProgress(user.reliabilityScore);
   const playedStyle = getPlayedBadgeClass(totalPlayed);
 
   return (
@@ -241,6 +242,51 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <span className="text-[10px] font-bold text-zinc-300 block">
               Confirmados GPS
             </span>
+          </div>
+        </div>
+
+        {/* Barra de progreso hacia el siguiente rango visual */}
+        <div className="p-3 rounded-2xl bg-zinc-950/75 border border-zinc-800/90 space-y-2">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="font-bold text-zinc-300 flex items-center gap-1.5 min-w-0 truncate">
+              <TierIcon tierId={tier.id} className="w-3.5 h-3.5" />
+              {nextProgress.nextTier ? (
+                <span className="truncate">
+                  Te faltan{' '}
+                  <strong style={{ color: nextProgress.nextTier.textColor }}>
+                    {nextProgress.pointsNeeded} PTS
+                  </strong>{' '}
+                  para{' '}
+                  <strong style={{ color: nextProgress.nextTier.textColor }}>
+                    {nextProgress.nextTier.label}
+                  </strong>
+                </span>
+              ) : (
+                <span style={{ color: tier.textColor }} className="font-black">
+                  ¡Rango máximo desbloqueado! ({tier.label})
+                </span>
+              )}
+            </span>
+
+            {nextProgress.nextTier && (
+              <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-black text-zinc-400">
+                <TierIcon tierId={nextProgress.nextTier.id} className="w-3.5 h-3.5" />
+                <span>{nextProgress.nextTier.minPoints}</span>
+              </span>
+            )}
+          </div>
+
+          <div className="h-2 w-full rounded-full bg-zinc-800/90 overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-700 ease-out"
+              style={{
+                width: `${nextProgress.progressPct}%`,
+                background: nextProgress.nextTier
+                  ? `linear-gradient(90deg, ${tier.textColor}, ${nextProgress.nextTier.textColor})`
+                  : `linear-gradient(90deg, ${tier.textColor}, #38bdf8)`,
+                boxShadow: `0 0 10px ${nextProgress.nextTier ? nextProgress.nextTier.glowRgba : tier.glowRgba}`,
+              }}
+            />
           </div>
         </div>
       </div>

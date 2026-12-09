@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import type { Court, PlayerRecord } from '../types';
 import { calculateDistanceMeters, calculateReliabilityDelta } from '../utils/geo';
 import { getReliabilityTier } from '../utils/tiers';
+import { triggerHaptic } from '../utils/haptics';
 import { TierIcon } from './TierIcon';
 import {
   MapPin,
@@ -117,6 +118,7 @@ export const GpsModal: React.FC<GpsModalProps> = ({
 
     setPointsSummary(result);
     setConfirmed(true);
+    triggerHaptic('success');
     onConfirmSuccess(player.id, result.delta, court.id);
   };
 

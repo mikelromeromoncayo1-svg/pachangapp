@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import type { Court, PlayerRecord, SportType } from '../types';
+import { triggerHaptic } from '../utils/haptics';
 import { Users, Zap, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface CourtSelectorProps {
@@ -45,18 +46,21 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
 
   const goPrev = () => {
     if (total <= 1) return;
+    triggerHaptic('tick');
     setSlideDir('left');
     onSelectCourt(courts[prevIndex].id);
   };
 
   const goNext = () => {
     if (total <= 1) return;
+    triggerHaptic('tick');
     setSlideDir('right');
     onSelectCourt(courts[nextIndex].id);
   };
 
   const handleSelectDirect = (idx: number) => {
     if (idx === selectedIndex) return;
+    triggerHaptic('tick');
     setSlideDir(idx > selectedIndex ? 'right' : 'left');
     onSelectCourt(courts[idx].id);
   };
