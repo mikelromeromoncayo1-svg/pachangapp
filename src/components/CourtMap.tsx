@@ -217,7 +217,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
           onSelectCourt(id);
         } else if (target.id.startsWith('btn-share-')) {
           const id = target.id.replace('btn-share-', '');
-          const shareUrl = `${window.location.origin}${window.location.pathname}?court=${id}`;
+          const shareUrl = `${window.location.origin}${window.location.pathname}?court=${id}&sport=${sportMode}`;
           navigator.clipboard.writeText(shareUrl).then(() => {
             target.innerText = '✓';
             setTimeout(() => {

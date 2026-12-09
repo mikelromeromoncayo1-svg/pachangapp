@@ -170,6 +170,14 @@ export function saveStoredPlayers(players: PlayerRecord[]): void {
   }
 }
 
+// Generador de código de recuperación único sin caracteres confusos (sin O/0 ni I/1)
+export function generateRecoveryCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const pick = (n: number) =>
+    Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  return `PACH-${pick(4)}-${pick(2)}`;
+}
+
 // Perfil de Usuario
 export function hasRegisteredProfile(): boolean {
   try {
@@ -186,6 +194,10 @@ export function loadUserProfile(): UserProfile {
       const p = JSON.parse(raw);
       if (!p.favoriteCourtIds) p.favoriteCourtIds = ['biurdana'];
       if (p.isDeveloper === undefined) p.isDeveloper = false;
+      if (!p.recoveryCode) {
+        p.recoveryCode = generateRecoveryCode();
+        saveUserProfile(p);
+      }
       return p;
     }
   } catch {}
@@ -199,9 +211,11 @@ export function loadUserProfile(): UserProfile {
       biurdana: 0,
       mendillorri: 0,
       cuatrovientos: 0,
+      ermitagana: 0,
     },
     favoriteCourtIds: ['biurdana'],
     isDeveloper: false,
+    recoveryCode: generateRecoveryCode(),
   };
   return defaultUser;
 }

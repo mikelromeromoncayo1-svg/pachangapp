@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   Check,
   Trash2,
+  KeyRound,
+  Copy,
 } from 'lucide-react';
 
 interface ProfileViewProps {
@@ -22,6 +24,7 @@ interface ProfileViewProps {
   onResolveReport: (reportId: string) => void;
   onDeleteCourt: (courtId: string) => void;
   onRemovePlayerAvatar?: (nick: string, userId?: string) => void;
+  onRecoverByCode?: (code: string) => Promise<boolean>;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -34,10 +37,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onResolveReport,
   onDeleteCourt,
   onRemovePlayerAvatar,
+  onRecoverByCode,
 }) => {
   const [nick, setNick] = useState(user.nick);
   const [isSavedNotice, setIsSavedNotice] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [showRecoverBox, setShowRecoverBox] = useState(false);
+  const [recoverCodeInput, setRecoverCodeInput] = useState('');
+  const [recoverStatus, setRecoverStatus] = useState<'idle' | 'loading' | 'error' | 'ok'>('idle');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Formulario de reporte
@@ -289,6 +297,118 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             />
           </div>
         </div>
+      </div>
+
+      {/* Código de Recuperación de Perfil y Puntos */}
+      <div className="p-4 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-black uppercase tracking-wider text-white m-0 flex items-center gap-1.5">
+            <KeyRound className="w-3.5 h-3.5 text-[var(--accent)]" />
+            Código de Recuperación
+          </h3>
+          {onRecoverByCode && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowRecoverBox((prev) => !prev);
+                setRecoverStatus('idle');
+              }}
+              className="text-[10px] font-black uppercase text-[var(--accent)] hover:underline cursor-pointer"
+            >
+              {showRecoverBox ? 'Cerrar' : 'Usar otro código'}
+            </button>
+          )}
+        </div>
+
+        <p className="text-[11px] text-zinc-400 m-0">
+          Guarda este código para recuperar tus puntos y partidos si cambias de móvil o borras caché.
+        </p>
+
+        <div className="flex items-center gap-2">
+          <div className="flex-1 py-2 px-3 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-sm font-black tracking-widest text-white text-center select-all">
+            {user.recoveryCode || '—'}
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              if (!user.recoveryCode) return;
+              try {
+                await navigator.clipboard.writeText(user.recoveryCode);
+              } catch {
+                const dummy = document.createElement('input');
+                dummy.value = user.recoveryCode;
+                document.body.appendChild(dummy);
+                dummy.select();
+                document.execCommand('copy');
+                document.body.removeChild(dummy);
+              }
+              setCopiedCode(true);
+              setTimeout(() => setCopiedCode(false), 2500);
+            }}
+            className="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-black text-white flex items-center gap-1 cursor-pointer shrink-0"
+          >
+            {copiedCode ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>Copiado</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copiar</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {showRecoverBox && onRecoverByCode && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!recoverCodeInput.trim()) return;
+              setRecoverStatus('loading');
+              const ok = await onRecoverByCode(recoverCodeInput.trim());
+              if (ok) {
+                setRecoverStatus('ok');
+                setRecoverCodeInput('');
+                setTimeout(() => setShowRecoverBox(false), 1800);
+              } else {
+                setRecoverStatus('error');
+              }
+            }}
+            className="pt-2 border-t border-zinc-800 space-y-2"
+          >
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={recoverCodeInput}
+                onChange={(e) => {
+                  setRecoverCodeInput(e.target.value.toUpperCase());
+                  setRecoverStatus('idle');
+                }}
+                placeholder="PACH-XXXX-XX"
+                className="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-xs font-mono font-bold text-white uppercase focus:outline-none focus:border-[var(--accent)]"
+              />
+              <button
+                type="submit"
+                disabled={recoverStatus === 'loading'}
+                className="px-3 py-2 rounded-xl bg-[var(--accent)] text-black text-xs font-black uppercase cursor-pointer disabled:opacity-50"
+              >
+                {recoverStatus === 'loading' ? '...' : 'Cargar'}
+              </button>
+            </div>
+            {recoverStatus === 'error' && (
+              <p className="text-[11px] text-rose-400 font-bold m-0">
+                No se encontró ningún perfil en la nube con ese código.
+              </p>
+            )}
+            {recoverStatus === 'ok' && (
+              <p className="text-[11px] text-[#10b981] font-bold m-0">
+                ¡Perfil y puntos recuperados correctamente!
+              </p>
+            )}
+          </form>
+        )}
       </div>
 
       {/* Historial de Canchas Jugadas Confirmadas */}

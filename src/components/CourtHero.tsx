@@ -82,14 +82,14 @@ export const CourtHero: React.FC<CourtHeroProps> = ({
   };
 
   const handleShare = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?court=${court.id}&sport=${sportMode}`;
     try {
-      const shareUrl = `${window.location.origin}${window.location.pathname}?court=${court.id}`;
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
       const dummy = document.createElement('input');
-      dummy.value = `${window.location.origin}${window.location.pathname}?court=${court.id}`;
+      dummy.value = shareUrl;
       document.body.appendChild(dummy);
       dummy.select();
       document.execCommand('copy');

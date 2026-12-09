@@ -83,13 +83,15 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setSport(defaultSport);
+      setNick(user.nick);
+      setAvatarUrl(user.avatarUrl);
       if (defaultTime) {
         setTargetTime(defaultTime);
       }
       setNotes('');
       setHasBall(false);
     }
-  }, [isOpen, defaultTime, defaultSport]);
+  }, [isOpen, defaultTime, defaultSport, user.nick, user.avatarUrl]);
 
   if (!isOpen) return null;
 

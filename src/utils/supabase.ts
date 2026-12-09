@@ -97,3 +97,33 @@ export async function deleteCloudReport(reportId: string): Promise<void> {
   if (!supabase) return;
   await supabase.from('reports').delete().eq('id', reportId);
 }
+
+// --- PERFILES / CÓDIGO DE RECUPERACIÓN ---
+export async function upsertCloudProfile(profile: import('../types').UserProfile): Promise<boolean> {
+  if (!supabase || !profile.recoveryCode) return false;
+  try {
+    const code = profile.recoveryCode.trim().toUpperCase();
+    const { error } = await supabase.from('profiles').upsert({ id: code, data: profile });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchCloudProfileByCode(
+  recoveryCode: string
+): Promise<import('../types').UserProfile | null> {
+  if (!supabase) return null;
+  try {
+    const code = recoveryCode.trim().toUpperCase();
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('data')
+      .eq('id', code)
+      .maybeSingle();
+    if (error || !data?.data) return null;
+    return data.data as import('../types').UserProfile;
+  } catch {
+    return null;
+  }
+}

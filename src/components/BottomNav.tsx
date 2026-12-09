@@ -8,6 +8,7 @@ interface BottomNavProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   hasActiveCommitment: boolean;
+  unreadChatCount?: number;
 }
 
 const TAB_INDEX: Record<ActiveTab, number> = {
@@ -20,6 +21,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
   onSelectTab,
   hasActiveCommitment,
+  unreadChatCount = 0,
 }) => {
   const activeIdx = TAB_INDEX[activeTab];
 
@@ -68,8 +70,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
-            {hasActiveCommitment && (
-              <span className="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
+            {unreadChatCount > 0 ? (
+              <span className="absolute top-1 right-3.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white keep-white text-[9px] font-black flex items-center justify-center leading-none shadow-md">
+                {unreadChatCount > 9 ? '9+' : unreadChatCount}
+              </span>
+            ) : (
+              hasActiveCommitment && (
+                <span className="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
+              )
             )}
             <CalendarCheck className={`w-5 h-5 transition-transform duration-200 ${activeTab === 'commitments' ? 'stroke-[2.6] scale-110' : 'stroke-[2]'}`} />
             <span className="text-[10px] font-bold uppercase tracking-wider mt-0.5">

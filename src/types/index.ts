@@ -48,6 +48,7 @@ export interface UserProfile {
   courtStats: Record<string, number>; // courtId -> asistencias
   favoriteCourtIds: string[]; // canchas favoritas
   isDeveloper: boolean; // acceso al panel desarrollador
+  recoveryCode?: string; // código único ej. PACH-7K9M para recuperar perfil y puntos
 }
 
 export interface ReportItem {

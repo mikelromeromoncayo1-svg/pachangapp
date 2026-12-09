@@ -81,6 +81,8 @@ import {
   fetchCloudReports,
   upsertCloudReport,
   deleteCloudReport,
+  upsertCloudProfile,
+  fetchCloudProfileByCode,
 } from './utils/supabase';
 
 const STORAGE_ACTIVE_TAB_KEY = 'pachangapp_active_tab_v1';
@@ -88,6 +90,22 @@ const STORAGE_THEME_KEY = 'pachangapp_theme_v1';
 const STORAGE_SPORT_MODE_KEY = 'pachangapp_sport_mode_v1';
 const STORAGE_PENDING_COMMITMENTS_KEY = 'pachangapp_pending_commitments_v1';
 const STORAGE_NOTIFICATIONS_KEY = 'pachangapp_notifications_v1';
+const STORAGE_CHAT_SEEN_KEY = 'pachangapp_chat_seen_v1';
+
+function loadChatSeenMap(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(STORAGE_CHAT_SEEN_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveChatSeenMap(map: Record<string, number>): void {
+  try {
+    localStorage.setItem(STORAGE_CHAT_SEEN_KEY, JSON.stringify(map));
+  } catch {}
+}
 
 interface PendingCommitmentTrack {
   id: string;
@@ -243,10 +261,14 @@ export function App() {
     zoom: 14,
   });
 
-  // Leer parámetro ?court=id si alguien comparte enlace directo
+  // Leer parámetros ?court=id&sport=futbol|basket si alguien comparte enlace directo
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
+      const sportParam = params.get('sport');
+      if (sportParam === 'futbol' || sportParam === 'basket') {
+        setSportModeState(sportParam);
+      }
       const courtParam = params.get('court');
       if (courtParam && courts.some((c) => c.id === courtParam)) {
         setSelectedCourtId(courtParam);
@@ -254,10 +276,27 @@ export function App() {
     } catch {}
   }, [courts]);
 
+  // Sincronizar perfil con Supabase (si existe código de recuperación) para poder recuperarlo en otro móvil
+  useEffect(() => {
+    if (isRegistered && user.recoveryCode) {
+      upsertCloudProfile(user);
+    }
+  }, [isRegistered, user]);
+
   // Modales
   const [isJoinOpen, setIsJoinOpen] = useState(false);
   const [joinDefaultTime, setJoinDefaultTime] = useState<string | undefined>(undefined);
   const [openOtherChatCourtId, setOpenOtherChatCourtId] = useState<string | null>(null);
+  const [chatSeenMap, setChatSeenMap] = useState<Record<string, number>>(loadChatSeenMap);
+
+  const markChatSeen = (courtId: string, sport: SportType = sportMode) => {
+    const key = `${courtId}_${sport}`;
+    setChatSeenMap((prev) => {
+      const next = { ...prev, [key]: Date.now() };
+      saveChatSeenMap(next);
+      return next;
+    });
+  };
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>(loadNotifications);
@@ -595,6 +634,35 @@ export function App() {
       if (m.text.startsWith('⚽')) return sportMode === 'futbol';
       return true;
     });
+
+  // Contar mensajes sin leer en un chat concreto (solo de otros usuarios)
+  const getUnreadCountForCourt = (courtId: string) => {
+    const key = `${courtId}_${sportMode}`;
+    const lastSeen = chatSeenMap[key] || 0;
+    return getCourtMessagesForSport(courtId).filter((m) => {
+      const isMine =
+        (m.senderId && m.senderId === user.id) ||
+        m.senderNick.trim().toLowerCase() === normalizedUserNick;
+      return !isMine && m.timestamp > lastSeen;
+    }).length;
+  };
+
+  const totalUnreadChatsForSport = sportCourts.reduce(
+    (sum, c) => sum + getUnreadCountForCourt(c.id),
+    0
+  );
+
+  // Marcar como leído el chat abierto automáticamente al entrar en Mis Citas
+  useEffect(() => {
+    if (activeTab === 'commitments') {
+      if (userActiveCommitment) {
+        markChatSeen(userActiveCommitment.courtId, sportMode);
+      }
+      if (openOtherChatCourtId) {
+        markChatSeen(openOtherChatCourtId, sportMode);
+      }
+    }
+  }, [activeTab, openOtherChatCourtId, userActiveCommitment?.courtId, sportMode, messages.length]);
 
   const sortedPlayers = [...filteredPlayers].sort((a, b) => {
     if (a.status === 'confirmed' && b.status !== 'confirmed') return -1;
@@ -1105,6 +1173,7 @@ export function App() {
                 onSelectCourt={setSelectedCourtId}
                 players={players.filter((p) => p.targetDate === selectedDate && p.sport === sportMode)}
                 sportMode={sportMode}
+                onResetFavorites={() => setFilterFavoritesOnly(false)}
               />
             )}
 
@@ -1158,7 +1227,7 @@ export function App() {
                           (sum, p) => sum + 1 + (p.extraFriends || 0),
                           0
                         );
-                        const shareUrl = `${window.location.origin}${window.location.pathname}?court=${selectedCourt.id}`;
+                        const shareUrl = `${window.location.origin}${window.location.pathname}?court=${selectedCourt.id}&sport=${sportMode}`;
                         const dayLabel = selectedDate === getTodayDateString() ? 'HOY' : selectedDate;
                         const sportEmoji = sportMode === 'basket' ? '🏀' : '⚽';
                         const sportWord = sportMode === 'basket' ? 'basket' : 'fútbol';
@@ -1439,6 +1508,26 @@ export function App() {
                       Confirmar en Pista (GPS)
                     </button>
                   </div>
+
+                  {/* Botón rápido para invitar amigos por WhatsApp a esta cita exacta */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const shareUrl = `${window.location.origin}${window.location.pathname}?court=${userActiveCommitment.courtId}&sport=${userActiveCommitment.sport}`;
+                      const emoji = userActiveCommitment.sport === 'basket' ? '🏀' : '⚽';
+                      const sportWord = userActiveCommitment.sport === 'basket' ? 'basket' : 'fútbol';
+                      const dayTxt =
+                        userActiveCommitment.targetDate === getTodayDateString()
+                          ? 'HOY'
+                          : userActiveCommitment.targetDate;
+                      const msg = `${emoji} ¡Me he apuntado a jugar al ${sportWord} en ${activeCommitmentCourt.name} (${dayTxt} a las ${userActiveCommitment.targetTime})! ¿Quién se baja? 👉 ${shareUrl}`;
+                      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                    }}
+                    className="w-full py-2 px-3 rounded-xl bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] border border-[var(--accent)]/35 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Invitar colegas a esta cita (WhatsApp)</span>
+                  </button>
                 </div>
 
                 {/* Chat directo de tu cita activa */}
@@ -1505,6 +1594,7 @@ export function App() {
               ).map((c) => {
                 const isOpen = openOtherChatCourtId === c.id;
                 const cMsgs = getCourtMessagesForSport(c.id);
+                const unreadCount = getUnreadCountForCourt(c.id);
                 const cPlayersToday = players
                   .filter(
                     (p) =>
@@ -1522,16 +1612,27 @@ export function App() {
                   <div key={c.id} className="space-y-2">
                     <button
                       type="button"
-                      onClick={() => setOpenOtherChatCourtId(isOpen ? null : c.id)}
+                      onClick={() => {
+                        const nextOpen = isOpen ? null : c.id;
+                        setOpenOtherChatCourtId(nextOpen);
+                        if (nextOpen) markChatSeen(c.id, sportMode);
+                      }}
                       className={`w-full px-3.5 py-3 rounded-2xl border flex items-center justify-between gap-2 transition cursor-pointer ${
                         isOpen
                           ? 'bg-[var(--accent)]/10 border-[var(--accent)]/50 text-white'
+                          : unreadCount > 0
+                          ? 'bg-[#0c0f14] border-rose-500/45 text-white'
                           : 'bg-[#0c0f14] border-zinc-800 hover:border-zinc-700 text-zinc-200'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <MessageCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />
                         <span className="text-xs font-black uppercase truncate">{shortName}</span>
+                        {unreadCount > 0 && !isOpen && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white keep-white text-[9px] font-black leading-none shrink-0">
+                            {unreadCount} nuevo{unreadCount === 1 ? '' : 's'}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {cPlayersToday > 0 && (
@@ -1625,6 +1726,14 @@ export function App() {
               onResolveReport={handleResolveReport}
               onDeleteCourt={handleDeleteCourt}
               onRemovePlayerAvatar={handleRemovePlayerAvatar}
+              onRecoverByCode={async (code) => {
+                const cloudProfile = await fetchCloudProfileByCode(code);
+                if (!cloudProfile) return false;
+                setUser(cloudProfile);
+                saveUserProfile(cloudProfile);
+                triggerHaptic('success');
+                return true;
+              }}
             />
           </div>
         )}
@@ -1654,6 +1763,7 @@ export function App() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         hasActiveCommitment={Boolean(userActiveCommitment)}
+        unreadChatCount={totalUnreadChatsForSport}
       />
 
       {/* Modales */}

@@ -9,6 +9,7 @@ interface CourtSelectorProps {
   onSelectCourt: (courtId: string) => void;
   players: PlayerRecord[];
   sportMode: SportType;
+  onResetFavorites?: () => void;
 }
 
 const SWIPE_THRESHOLD_PX = 55;
@@ -19,14 +20,26 @@ export const CourtSelector: React.FC<CourtSelectorProps> = ({
   onSelectCourt,
   players,
   sportMode,
+  onResetFavorites,
 }) => {
   const [slideDir, setSlideDir] = useState<'left' | 'right' | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   if (courts.length === 0) {
     return (
-      <div className="p-5 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center text-xs text-zinc-400 font-semibold">
-        No hay canchas disponibles con este filtro.
+      <div className="p-5 rounded-3xl bg-[#0c0f14] border border-zinc-800 text-center space-y-2.5">
+        <p className="text-xs text-zinc-400 font-semibold m-0">
+          No tienes canchas favoritas activas en este modo.
+        </p>
+        {onResetFavorites && (
+          <button
+            type="button"
+            onClick={onResetFavorites}
+            className="px-4 py-2 rounded-xl bg-[var(--accent)] text-black text-[11px] font-black uppercase tracking-wider cursor-pointer active:scale-95"
+          >
+            Mostrar todas las canchas
+          </button>
+        )}
       </div>
     );
   }
