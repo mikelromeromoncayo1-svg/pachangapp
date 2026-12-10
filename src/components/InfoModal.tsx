@@ -74,6 +74,14 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                 Rangos visuales según tus puntos:
               </span>
               <div className="flex flex-wrap gap-1.5">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-amber-400/45 tier-badge-spark text-amber-200 text-[10px] font-black">
+                  <TierIcon tierId="spark" className="w-3.5 h-3.5" />
+                  &lt;80 Chispa
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-orange-400/50 tier-badge-ember text-orange-200 text-[10px] font-black">
+                  <TierIcon tierId="ember" className="w-3.5 h-3.5" />
+                  80+ Brasa
+                </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-fuchsia-500/45 tier-badge-fire text-[#f0abfc] text-[10px] font-black">
                   <TierIcon tierId="fire" className="w-3.5 h-3.5" />
                   100+ Fuego

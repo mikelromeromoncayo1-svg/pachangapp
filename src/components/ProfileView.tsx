@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import type { UserProfile, Court, ReportItem, PlayerRecord } from '../types';
 import { AvatarCropModal } from './AvatarCropModal';
 import { TierIcon } from './TierIcon';
@@ -50,6 +50,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [googleBusy, setGoogleBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Resetear botón de Google si el usuario pulsa Atrás en el selector de cuenta (bfcache en móvil)
+  useEffect(() => {
+    const resetGoogle = () => setGoogleBusy(false);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') setGoogleBusy(false);
+    };
+    window.addEventListener('pageshow', resetGoogle);
+    window.addEventListener('focus', resetGoogle);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('pageshow', resetGoogle);
+      window.removeEventListener('focus', resetGoogle);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
 
   // Formulario de reporte
   const [reportCategory, setReportCategory] = useState<ReportItem['category']>('sugerencia');
@@ -218,40 +234,58 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         )}
 
-        {/* Puntos y Nivel de Fiabilidad con color y brillo acorde a la categoría */}
-        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
-          <div className={`p-3 rounded-2xl border text-center space-y-1 ${tier.badgeClass}`}>
-            <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
+        {/* Puntos y Nivel de Fiabilidad — Tarjetas vivas estilo Balatro */}
+        <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-zinc-800/80">
+          {/* Tarjeta Fiabilidad viva según categoría (Chispa -> Brasa -> Fuego -> Morado -> Azul -> Espacial -> Rayo) */}
+          <div
+            className={`profile-balatro-card p-3.5 rounded-2xl border-2 text-center space-y-1 ${tier.cardEffectClass}`}
+          >
+            {/* Chispas / brasas / estrellas vivas ascendiendo dentro de la tarjeta */}
+            <span
+              className="pointer-events-none absolute left-3 bottom-2 w-1.5 h-1.5 rounded-full animate-ember-rise opacity-70"
+              style={{ backgroundColor: tier.textColor, boxShadow: `0 0 6px ${tier.textColor}`, animationDelay: '0s' }}
+            />
+            <span
+              className="pointer-events-none absolute right-4 bottom-2 w-1.5 h-1.5 rounded-full animate-ember-rise opacity-70"
+              style={{ backgroundColor: tier.orbitColor2, boxShadow: `0 0 6px ${tier.orbitColor2}`, animationDelay: '0.7s' }}
+            />
+            <span
+              className="pointer-events-none absolute left-1/2 bottom-1 w-1 h-1 rounded-full bg-white animate-ember-rise opacity-60"
+              style={{ animationDelay: '1.2s' }}
+            />
+
+            <div className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
               <TierIcon tierId={tier.id} className="w-4 h-4" />
               Fiabilidad
             </div>
             <div
-              className="text-xl font-black drop-shadow-sm"
+              className="relative z-10 text-2xl font-black drop-shadow-sm leading-tight"
               style={{ color: tier.textColor }}
             >
-              {user.reliabilityScore} PTS
+              {user.reliabilityScore} <span className="text-xs">PTS</span>
             </div>
             <span
-              className="text-[10px] font-black uppercase tracking-wider block"
+              className="relative z-10 text-[10px] font-black uppercase tracking-wider block"
               style={{ color: tier.textColor }}
             >
               {tier.label}
             </span>
           </div>
 
-          <div className={`p-3 rounded-2xl border text-center space-y-1 ${playedStyle.className}`}>
-            <div className="flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
-              <Award className="w-3.5 h-3.5" style={{ color: playedStyle.iconColor }} />
+          {/* Tarjeta Partidos Jugados con efecto holográfico Prism / Foil */}
+          <div className="profile-balatro-card profile-played-card p-3.5 rounded-2xl border-2 text-center space-y-1">
+            <div className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
+              <Award className="w-4 h-4 animate-pulse" style={{ color: playedStyle.iconColor }} />
               Partidos
             </div>
             <div
-              className="text-xl font-black drop-shadow-sm"
+              className="relative z-10 text-2xl font-black drop-shadow-sm leading-tight"
               style={{ color: playedStyle.iconColor }}
             >
               {totalPlayed}
             </div>
-            <span className="text-[10px] font-bold text-zinc-300 block">
-              Confirmados GPS
+            <span className="relative z-10 text-[10px] font-black uppercase tracking-wider text-sky-200/90 block">
+              {playedStyle.label}
             </span>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import type { Court, SportType, UserProfile } from '../types';
 import { DEFAULT_AVATARS, generateRecoveryCode } from '../utils/storage';
 import { fetchCloudProfileByCode, upsertCloudProfile, signInWithGoogle } from '../utils/supabase';
@@ -40,6 +40,22 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ courts, onCo
   const [recoverInput, setRecoverInput] = useState('');
   const [recoverLoading, setRecoverLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  // Resetear estado "Conectando..." si el usuario pulsa Atrás desde Google (bfcache en móvil)
+  useEffect(() => {
+    const resetGoogle = () => setGoogleLoading(false);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') setGoogleLoading(false);
+    };
+    window.addEventListener('pageshow', resetGoogle);
+    window.addEventListener('focus', resetGoogle);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('pageshow', resetGoogle);
+      window.removeEventListener('focus', resetGoogle);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
 
   const [error, setError] = useState<string | null>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
