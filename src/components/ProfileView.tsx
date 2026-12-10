@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import type { UserProfile, Court, ReportItem, PlayerRecord } from '../types';
 import { AvatarCropModal } from './AvatarCropModal';
 import { TierIcon } from './TierIcon';
+import { LivingCardCanvas } from './LivingCardCanvas';
 import { getReliabilityTier, getPlayedBadgeClass, getNextReliabilityProgress } from '../utils/tiers';
 import { signInWithGoogle, signOutGoogle } from '../utils/supabase';
 import {
@@ -234,57 +235,47 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         )}
 
-        {/* Puntos y Nivel de Fiabilidad — Tarjetas vivas estilo Balatro */}
+        {/* Puntos y Nivel de Fiabilidad — Tarjetas vivas con motor Canvas 60fps */}
         <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-zinc-800/80">
-          {/* Tarjeta Fiabilidad viva según categoría (Chispa -> Brasa -> Fuego -> Morado -> Azul -> Espacial -> Rayo) */}
+          {/* Tarjeta Fiabilidad con fuego real / nebulosa espacial / relámpagos Tesla en tiempo real */}
           <div
             className={`profile-balatro-card p-3.5 rounded-2xl border-2 text-center space-y-1 ${tier.cardEffectClass}`}
           >
-            {/* Chispas / brasas / estrellas vivas ascendiendo dentro de la tarjeta */}
-            <span
-              className="pointer-events-none absolute left-3 bottom-2 w-1.5 h-1.5 rounded-full animate-ember-rise opacity-70"
-              style={{ backgroundColor: tier.textColor, boxShadow: `0 0 6px ${tier.textColor}`, animationDelay: '0s' }}
-            />
-            <span
-              className="pointer-events-none absolute right-4 bottom-2 w-1.5 h-1.5 rounded-full animate-ember-rise opacity-70"
-              style={{ backgroundColor: tier.orbitColor2, boxShadow: `0 0 6px ${tier.orbitColor2}`, animationDelay: '0.7s' }}
-            />
-            <span
-              className="pointer-events-none absolute left-1/2 bottom-1 w-1 h-1 rounded-full bg-white animate-ember-rise opacity-60"
-              style={{ animationDelay: '1.2s' }}
-            />
+            <LivingCardCanvas variant="tier" tierId={tier.id} />
 
-            <div className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
+            <div className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-white/90 drop-shadow">
               <TierIcon tierId={tier.id} className="w-4 h-4" />
               Fiabilidad
             </div>
             <div
-              className="relative z-10 text-2xl font-black drop-shadow-sm leading-tight"
+              className="relative z-10 text-2xl font-black drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-tight"
               style={{ color: tier.textColor }}
             >
               {user.reliabilityScore} <span className="text-xs">PTS</span>
             </div>
             <span
-              className="relative z-10 text-[10px] font-black uppercase tracking-wider block"
+              className="relative z-10 text-[10px] font-black uppercase tracking-wider block drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
               style={{ color: tier.textColor }}
             >
               {tier.label}
             </span>
           </div>
 
-          {/* Tarjeta Partidos Jugados con efecto holográfico Prism / Foil */}
+          {/* Tarjeta Partidos Jugados con estadio vivo (focos barriendo + pista luminosa + flashes) */}
           <div className="profile-balatro-card profile-played-card p-3.5 rounded-2xl border-2 text-center space-y-1">
-            <div className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-zinc-200">
+            <LivingCardCanvas variant="matches" matchesCount={totalPlayed} />
+
+            <div className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-white/90 drop-shadow">
               <Award className="w-4 h-4 animate-pulse" style={{ color: playedStyle.iconColor }} />
               Partidos
             </div>
             <div
-              className="relative z-10 text-2xl font-black drop-shadow-sm leading-tight"
+              className="relative z-10 text-2xl font-black drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-tight"
               style={{ color: playedStyle.iconColor }}
             >
               {totalPlayed}
             </div>
-            <span className="relative z-10 text-[10px] font-black uppercase tracking-wider text-sky-200/90 block">
+            <span className="relative z-10 text-[10px] font-black uppercase tracking-wider text-sky-200 block drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
               {playedStyle.label}
             </span>
           </div>
