@@ -216,73 +216,62 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Puntos y Nivel de Fiabilidad — Tarjetas vivas con motor Canvas 60fps */}
         <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-zinc-800/80">
           <div
-            className={`profile-balatro-card p-3.5 rounded-2xl border-2 text-center space-y-1 ${tier.cardEffectClass}`}
+            className={`profile-balatro-card p-3.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-1 ${tier.cardEffectClass}`}
           >
             <LivingCardCanvas variant="tier" tierId={tier.id} />
 
-            <div className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-white/90 drop-shadow">
-              <TierIcon tierId={tier.id} className="w-4 h-4" />
+            <div className="relative z-10 text-[10px] font-black uppercase tracking-wider text-white/80 drop-shadow">
               {t('profile_reliability')}
             </div>
+            <TierIcon tierId={tier.id} className="relative z-10 w-12 h-12 my-0.5" />
             <div
-              className="relative z-10 text-2xl font-black drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-tight"
+              className="relative z-10 text-2xl font-black drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-none"
               style={{ color: tier.textColor }}
             >
               {user.reliabilityScore} <span className="text-xs">PTS</span>
             </div>
-            <span
-              className="relative z-10 text-[10px] font-black uppercase tracking-wider block drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
-              style={{ color: tier.textColor }}
-            >
-              {tier.label}
-            </span>
           </div>
 
-          <div className="profile-balatro-card profile-played-card p-3.5 rounded-2xl border-2 text-center space-y-1">
+          <div className="profile-balatro-card profile-played-card p-3.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-1">
             <LivingCardCanvas variant="matches" matchesCount={totalPlayed} />
 
-            <div className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-black uppercase tracking-wider text-white/90 drop-shadow">
-              <Award className="w-4 h-4 animate-pulse" style={{ color: playedStyle.iconColor }} />
+            <div className="relative z-10 text-[10px] font-black uppercase tracking-wider text-white/80 drop-shadow">
               {t('profile_matches')}
             </div>
+            <div className="relative z-10 w-12 h-12 my-0.5 flex items-center justify-center">
+              <Award className="w-9 h-9 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]" style={{ color: playedStyle.iconColor }} />
+            </div>
             <div
-              className="relative z-10 text-2xl font-black drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-tight"
+              className="relative z-10 text-2xl font-black drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-none"
               style={{ color: playedStyle.iconColor }}
             >
               {totalPlayed}
             </div>
-            <span className="relative z-10 text-[10px] font-black uppercase tracking-wider text-sky-200 block drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-              {playedStyle.label}
-            </span>
           </div>
         </div>
 
-        {/* Barra de progreso hacia el siguiente rango visual */}
+        {/* Barra de progreso hacia el siguiente escudo */}
         <div className="p-3 rounded-2xl bg-zinc-950/75 border border-zinc-800/90 space-y-2">
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="font-bold text-zinc-300 flex items-center gap-1.5 min-w-0 truncate">
-              <TierIcon tierId={tier.id} className="w-3.5 h-3.5" />
+              <TierIcon tierId={tier.id} className="w-5 h-5" />
               {nextProgress.nextTier ? (
                 <span className="truncate">
                   {t('profile_pts_needed_prefix')}{' '}
                   <strong style={{ color: nextProgress.nextTier.textColor }}>
                     {nextProgress.pointsNeeded} PTS
-                  </strong>{' '}
-                  {t('profile_pts_needed_for')}{' '}
-                  <strong style={{ color: nextProgress.nextTier.textColor }}>
-                    {nextProgress.nextTier.label}
                   </strong>
                 </span>
               ) : (
                 <span style={{ color: tier.textColor }} className="font-black">
-                  {t('profile_max_rank')} ({tier.label})
+                  {t('profile_max_rank')}
                 </span>
               )}
             </span>
 
             {nextProgress.nextTier && (
-              <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-black text-zinc-400">
-                <TierIcon tierId={nextProgress.nextTier.id} className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-black text-zinc-300">
+                <TierIcon tierId={nextProgress.nextTier.id} className="w-5 h-5" />
                 <span>{nextProgress.nextTier.minPoints}</span>
               </span>
             )}

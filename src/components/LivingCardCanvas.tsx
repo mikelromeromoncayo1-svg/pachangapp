@@ -19,38 +19,43 @@ const FLAME_PALETTES: Record<
     intensity: number;
   }
 > = {
+  // Hierro: forja metálica acero
   spark: {
-    baseGlow: 'rgba(245, 158, 11, 0.28)',
-    outer: 'rgba(245, 158, 11, 0.42)',
-    mid: 'rgba(251, 191, 36, 0.55)',
-    core: 'rgba(255, 251, 235, 0.85)',
-    ember: '#fde68a',
-    intensity: 0.55,
+    baseGlow: 'rgba(148, 163, 184, 0.24)',
+    outer: 'rgba(100, 116, 139, 0.36)',
+    mid: 'rgba(148, 163, 184, 0.48)',
+    core: 'rgba(226, 232, 240, 0.78)',
+    ember: '#cbd5e1',
+    intensity: 0.52,
   },
+  // Bronce: cobre incandescente
   ember: {
-    baseGlow: 'rgba(234, 88, 12, 0.36)',
-    outer: 'rgba(220, 38, 38, 0.45)',
-    mid: 'rgba(249, 115, 22, 0.65)',
-    core: 'rgba(254, 240, 138, 0.9)',
+    baseGlow: 'rgba(217, 119, 6, 0.34)',
+    outer: 'rgba(180, 83, 9, 0.45)',
+    mid: 'rgba(245, 158, 11, 0.62)',
+    core: 'rgba(254, 240, 138, 0.88)',
     ember: '#fdba74',
-    intensity: 0.78,
+    intensity: 0.75,
   },
+  // Plata: brillo metálico cromado
   fire: {
-    baseGlow: 'rgba(217, 70, 239, 0.36)',
-    outer: 'rgba(192, 38, 211, 0.48)',
-    mid: 'rgba(244, 114, 182, 0.68)',
-    core: 'rgba(255, 247, 237, 0.92)',
-    ember: '#f5d0fe',
-    intensity: 0.95,
+    baseGlow: 'rgba(226, 232, 240, 0.3)',
+    outer: 'rgba(148, 163, 184, 0.42)',
+    mid: 'rgba(226, 232, 240, 0.64)',
+    core: 'rgba(255, 255, 255, 0.92)',
+    ember: '#f1f5f9',
+    intensity: 0.88,
   },
+  // Oro: resplandor dorado imperial
   purple_fire: {
-    baseGlow: 'rgba(147, 51, 234, 0.42)',
-    outer: 'rgba(107, 33, 168, 0.55)',
-    mid: 'rgba(168, 85, 247, 0.72)',
-    core: 'rgba(245, 208, 254, 0.94)',
-    ember: '#e879f9',
+    baseGlow: 'rgba(234, 179, 8, 0.4)',
+    outer: 'rgba(161, 98, 7, 0.52)',
+    mid: 'rgba(250, 204, 21, 0.72)',
+    core: 'rgba(254, 249, 195, 0.95)',
+    ember: '#fde047',
     intensity: 1.05,
   },
+  // Platino: zafiro azul hielo
   blue_fire: {
     baseGlow: 'rgba(2, 132, 199, 0.44)',
     outer: 'rgba(3, 105, 161, 0.56)',

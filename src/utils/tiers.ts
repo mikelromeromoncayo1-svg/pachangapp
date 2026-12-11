@@ -10,7 +10,7 @@ export type ReliabilityTierId =
 export interface ReliabilityTier {
   id: ReliabilityTierId;
   label: string;
-  motivation: string;
+  labelEn: string;
   minPoints: number;
   badgeClass: string;
   cardEffectClass: string;
@@ -25,121 +25,121 @@ export interface ReliabilityTier {
 }
 
 /**
- * Escala visual progresiva completa de Puntos de Fiabilidad:
- * <80 Chispa -> 80+ Brasa -> 100+ Fuego -> 120+ Fuego Morado -> 150+ Fuego Azul -> 200+ Modo Espacial -> 280+ Modo Rayo
+ * Escala visual progresiva de Rangos de Fiabilidad (Metales / Minerales con Escudos):
+ * <80 Hierro -> 80+ Bronce -> 100+ Plata -> 120+ Oro -> 150+ Platino -> 200+ Obsidiana -> 280+ Diamante
  */
 export function getReliabilityTier(score: number): ReliabilityTier {
   if (score >= 280) {
     return {
       id: 'lightning',
-      label: 'Modo Rayo',
-      motivation: 'Élite eléctrica de Pamplona',
+      label: 'Diamante',
+      labelEn: 'Diamond',
       minPoints: 280,
-      badgeClass: 'tier-badge-lightning text-amber-100 border-amber-300/70',
+      badgeClass: 'tier-badge-lightning text-cyan-100 border-cyan-300/70',
       cardEffectClass: 'profile-tier-lightning',
-      textColor: '#fde047',
-      glowRgba: 'rgba(253, 224, 71, 0.55)',
-      iconFill: '#fde047',
+      textColor: '#67e8f9',
+      glowRgba: 'rgba(103, 232, 249, 0.58)',
+      iconFill: '#67e8f9',
       iconStroke: '#ffffff',
-      orbitColor1: '#fde047',
-      orbitColor2: '#38bdf8',
+      orbitColor1: '#67e8f9',
+      orbitColor2: '#fde047',
       isLightning: true,
     };
   }
   if (score >= 200) {
     return {
       id: 'cosmic',
-      label: 'Modo Espacial',
-      motivation: 'Nivel legendario en pista',
+      label: 'Obsidiana',
+      labelEn: 'Obsidian',
       minPoints: 200,
-      badgeClass: 'tier-badge-cosmic text-fuchsia-100 border-fuchsia-400/60',
+      badgeClass: 'tier-badge-cosmic text-purple-100 border-purple-400/65',
       cardEffectClass: 'profile-tier-cosmic',
-      textColor: '#e879f9',
+      textColor: '#c084fc',
       glowRgba: 'rgba(192, 132, 252, 0.55)',
-      iconFill: '#e879f9',
-      iconStroke: '#38bdf8',
+      iconFill: '#c084fc',
+      iconStroke: '#e879f9',
       orbitColor1: '#c084fc',
-      orbitColor2: '#22d3ee',
+      orbitColor2: '#818cf8',
       isCosmic: true,
     };
   }
   if (score >= 150) {
     return {
       id: 'blue_fire',
-      label: 'Fuego Azul',
-      motivation: 'Cumplidor de élite',
+      label: 'Platino',
+      labelEn: 'Platinum',
       minPoints: 150,
-      badgeClass: 'tier-badge-blue-fire text-sky-200 border-sky-400/60',
+      badgeClass: 'tier-badge-blue-fire text-sky-100 border-sky-400/60',
       cardEffectClass: 'profile-tier-blue-fire',
       textColor: '#38bdf8',
       glowRgba: 'rgba(56, 189, 248, 0.52)',
       iconFill: '#38bdf8',
       iconStroke: '#bae6fd',
       orbitColor1: '#38bdf8',
-      orbitColor2: '#60a5fa',
+      orbitColor2: '#e0f2fe',
     };
   }
   if (score >= 120) {
     return {
       id: 'purple_fire',
-      label: 'Fuego Morado',
-      motivation: 'Racha imparable',
+      label: 'Oro',
+      labelEn: 'Gold',
       minPoints: 120,
-      badgeClass: 'tier-badge-purple-fire text-purple-200 border-purple-400/60',
+      badgeClass: 'tier-badge-purple-fire text-amber-200 border-amber-400/65',
       cardEffectClass: 'profile-tier-purple-fire',
-      textColor: '#c084fc',
-      glowRgba: 'rgba(168, 85, 247, 0.52)',
-      iconFill: '#a855f7',
-      iconStroke: '#e879f9',
-      orbitColor1: '#c084fc',
-      orbitColor2: '#e879f9',
+      textColor: '#facc15',
+      glowRgba: 'rgba(250, 204, 21, 0.52)',
+      iconFill: '#facc15',
+      iconStroke: '#fef08a',
+      orbitColor1: '#facc15',
+      orbitColor2: '#f59e0b',
     };
   }
   if (score >= 100) {
     return {
       id: 'fire',
-      label: 'Fuego',
-      motivation: 'En forma y puntual',
+      label: 'Plata',
+      labelEn: 'Silver',
       minPoints: 100,
-      badgeClass: 'tier-badge-fire text-[#f0abfc] border-fuchsia-500/45',
+      badgeClass: 'tier-badge-fire text-slate-100 border-slate-300/55',
       cardEffectClass: 'profile-tier-fire',
-      textColor: '#f0abfc',
-      glowRgba: 'rgba(217, 70, 239, 0.48)',
-      iconFill: '#d946ef',
-      iconStroke: '#f0abfc',
-      orbitColor1: 'var(--accent)',
-      orbitColor2: '#e879f9',
+      textColor: '#e2e8f0',
+      glowRgba: 'rgba(226, 232, 240, 0.45)',
+      iconFill: '#e2e8f0',
+      iconStroke: '#ffffff',
+      orbitColor1: '#e2e8f0',
+      orbitColor2: '#94a3b8',
     };
   }
   if (score >= 80) {
     return {
       id: 'ember',
-      label: 'Brasa',
-      motivation: '¡A un paso de encender Fuego!',
+      label: 'Bronce',
+      labelEn: 'Bronze',
       minPoints: 80,
-      badgeClass: 'tier-badge-ember text-orange-200 border-orange-400/50',
+      badgeClass: 'tier-badge-ember text-orange-200 border-orange-400/55',
       cardEffectClass: 'profile-tier-ember',
       textColor: '#fb923c',
-      glowRgba: 'rgba(251, 146, 60, 0.42)',
+      glowRgba: 'rgba(251, 146, 60, 0.45)',
       iconFill: '#f97316',
       iconStroke: '#fed7aa',
       orbitColor1: '#fb923c',
-      orbitColor2: '#f59e0b',
+      orbitColor2: '#d97706',
     };
   }
   return {
     id: 'spark',
-    label: 'Chispa',
-    motivation: '¡Confirma tu próxima cita y remonta!',
+    label: 'Hierro',
+    labelEn: 'Iron',
     minPoints: 0,
-    badgeClass: 'tier-badge-spark text-amber-200 border-amber-400/45',
+    badgeClass: 'tier-badge-spark text-zinc-300 border-zinc-500/55',
     cardEffectClass: 'profile-tier-spark',
-    textColor: '#fbbf24',
-    glowRgba: 'rgba(251, 191, 36, 0.36)',
-    iconFill: '#fbbf24',
-    iconStroke: '#fef3c7',
-    orbitColor1: '#fbbf24',
-    orbitColor2: '#fb923c',
+    textColor: '#94a3b8',
+    glowRgba: 'rgba(148, 163, 184, 0.36)',
+    iconFill: '#94a3b8',
+    iconStroke: '#cbd5e1',
+    orbitColor1: '#94a3b8',
+    orbitColor2: '#64748b',
   };
 }
 
@@ -155,34 +155,34 @@ export function getPlayedBadgeClass(count: number): {
     return {
       className: 'tier-badge-lightning text-amber-100 border-amber-300/70',
       iconColor: '#fde047',
-      label: 'Leyenda de Pista',
+      label: 'GPS',
     };
   }
   if (count >= 12) {
     return {
       className: 'tier-badge-cosmic text-cyan-100 border-cyan-400/60',
       iconColor: '#38bdf8',
-      label: 'Cracks del Barrio',
+      label: 'GPS',
     };
   }
   if (count >= 6) {
     return {
       className: 'tier-badge-purple-fire text-purple-200 border-purple-400/55',
       iconColor: '#c084fc',
-      label: 'Fijo de Cancha',
+      label: 'GPS',
     };
   }
   if (count >= 3) {
     return {
       className: 'tier-badge-blue-fire text-sky-200 border-sky-400/55',
       iconColor: '#38bdf8',
-      label: 'Habitual',
+      label: 'GPS',
     };
   }
   return {
     className: 'bg-zinc-800/85 text-sky-300 border-sky-500/35',
     iconColor: '#38bdf8',
-    label: 'Confirmados GPS',
+    label: 'GPS',
   };
 }
 

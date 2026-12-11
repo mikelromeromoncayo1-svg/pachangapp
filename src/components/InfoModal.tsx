@@ -74,39 +74,39 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
               </div>
             </div>
 
-            {/* Escala visual de rangos */}
+            {/* Escala visual de escudos */}
             <div className="pt-2 border-t border-fuchsia-500/20 space-y-1.5">
               <span className="text-[10px] font-black uppercase tracking-wider text-zinc-300 block">
-                Rangos visuales según tus puntos:
+                Escudos según tus puntos:
               </span>
               <div className="flex flex-wrap gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-amber-400/45 tier-badge-spark text-amber-200 text-[10px] font-black">
-                  <TierIcon tierId="spark" className="w-3.5 h-3.5" />
-                  &lt;80 Chispa
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-zinc-500/55 bg-zinc-900/90 text-zinc-300 text-[10px] font-black">
+                  <TierIcon tierId="spark" className="w-4 h-4" />
+                  &lt;80
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-orange-400/50 tier-badge-ember text-orange-200 text-[10px] font-black">
-                  <TierIcon tierId="ember" className="w-3.5 h-3.5" />
-                  80+ Brasa
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-orange-400/50 bg-zinc-900/90 text-orange-200 text-[10px] font-black">
+                  <TierIcon tierId="ember" className="w-4 h-4" />
+                  80+
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-fuchsia-500/45 tier-badge-fire text-[#f0abfc] text-[10px] font-black">
-                  <TierIcon tierId="fire" className="w-3.5 h-3.5" />
-                  100+ Fuego
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-slate-300/55 bg-zinc-900/90 text-slate-100 text-[10px] font-black">
+                  <TierIcon tierId="fire" className="w-4 h-4" />
+                  100+
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-purple-400/60 tier-badge-purple-fire text-purple-200 text-[10px] font-black">
-                  <TierIcon tierId="purple_fire" className="w-3.5 h-3.5" />
-                  120+ Fuego Morado
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-amber-400/60 bg-zinc-900/90 text-amber-200 text-[10px] font-black">
+                  <TierIcon tierId="purple_fire" className="w-4 h-4" />
+                  120+
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-sky-400/60 tier-badge-blue-fire text-sky-200 text-[10px] font-black">
-                  <TierIcon tierId="blue_fire" className="w-3.5 h-3.5" />
-                  150+ Fuego Azul
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-sky-400/60 bg-zinc-900/90 text-sky-200 text-[10px] font-black">
+                  <TierIcon tierId="blue_fire" className="w-4 h-4" />
+                  150+
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-fuchsia-400/60 tier-badge-cosmic text-fuchsia-100 text-[10px] font-black">
-                  <TierIcon tierId="cosmic" className="w-3.5 h-3.5" />
-                  200+ Espacial
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-purple-400/60 bg-zinc-900/90 text-purple-200 text-[10px] font-black">
+                  <TierIcon tierId="cosmic" className="w-4 h-4" />
+                  200+
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-amber-300/70 tier-badge-lightning text-amber-100 text-[10px] font-black">
-                  <TierIcon tierId="lightning" className="w-3.5 h-3.5" />
-                  280+ Modo Rayo
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-cyan-300/70 bg-zinc-900/90 text-cyan-100 text-[10px] font-black">
+                  <TierIcon tierId="lightning" className="w-4 h-4" />
+                  280+
                 </span>
               </div>
             </div>

@@ -116,7 +116,7 @@ export const TRANSLATIONS = {
 
     tutorial_s3_badge: 'PASO 3 · GPS Y PUNTOS',
     tutorial_s3_title: 'Confirma con GPS y sube de rango',
-    tutorial_s3_desc: 'Al llegar a la cancha (a menos de 150m), confirma tu asistencia en Mis Citas. Ganas hasta +10 PTS y desbloqueas efectos de Fuego, Espacial y Rayo.',
+    tutorial_s3_desc: 'Al llegar a la cancha (a menos de 150m), confirma tu asistencia en Mis Citas. Ganas hasta +10 PTS y desbloqueas escudos de Plata, Oro, Platino, Obsidiana y Diamante.',
 
     tutorial_s4_badge: 'PASO 4 · COMPROMISO',
     tutorial_s4_title: 'Avisa si no puedes ir',
@@ -255,7 +255,7 @@ export const TRANSLATIONS = {
 
     tutorial_s3_badge: 'STEP 3 · GPS & POINTS',
     tutorial_s3_title: 'Check in via GPS & rank up',
-    tutorial_s3_desc: 'When you arrive at the court (within 150m), confirm your arrival in My Games. Earn up to +10 PTS and unlock Fire, Cosmic and Lightning effects.',
+    tutorial_s3_desc: 'When you arrive at the court (within 150m), confirm your arrival in My Games. Earn up to +10 PTS and unlock Silver, Gold, Platinum, Obsidian & Diamond shields.',
 
     tutorial_s4_badge: 'STEP 4 · FAIR PLAY',
     tutorial_s4_title: 'Cancel in time if plans change',
