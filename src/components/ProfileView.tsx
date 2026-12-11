@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import type { UserProfile, Court, ReportItem, PlayerRecord } from '../types';
 import { AvatarCropModal } from './AvatarCropModal';
 import { TierIcon } from './TierIcon';
-import { LivingCardCanvas } from './LivingCardCanvas';
+import { ProfileProCard } from './ProfileProCard';
 import { getReliabilityTier, getPlayedBadgeClass, getNextReliabilityProgress } from '../utils/tiers';
 import { useI18n } from '../contexts/I18nContext';
 import { triggerHaptic } from '../utils/haptics';
@@ -213,41 +213,38 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         )}
 
-        {/* Puntos y Nivel de Fiabilidad — Tarjetas vivas con motor Canvas 60fps */}
-        <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-zinc-800/80">
-          <div
-            className={`profile-balatro-card p-3.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-1 ${tier.cardEffectClass}`}
-          >
-            <LivingCardCanvas variant="tier" tierId={tier.id} />
-
-            <div className="relative z-10 text-[10px] font-black uppercase tracking-wider text-white/80 drop-shadow">
+        {/* Puntos y Nivel de Fiabilidad — Tarjetas físicas 3D estilo EA FC / Pokémon TCG */}
+        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800/80">
+          <ProfileProCard variant="tier" tierId={tier.id}>
+            <div className="text-[10px] font-black uppercase tracking-widest text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
               {t('profile_reliability')}
             </div>
-            <TierIcon tierId={tier.id} className="relative z-10 w-12 h-12 my-0.5" />
+            <TierIcon tierId={tier.id} className="w-14 h-14 my-0.5" />
             <div
-              className="relative z-10 text-2xl font-black drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-none"
+              className="text-2xl font-black drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] leading-none"
               style={{ color: tier.textColor }}
             >
               {user.reliabilityScore} <span className="text-xs">PTS</span>
             </div>
-          </div>
+          </ProfileProCard>
 
-          <div className="profile-balatro-card profile-played-card p-3.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-1">
-            <LivingCardCanvas variant="matches" matchesCount={totalPlayed} />
-
-            <div className="relative z-10 text-[10px] font-black uppercase tracking-wider text-white/80 drop-shadow">
+          <ProfileProCard variant="matches" matchesCount={totalPlayed}>
+            <div className="text-[10px] font-black uppercase tracking-widest text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
               {t('profile_matches')}
             </div>
-            <div className="relative z-10 w-12 h-12 my-0.5 flex items-center justify-center">
-              <Award className="w-9 h-9 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]" style={{ color: playedStyle.iconColor }} />
+            <div className="w-14 h-14 my-0.5 flex items-center justify-center">
+              <Award
+                className="w-10 h-10 drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
+                style={{ color: playedStyle.iconColor }}
+              />
             </div>
             <div
-              className="relative z-10 text-2xl font-black drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-none"
+              className="text-2xl font-black drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] leading-none"
               style={{ color: playedStyle.iconColor }}
             >
               {totalPlayed}
             </div>
-          </div>
+          </ProfileProCard>
         </div>
 
         {/* Barra de progreso hacia el siguiente escudo */}
