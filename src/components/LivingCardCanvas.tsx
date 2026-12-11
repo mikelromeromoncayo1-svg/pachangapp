@@ -10,51 +10,63 @@ interface LivingCardCanvasProps {
 
 const FLAME_PALETTES: Record<
   'spark' | 'ember' | 'fire' | 'purple_fire' | 'blue_fire',
-  { core: string; mid: string; outer: string; spark: string; intensity: number }
+  {
+    baseGlow: string;
+    outer: string;
+    mid: string;
+    core: string;
+    ember: string;
+    intensity: number;
+  }
 > = {
   spark: {
-    core: 'rgba(255, 251, 235, 0.85)',
+    baseGlow: 'rgba(245, 158, 11, 0.28)',
+    outer: 'rgba(245, 158, 11, 0.42)',
     mid: 'rgba(251, 191, 36, 0.55)',
-    outer: 'rgba(245, 158, 11, 0)',
-    spark: '#fde68a',
+    core: 'rgba(255, 251, 235, 0.85)',
+    ember: '#fde68a',
     intensity: 0.55,
   },
   ember: {
+    baseGlow: 'rgba(234, 88, 12, 0.36)',
+    outer: 'rgba(220, 38, 38, 0.45)',
+    mid: 'rgba(249, 115, 22, 0.65)',
     core: 'rgba(254, 240, 138, 0.9)',
-    mid: 'rgba(249, 115, 22, 0.72)',
-    outer: 'rgba(220, 38, 38, 0)',
-    spark: '#fdba74',
+    ember: '#fdba74',
     intensity: 0.78,
   },
   fire: {
-    core: 'rgba(254, 240, 138, 0.92)',
-    mid: 'rgba(236, 72, 153, 0.72)',
-    outer: 'rgba(217, 70, 239, 0)',
-    spark: '#f5d0fe',
+    baseGlow: 'rgba(217, 70, 239, 0.36)',
+    outer: 'rgba(192, 38, 211, 0.48)',
+    mid: 'rgba(244, 114, 182, 0.68)',
+    core: 'rgba(255, 247, 237, 0.92)',
+    ember: '#f5d0fe',
     intensity: 0.95,
   },
   purple_fire: {
-    core: 'rgba(245, 208, 254, 0.92)',
-    mid: 'rgba(168, 85, 247, 0.78)',
-    outer: 'rgba(107, 33, 168, 0)',
-    spark: '#e879f9',
+    baseGlow: 'rgba(147, 51, 234, 0.42)',
+    outer: 'rgba(107, 33, 168, 0.55)',
+    mid: 'rgba(168, 85, 247, 0.72)',
+    core: 'rgba(245, 208, 254, 0.94)',
+    ember: '#e879f9',
     intensity: 1.05,
   },
   blue_fire: {
-    core: 'rgba(224, 242, 254, 0.95)',
-    mid: 'rgba(14, 165, 233, 0.82)',
-    outer: 'rgba(3, 105, 161, 0)',
-    spark: '#7dd3fc',
-    intensity: 1.12,
+    baseGlow: 'rgba(2, 132, 199, 0.44)',
+    outer: 'rgba(3, 105, 161, 0.56)',
+    mid: 'rgba(56, 189, 248, 0.76)',
+    core: 'rgba(224, 242, 254, 0.96)',
+    ember: '#7dd3fc',
+    intensity: 1.15,
   },
 };
 
 /**
- * Motor VFX Canvas 2D ligero (60fps, 0 dependencias) para tarjetas vivas estilo Balatro:
- * - Fuego orgánico real (lenguas ondeando + chispas rasgadas)
- * - Modo Espacial (estrellas + nebulosa + estrellas fugaces)
- * - Modo Rayo (arcos eléctricos procedurales tipo Tesla)
- * - Partidos (focos de estadio cruzándose + malla de pista luminosa + flashes)
+ * Motor VFX Canvas 2D ligero (60fps, 0 dependencias) con acabado deportivo premium:
+ * - Partidos: Carta metálica holo-foil (trazado técnico de cancha + reflejo especular sedoso + micro-destellos reactivos)
+ * - Fuego (Chispa→Azul): Cresta de llama fluida continua + brasas nítidas con estela física
+ * - Espacial: Estrellas con paralaje real + órbita fina + meteoros nítidos
+ * - Rayo: Arcos eléctricos ramificados con núcleo blanco 1px (midpoint displacement)
  */
 export const LivingCardCanvas: React.FC<LivingCardCanvasProps> = ({
   variant,
@@ -100,92 +112,90 @@ export const LivingCardCanvas: React.FC<LivingCardCanvasProps> = ({
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
     ro?.observe(canvas);
 
-    // Partículas ligeras reutilizables
-    const sparks = Array.from({ length: 14 }, (_, i) => ({
-      x: Math.random(),
+    // Brasas / micro-partículas físicas reutilizables
+    const embers = Array.from({ length: 18 }, (_, i) => ({
+      x: (i + 0.5) / 18 + (Math.random() - 0.5) * 0.06,
       y: Math.random(),
-      vy: 0.25 + Math.random() * 0.45,
-      phase: i * 1.37,
-      len: 3 + Math.random() * 5,
+      vy: 0.18 + Math.random() * 0.34,
+      drift: 6 + Math.random() * 10,
+      freq: 1.4 + Math.random() * 2.2,
+      phase: i * 1.618,
+      size: 0.9 + Math.random() * 1.1,
     }));
 
-    const stars = Array.from({ length: 24 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 0.6 + Math.random() * 1.2,
+    // Micro-destellos metálicos para el efecto holo-foil de Partidos
+    const foilGlints = Array.from({ length: 16 }, (_, i) => ({
+      x: 0.08 + Math.random() * 0.84,
+      y: 0.1 + Math.random() * 0.8,
+      size: 1.2 + Math.random() * 1.8,
       phase: i * 0.9,
     }));
 
-    let nextBoltTime = 0;
-    let boltSegments: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
-    let boltAlpha = 0;
+    // Estrellas de 2 planos de paralaje para Modo Espacial
+    const stars = Array.from({ length: 30 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      depth: i % 3 === 0 ? 1 : 0.45,
+      r: i % 3 === 0 ? 1.25 : 0.65,
+      phase: i * 1.13,
+    }));
 
     let meteor = { x: 0, y: 0, vx: 0, vy: 0, life: 0 };
 
-    const buildLightningBolt = () => {
-      const segs: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
-      const fromTop = Math.random() > 0.35;
-      let x = fromTop ? width * (0.15 + Math.random() * 0.7) : 0;
-      let y = fromTop ? 0 : height * (0.2 + Math.random() * 0.6);
-      const targetX = fromTop ? width * (0.15 + Math.random() * 0.7) : width;
-      const targetY = fromTop ? height : height * (0.2 + Math.random() * 0.6);
-      const steps = 8;
+    // Midpoint displacement ligero para arcos eléctricos nítidos
+    type Seg = { x1: number; y1: number; x2: number; y2: number; branch?: boolean };
+    let nextBoltTime = 0;
+    let boltSegments: Seg[] = [];
+    let boltAlpha = 0;
 
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps;
-        const nx = x + (targetX - x) / (steps - i + 1) + (i < steps ? (Math.random() - 0.5) * 26 : 0);
-        const ny = y + (targetY - y) / (steps - i + 1) + (i < steps ? (Math.random() - 0.5) * 18 : 0);
-        segs.push({ x1: x, y1: y, x2: nx, y2: ny });
-
-        // Rama secundaria eléctrica
-        if (i === 3 || i === 5) {
-          segs.push({
-            x1: nx,
-            y1: ny,
-            x2: nx + (Math.random() - 0.5) * 28,
-            y2: ny + 10 + Math.random() * 18,
-          });
-        }
-        x = nx;
-        y = ny;
-        void t;
+    const subdivideBolt = (
+      x1: number,
+      y1: number,
+      x2: number,
+      y2: number,
+      disp: number,
+      depth: number,
+      out: Seg[],
+      isBranch = false
+    ) => {
+      if (depth === 0) {
+        out.push({ x1, y1, x2, y2, branch: isBranch });
+        return;
       }
-      return segs;
+      const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * disp;
+      const my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * disp;
+      subdivideBolt(x1, y1, mx, my, disp * 0.55, depth - 1, out, isBranch);
+      subdivideBolt(mx, my, x2, y2, disp * 0.55, depth - 1, out, isBranch);
+      if (!isBranch && depth === 2 && Math.random() > 0.45) {
+        const bx = mx + (Math.random() - 0.5) * 32;
+        const by = my + (Math.random() - 0.25) * 26;
+        subdivideBolt(mx, my, bx, by, disp * 0.4, 2, out, true);
+      }
     };
 
-    const drawFlameTongue = (
-      cx: number,
-      baseW: number,
-      flameH: number,
-      sway: number,
-      palette: (typeof FLAME_PALETTES)['fire']
-    ) => {
-      const grad = ctx.createRadialGradient(cx + sway * 0.4, height - flameH * 0.25, 2, cx, height - flameH * 0.3, flameH);
-      grad.addColorStop(0, palette.core);
-      grad.addColorStop(0.42, palette.mid);
-      grad.addColorStop(1, palette.outer);
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(cx - baseW, height + 4);
-      ctx.bezierCurveTo(
-        cx - baseW * 0.9,
-        height - flameH * 0.45,
-        cx - baseW * 0.25 + sway * 0.6,
-        height - flameH * 0.78,
-        cx + sway,
-        height - flameH
-      );
-      ctx.bezierCurveTo(
-        cx + baseW * 0.3 + sway * 0.5,
-        height - flameH * 0.72,
-        cx + baseW * 0.95,
-        height - flameH * 0.42,
-        cx + baseW,
-        height + 4
-      );
-      ctx.closePath();
-      ctx.fill();
+    const buildLightningBolt = (): Seg[] => {
+      const segs: Seg[] = [];
+      const edgeMode = Math.random() > 0.45;
+      if (edgeMode) {
+        // Arco eléctrico recorriendo una esquina / borde superior o inferior
+        const top = Math.random() > 0.5;
+        const yBase = top ? 5 : height - 5;
+        subdivideBolt(width * 0.08, yBase, width * 0.92, yBase, 18, 3, segs, false);
+      } else {
+        // Descarga diagonal rápida
+        const leftToRight = Math.random() > 0.5;
+        subdivideBolt(
+          leftToRight ? 4 : width - 4,
+          height * (0.1 + Math.random() * 0.3),
+          leftToRight ? width - 4 : 4,
+          height * (0.55 + Math.random() * 0.35),
+          28,
+          3,
+          segs,
+          false
+        );
+      }
+      return segs;
     };
 
     const render = (now: number) => {
@@ -198,100 +208,126 @@ export const LivingCardCanvas: React.FC<LivingCardCanvasProps> = ({
       ctx.clearRect(0, 0, width, height);
 
       if (variant === 'matches') {
-        // ==================== TARJETA PARTIDOS: ESTADIO VIVO ====================
+        // ==================== PARTIDOS: CARTA METÁLICA HOLO-FOIL DEPORTIVA ====================
+        const isGold = matchesCount >= 20;
+        const isViolet = matchesCount >= 6 && !isGold;
+        const rgb = isGold ? '250, 204, 21' : isViolet ? '192, 132, 252' : '56, 189, 248';
+
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
 
-        const accentR = matchesCount >= 20 ? 253 : matchesCount >= 6 ? 192 : 56;
-        const accentG = matchesCount >= 20 ? 224 : matchesCount >= 6 ? 132 : 189;
-        const accentB = matchesCount >= 20 ? 71 : matchesCount >= 6 ? 252 : 248;
-
-        // 2 haces volumétricos de focos de estadio barriendo suavemente
-        const sweepL = Math.sin(t * 0.85) * 26;
-        const sweepR = Math.cos(t * 0.72) * 26;
-
-        const beamL = ctx.createLinearGradient(0, 0, width * 0.75, height);
-        beamL.addColorStop(0, `rgba(${accentR}, ${accentG}, ${accentB}, 0.34)`);
-        beamL.addColorStop(0.6, `rgba(${accentR}, ${accentG}, ${accentB}, 0.1)`);
-        beamL.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = beamL;
-        ctx.beginPath();
-        ctx.moveTo(-6, -4);
-        ctx.lineTo(width * 0.38 + sweepL, height + 6);
-        ctx.lineTo(width * 0.78 + sweepL, height + 6);
-        ctx.closePath();
-        ctx.fill();
-
-        const beamR = ctx.createLinearGradient(width, 0, width * 0.25, height);
-        beamR.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-        beamR.addColorStop(0.55, `rgba(${accentR}, ${accentG}, ${accentB}, 0.12)`);
-        beamR.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = beamR;
-        ctx.beginPath();
-        ctx.moveTo(width + 6, -4);
-        ctx.lineTo(width * 0.22 + sweepR, height + 6);
-        ctx.lineTo(width * 0.62 + sweepR, height + 6);
-        ctx.closePath();
-        ctx.fill();
-
-        // Líneas de pista en perspectiva pulsando en la base
-        const pulse = 0.22 + 0.12 * Math.sin(t * 2.2);
-        ctx.strokeStyle = `rgba(${accentR}, ${accentG}, ${accentB}, ${pulse})`;
+        // 1. Trazado técnico sutil de cancha (círculo central + línea de medio campo)
+        ctx.strokeStyle = `rgba(${rgb}, 0.13)`;
         ctx.lineWidth = 1;
-        const horizonY = height * 0.68;
         ctx.beginPath();
-        ctx.moveTo(0, horizonY);
-        ctx.lineTo(width, horizonY);
-        ctx.moveTo(0, height * 0.84);
-        ctx.lineTo(width, height * 0.84);
-        for (let i = -2; i <= 2; i++) {
-          ctx.moveTo(width * 0.5 + i * 24, horizonY);
-          ctx.lineTo(width * 0.5 + i * 52, height);
-        }
+        ctx.moveTo(0, height * 0.5);
+        ctx.lineTo(width, height * 0.5);
         ctx.stroke();
 
-        // Flashes de cámara de estadio sutiles en la parte superior
-        stars.slice(0, 6).forEach((s, idx) => {
-          const flash = Math.pow(Math.max(0, Math.sin(t * 2.4 + s.phase * 3 + idx)), 10);
-          if (flash > 0.15) {
-            const fx = s.x * width;
-            const fy = s.y * height * 0.55;
-            ctx.fillStyle = `rgba(255, 255, 255, ${flash * 0.85})`;
-            ctx.beginPath();
-            ctx.moveTo(fx, fy - 5 * flash);
-            ctx.lineTo(fx + 1.4, fy);
-            ctx.lineTo(fx, fy + 5 * flash);
-            ctx.lineTo(fx - 1.4, fy);
-            ctx.closePath();
-            ctx.fill();
-          }
-        });
+        ctx.beginPath();
+        ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Líneas de arco en esquinas opuestas (estética táctica FIFA/NBA)
+        ctx.strokeStyle = `rgba(${rgb}, 0.09)`;
+        ctx.beginPath();
+        ctx.arc(0, height * 0.5, height * 0.32, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(width, height * 0.5, height * 0.32, Math.PI * 0.55, Math.PI * 1.45);
+        ctx.stroke();
+
+        // 2. Reflejo metálico Holo-Foil diagonal sedoso (ciclo suave de 4.2s)
+        const cycle = (t % 4.2) / 4.2;
+        const sweepProgress = cycle < 0.58 ? cycle / 0.58 : -1;
+        if (sweepProgress >= 0) {
+          // Ease in-out cúbico
+          const eased =
+            sweepProgress < 0.5
+              ? 4 * sweepProgress * sweepProgress * sweepProgress
+              : 1 - Math.pow(-2 * sweepProgress + 2, 3) / 2;
+
+          const diagPos = -width * 0.55 + eased * (width * 2.1);
+
+          ctx.globalCompositeOperation = 'lighter';
+          const foilGrad = ctx.createLinearGradient(
+            diagPos - 44,
+            0,
+            diagPos + 44,
+            height
+          );
+          foilGrad.addColorStop(0, 'rgba(255,255,255,0)');
+          foilGrad.addColorStop(0.35, `rgba(${rgb}, 0.14)`);
+          foilGrad.addColorStop(0.5, 'rgba(255,255,255,0.24)');
+          foilGrad.addColorStop(0.65, `rgba(${rgb}, 0.12)`);
+          foilGrad.addColorStop(1, 'rgba(255,255,255,0)');
+
+          ctx.fillStyle = foilGrad;
+          ctx.fillRect(0, 0, width, height);
+
+          // Micro-destellos metálicos que solo se encienden al pasar el haz de luz
+          foilGlints.forEach((g) => {
+            const gx = g.x * width;
+            const gy = g.y * height;
+            const projX = gx + gy * 0.38;
+            const dist = Math.abs(projX - (diagPos + height * 0.18));
+            if (dist < 24) {
+              const alpha = (1 - dist / 24) * 0.85;
+              ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+              ctx.beginPath();
+              ctx.moveTo(gx, gy - g.size * 2.2);
+              ctx.lineTo(gx + g.size * 0.55, gy);
+              ctx.lineTo(gx, gy + g.size * 2.2);
+              ctx.lineTo(gx - g.size * 0.55, gy);
+              ctx.closePath();
+              ctx.fill();
+            }
+          });
+        }
+
+        // 3. Rim light sutil en la base
+        ctx.globalCompositeOperation = 'lighter';
+        const rim = ctx.createRadialGradient(width * 0.5, height + 8, 4, width * 0.5, height, width * 0.65);
+        rim.addColorStop(0, `rgba(${rgb}, ${0.22 + 0.06 * Math.sin(t * 2)})`);
+        rim.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rim;
+        ctx.fillRect(0, 0, width, height);
 
         ctx.restore();
       } else if (tierId === 'lightning') {
-        // ==================== MODO RAYO: ELECTRICIDAD REAL ====================
+        // ==================== MODO RAYO: ARCOS ELÉCTRICOS NÍTIDOS ====================
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
 
-        // Brillo eléctrico pulsante en la base
-        const glow = ctx.createRadialGradient(width * 0.5, height, 6, width * 0.5, height * 0.7, width * 0.75);
-        glow.addColorStop(0, `rgba(253, 224, 71, ${0.28 + 0.12 * Math.sin(t * 9)})`);
-        glow.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
-        glow.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = glow;
+        const baseGlow = ctx.createRadialGradient(width * 0.5, height, 4, width * 0.5, height * 0.8, width * 0.72);
+        baseGlow.addColorStop(0, `rgba(253, 224, 71, ${0.22 + 0.08 * Math.sin(t * 7)})`);
+        baseGlow.addColorStop(0.55, 'rgba(56, 189, 248, 0.1)');
+        baseGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = baseGlow;
         ctx.fillRect(0, 0, width, height);
 
-        if (now > nextBoltTime) {
+        if (t >= nextBoltTime) {
           boltSegments = buildLightningBolt();
-          boltAlpha = 1;
-          nextBoltTime = now + 520 + Math.random() * 900;
+          boltAlpha = 0.95;
+          nextBoltTime = t + 0.75 + Math.random() * 1.35;
         }
 
-        if (boltAlpha > 0.02) {
+        if (boltAlpha > 0.03 && boltSegments.length > 0) {
           ctx.lineCap = 'round';
-          // Halo cian/oro
+          // Halo azul/dorado
           ctx.strokeStyle = `rgba(56, 189, 248, ${boltAlpha * 0.65})`;
-          ctx.lineWidth = 4.2;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          boltSegments.forEach((s) => {
+            if (!s.branch) {
+              ctx.moveTo(s.x1, s.y1);
+              ctx.lineTo(s.x2, s.y2);
+            }
+          });
+          ctx.stroke();
+
+          // Filamento blanco incandescente 1px
+          ctx.strokeStyle = `rgba(255, 255, 255, ${boltAlpha})`;
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
           boltSegments.forEach((s) => {
             ctx.moveTo(s.x1, s.y1);
@@ -299,44 +335,53 @@ export const LivingCardCanvas: React.FC<LivingCardCanvasProps> = ({
           });
           ctx.stroke();
 
-          // Núcleo blanco eléctrico
-          ctx.strokeStyle = `rgba(255, 253, 220, ${boltAlpha})`;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          boltAlpha *= 0.86;
+          boltAlpha *= 0.84;
         }
+
         ctx.restore();
       } else if (tierId === 'cosmic') {
-        // ==================== MODO ESPACIAL: NEBULOSA + ESTRELLAS FUGACES ====================
+        // ==================== MODO ESPACIAL: PARALAJE + ÓRBITA FINA ====================
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
 
-        const nebX = width * (0.5 + 0.18 * Math.sin(t * 0.5));
-        const nebY = height * (0.5 + 0.14 * Math.cos(t * 0.4));
-        const neb = ctx.createRadialGradient(nebX, nebY, 4, nebX, nebY, width * 0.65);
-        neb.addColorStop(0, 'rgba(232, 121, 249, 0.34)');
-        neb.addColorStop(0.5, 'rgba(56, 189, 248, 0.2)');
-        neb.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = neb;
-        ctx.fillRect(0, 0, width, height);
+        // Órbita elíptica ultra-fina rotando
+        ctx.save();
+        ctx.translate(width * 0.5, height * 0.54);
+        ctx.rotate(-0.24);
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.22)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, width * 0.44, height * 0.24, 0, 0, Math.PI * 2);
+        ctx.stroke();
 
-        // Estrellas parpadeando
+        // Satélite luminoso recorriendo la órbita
+        const orbAngle = t * 0.95;
+        const ox = Math.cos(orbAngle) * width * 0.44;
+        const oy = Math.sin(orbAngle) * height * 0.24;
+        ctx.fillStyle = '#e0e7ff';
+        ctx.beginPath();
+        ctx.arc(ox, oy, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Estrellas nítidas con paralaje suave
         stars.forEach((s) => {
-          const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.5 + s.phase));
-          ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+          const sx = ((s.x + t * 0.008 * s.depth) % 1) * width;
+          const sy = s.y * height;
+          const twinkle = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.2 + s.phase));
+          ctx.fillStyle = `rgba(224, 231, 255, ${twinkle * 0.85})`;
           ctx.beginPath();
-          ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // Estrella fugaz ocasional
-        if (meteor.life <= 0 && Math.random() < 0.018) {
+        // Meteoro nítido ocasional
+        if (meteor.life <= 0 && Math.random() < 0.012) {
           meteor = {
-            x: width * (0.1 + Math.random() * 0.5),
-            y: height * (0.05 + Math.random() * 0.3),
-            vx: 2.8 + Math.random() * 1.6,
-            vy: 1.2 + Math.random() * 0.8,
+            x: width * (0.15 + Math.random() * 0.55),
+            y: height * (0.08 + Math.random() * 0.28),
+            vx: 3.4 + Math.random() * 2,
+            vy: 1.4 + Math.random() * 1.1,
             life: 1,
           };
         }
@@ -348,56 +393,110 @@ export const LivingCardCanvas: React.FC<LivingCardCanvasProps> = ({
             meteor.y - meteor.vy * 8
           );
           grad.addColorStop(0, `rgba(255, 255, 255, ${meteor.life})`);
-          grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          grad.addColorStop(1, 'rgba(129, 140, 248, 0)');
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(meteor.x, meteor.y);
           ctx.lineTo(meteor.x - meteor.vx * 8, meteor.y - meteor.vy * 8);
           ctx.stroke();
-
           meteor.x += meteor.vx;
           meteor.y += meteor.vy;
-          meteor.life -= 0.032;
+          meteor.life -= 0.04;
         }
+
         ctx.restore();
       } else {
-        // ==================== FUEGO REAL (Chispa / Brasa / Fuego / Morado / Azul) ====================
+        // ==================== FUEGO PRO (CHISPA → AZUL): CRESTA FLUIDA + BRASAS CON ESTELA ====================
         const palette = FLAME_PALETTES[tierId] || FLAME_PALETTES.fire;
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
 
-        // 7 lenguas de fuego orgánicas ondeando desde la base de la tarjeta
-        const tongueCount = tierId === 'spark' ? 4 : 7;
-        for (let i = 0; i < tongueCount; i++) {
-          const norm = (i + 0.5) / tongueCount;
-          const cx = norm * width;
-          const wave1 = Math.sin(t * 4.2 + i * 1.45);
-          const wave2 = Math.cos(t * 6.5 + i * 2.1);
-          const baseW = (width / tongueCount) * (0.85 + 0.15 * wave2);
-          const flameH =
-            height *
-            (0.42 + 0.24 * palette.intensity + 0.14 * wave1) *
-            (0.82 + 0.18 * Math.sin(norm * Math.PI));
-          const sway = (wave1 * 9 + wave2 * 5) * palette.intensity;
-          drawFlameTongue(cx, baseW, flameH, sway, palette);
-        }
+        // 1. Resplandor térmico pegado al suelo de la tarjeta
+        const heat = ctx.createLinearGradient(0, height, 0, height * 0.38);
+        heat.addColorStop(0, palette.baseGlow);
+        heat.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = heat;
+        ctx.fillRect(0, height * 0.35, width, height * 0.65);
 
-        // Chispas rasgadas (trazos afilados de brasa, NO burbujas)
-        ctx.strokeStyle = palette.spark;
+        // 2. Dos velos continuos de llama fluida (trigonometría multi-octava, sin gotas borrosas)
+        const drawWaveFlame = (
+          maxH: number,
+          speed: number,
+          phaseShift: number,
+          fillTop: string,
+          fillBottom: string
+        ) => {
+          const grad = ctx.createLinearGradient(0, height - maxH, 0, height);
+          grad.addColorStop(0, fillTop);
+          grad.addColorStop(1, fillBottom);
+          ctx.fillStyle = grad;
+
+          ctx.beginPath();
+          ctx.moveTo(0, height + 2);
+          const steps = 28;
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const x = u * width;
+            // Envolvente suave para que las llamas suban más limpias hacia el centro-lados
+            const env = 0.55 + 0.45 * Math.sin(u * Math.PI);
+            const wave =
+              Math.sin(u * 7.5 + t * speed + phaseShift) * 0.45 +
+              Math.sin(u * 14.0 - t * speed * 1.45 + phaseShift * 1.7) * 0.3 +
+              Math.cos(u * 21.0 + t * speed * 0.9) * 0.25;
+            const h = maxH * env * (0.58 + 0.42 * (0.5 + 0.5 * wave));
+            ctx.lineTo(x, height - h);
+          }
+          ctx.lineTo(width, height + 2);
+          ctx.closePath();
+          ctx.fill();
+        };
+
+        drawWaveFlame(
+          height * (0.28 + 0.08 * palette.intensity),
+          3.4,
+          0,
+          'rgba(0,0,0,0)',
+          palette.outer
+        );
+        drawWaveFlame(
+          height * (0.18 + 0.05 * palette.intensity),
+          4.6,
+          2.1,
+          palette.mid,
+          palette.core
+        );
+
+        // 3. Brasas afiladas con estela física subiendo con turbulencia
         ctx.lineCap = 'round';
-        sparks.forEach((sp) => {
-          const yNorm = 1 - ((t * sp.vy + sp.y) % 1);
-          const xPos = sp.x * width + Math.sin(t * 5 + sp.phase) * 8;
-          const yPos = yNorm * height;
-          const alpha = Math.sin(yNorm * Math.PI) * 0.85;
-          if (alpha > 0.05) {
+        embers.forEach((em) => {
+          const progress = (em.y + t * em.vy) % 1;
+          const yPos = height * (1 - progress * 0.92);
+          const xOffset = Math.sin(t * em.freq + em.phase + progress * 4) * em.drift * progress;
+          const xPos = em.x * width + xOffset;
+          const prevX =
+            em.x * width +
+            Math.sin((t - 0.035) * em.freq + em.phase + Math.max(0, progress - 0.03) * 4) *
+              em.drift *
+              Math.max(0, progress - 0.03);
+          const prevY = yPos + 5 + em.size * 2.5;
+
+          const alpha = Math.sin(progress * Math.PI) * 0.92;
+          if (alpha > 0.06) {
+            ctx.strokeStyle = palette.ember;
             ctx.globalAlpha = alpha;
-            ctx.lineWidth = 1.25;
+            ctx.lineWidth = em.size;
             ctx.beginPath();
             ctx.moveTo(xPos, yPos);
-            ctx.lineTo(xPos - Math.cos(t * 5 + sp.phase) * 2.5, yPos + sp.len);
+            ctx.lineTo(prevX, prevY);
             ctx.stroke();
+
+            // Punta incandescente blanca
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = alpha * 0.85;
+            ctx.beginPath();
+            ctx.arc(xPos, yPos, em.size * 0.55, 0, Math.PI * 2);
+            ctx.fill();
           }
         });
 

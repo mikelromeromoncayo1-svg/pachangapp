@@ -155,15 +155,33 @@ export function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
 
-  // Modo Día / Noche persistido en localStorage
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+  // Modo Día / Noche / Sistema persistido en localStorage
+  const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'system'>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_THEME_KEY);
-      return saved === 'light' ? 'light' : 'dark';
+      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+      return 'dark';
     } catch {
       return 'dark';
     }
   });
+
+  const [systemPrefersLight, setSystemPrefersLight] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-color-scheme: light)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersLight(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const theme: 'dark' | 'light' =
+    themeMode === 'system' ? (systemPrefersLight ? 'light' : 'dark') : themeMode;
 
   // Modo Deporte (Fútbol = verde / Basket = naranja) persistido en localStorage
   const [sportMode, setSportModeState] = useState<SportType>(() => {
@@ -179,9 +197,9 @@ export function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('light', theme === 'light');
     try {
-      localStorage.setItem(STORAGE_THEME_KEY, theme);
+      localStorage.setItem(STORAGE_THEME_KEY, themeMode);
     } catch {}
-  }, [theme]);
+  }, [theme, themeMode]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('sport-basket', sportMode === 'basket');
@@ -204,7 +222,7 @@ export function App() {
     } catch {}
   };
 
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const toggleTheme = () => setThemeMode(theme === 'dark' ? 'light' : 'dark');
   // Estado de navegación con persistencia en localStorage para no perder la pestaña al apagar pantalla
   const [activeTab, setActiveTabState] = useState<ActiveTab>(() => {
     try {
@@ -1916,16 +1934,10 @@ export function App() {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         user={user}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onOpenTutorial={() => {
-          setIsSettingsOpen(false);
-          setIsTutorialOpen(true);
-        }}
-        onOpenInfo={() => {
-          setIsSettingsOpen(false);
-          setIsInfoOpen(true);
-        }}
+        themeMode={themeMode}
+        onSelectThemeMode={setThemeMode}
+        onOpenTutorial={() => setIsTutorialOpen(true)}
+        onOpenInfo={() => setIsInfoOpen(true)}
         onUpdateUser={(updated) => {
           setUser(updated);
           saveUserProfile(updated);

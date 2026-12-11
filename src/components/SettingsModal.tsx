@@ -10,6 +10,7 @@ import {
   Sliders,
   Sun,
   Moon,
+  Monitor,
   Vibrate,
   BatteryCharging,
   KeyRound,
@@ -27,8 +28,8 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: UserProfile;
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
+  themeMode: 'dark' | 'light' | 'system';
+  onSelectThemeMode: (mode: 'dark' | 'light' | 'system') => void;
   onOpenTutorial: () => void;
   onOpenInfo: () => void;
   onUpdateUser: (updated: UserProfile) => void;
@@ -40,8 +41,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   user,
-  theme,
-  onToggleTheme,
+  themeMode,
+  onSelectThemeMode,
   onOpenTutorial,
   onOpenInfo,
   onUpdateUser,
@@ -254,43 +255,60 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
 
-            {/* Tema Día / Noche */}
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
-              <span className="text-xs font-bold text-zinc-200">{t('settings_theme')}</span>
-              <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 shrink-0">
+            {/* Tema Día / Noche / Sistema */}
+            <div className="space-y-2 pt-2 border-t border-zinc-800/70">
+              <span className="text-xs font-bold text-zinc-200 block">{t('settings_theme')}</span>
+              <div className="grid grid-cols-3 gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
                 <button
                   type="button"
                   onClick={() => {
-                    if (theme !== 'dark') {
+                    if (themeMode !== 'dark') {
                       triggerHaptic('tick');
-                      onToggleTheme();
+                      onSelectThemeMode('dark');
                     }
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 transition cursor-pointer ${
-                    theme === 'dark'
-                      ? 'bg-zinc-700 text-white'
+                  className={`py-1.5 px-2 rounded-lg text-[11px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+                    themeMode === 'dark'
+                      ? 'bg-zinc-700 text-white shadow-sm'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <Moon className="w-3 h-3 text-[#a855f7]" />
-                  <span>{t('settings_theme_dark')}</span>
+                  <Moon className="w-3 h-3 text-[#a855f7] shrink-0" />
+                  <span className="truncate">{t('settings_theme_dark')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    if (theme !== 'light') {
+                    if (themeMode !== 'light') {
                       triggerHaptic('tick');
-                      onToggleTheme();
+                      onSelectThemeMode('light');
                     }
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 transition cursor-pointer ${
-                    theme === 'light'
-                      ? 'bg-amber-400 text-black'
+                  className={`py-1.5 px-2 rounded-lg text-[11px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+                    themeMode === 'light'
+                      ? 'bg-amber-400 text-black shadow-sm'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <Sun className="w-3 h-3 text-[#facc15]" />
-                  <span>{t('settings_theme_light')}</span>
+                  <Sun className="w-3 h-3 text-[#facc15] shrink-0" />
+                  <span className="truncate">{t('settings_theme_light')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (themeMode !== 'system') {
+                      triggerHaptic('tick');
+                      onSelectThemeMode('system');
+                    }
+                  }}
+                  className={`py-1.5 px-2 rounded-lg text-[11px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+                    themeMode === 'system'
+                      ? 'bg-[var(--accent)] text-black shadow-sm'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <Monitor className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{t('settings_theme_system')}</span>
                 </button>
               </div>
             </div>
