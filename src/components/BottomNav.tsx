@@ -1,6 +1,7 @@
 import React from 'react';
 import { Compass, CalendarCheck, User } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
+import { useI18n } from '../contexts/I18nContext';
 
 export type ActiveTab = 'explore' | 'commitments' | 'profile';
 
@@ -23,6 +24,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   hasActiveCommitment,
   unreadChatCount = 0,
 }) => {
+  const { t } = useI18n();
   const activeIdx = TAB_INDEX[activeTab];
 
   const handleSelect = (tab: ActiveTab) => {
@@ -57,7 +59,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           >
             <Compass className={`w-5 h-5 transition-transform duration-200 ${activeTab === 'explore' ? 'stroke-[2.6] scale-110' : 'stroke-[2]'}`} />
             <span className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
-              Explorar
+              {t('nav_explore')}
             </span>
           </button>
 
@@ -81,7 +83,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             )}
             <CalendarCheck className={`w-5 h-5 transition-transform duration-200 ${activeTab === 'commitments' ? 'stroke-[2.6] scale-110' : 'stroke-[2]'}`} />
             <span className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
-              Mis Citas
+              {t('nav_commitments')}
             </span>
           </button>
 
@@ -96,7 +98,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           >
             <User className={`w-5 h-5 transition-transform duration-200 ${activeTab === 'profile' ? 'stroke-[2.6] scale-110' : 'stroke-[2]'}`} />
             <span className="text-[10px] font-bold uppercase tracking-wider mt-0.5">
-              Perfil
+              {t('nav_profile')}
             </span>
           </button>
         </div>

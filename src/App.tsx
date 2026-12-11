@@ -44,6 +44,10 @@ import { GpsModal } from './components/GpsModal';
 import { CancelModal } from './components/CancelModal';
 import { ReplaceModal } from './components/ReplaceModal';
 import { OnboardingScreen } from './components/OnboardingScreen';
+import { SettingsModal } from './components/SettingsModal';
+import { TutorialCarouselModal } from './components/TutorialCarouselModal';
+import { useI18n } from './contexts/I18nContext';
+import { loadPreferences } from './utils/preferences';
 
 const CourtMap = lazy(() =>
   import('./components/CourtMap').then((m) => ({ default: m.CourtMap }))
@@ -147,6 +151,10 @@ function savePendingCommitments(list: PendingCommitmentTrack[]): void {
 }
 
 export function App() {
+  const { t, lang } = useI18n();
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
+
   // Modo Día / Noche persistido en localStorage
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
@@ -161,9 +169,10 @@ export function App() {
   const [sportMode, setSportModeState] = useState<SportType>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_SPORT_MODE_KEY);
-      return saved === 'basket' ? 'basket' : 'futbol';
+      if (saved === 'basket' || saved === 'futbol') return saved;
+      return loadPreferences().defaultSport;
     } catch {
-      return 'futbol';
+      return loadPreferences().defaultSport;
     }
   });
 
@@ -1148,7 +1157,7 @@ export function App() {
               }`}
             >
               <span className="text-sm">⚽</span>
-              <span>Fútbol</span>
+              <span>{t('explore_sport_futbol')}</span>
             </button>
             <button
               type="button"
@@ -1160,7 +1169,7 @@ export function App() {
               }`}
             >
               <span className="text-sm">🏀</span>
-              <span>Basket</span>
+              <span>{t('explore_sport_basket')}</span>
             </button>
           </div>
         )}
@@ -1636,19 +1645,25 @@ export function App() {
                 </div>
                 <div>
                   <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                    {sportMode === 'basket'
+                    {lang === 'en'
+                      ? t('commitments_empty_title')
+                      : sportMode === 'basket'
                       ? 'No tienes citas de Basket activas'
                       : 'No tienes citas de Fútbol activas'}
                   </h3>
                   <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-1">
-                    Apúntate en "Explorar" o entra abajo en el chat de cualquier cancha de {sportMode === 'basket' ? 'basket' : 'fútbol'}.
+                    {lang === 'en'
+                      ? t('commitments_empty_desc')
+                      : `Apúntate en "Explorar" o entra abajo en el chat de cualquier cancha de ${sportMode === 'basket' ? 'basket' : 'fútbol'}.`}
                   </p>
                 </div>
                 <button
                   onClick={() => setActiveTab('explore')}
                   className="px-5 py-2.5 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition active:scale-95 cursor-pointer"
                 >
-                  {sportMode === 'basket'
+                  {lang === 'en'
+                    ? t('commitments_go_explore')
+                    : sportMode === 'basket'
                     ? 'Explorar Canchas de Basket'
                     : 'Explorar Canchas de Fútbol'}
                 </button>
@@ -1800,18 +1815,10 @@ export function App() {
                   saveStoredMessages(updatedMsgs);
                 }
               }}
-              onSendReport={handleSendReport}
               onResolveReport={handleResolveReport}
               onDeleteCourt={handleDeleteCourt}
               onRemovePlayerAvatar={handleRemovePlayerAvatar}
-              onRecoverByCode={async (code) => {
-                const cloudProfile = await fetchCloudProfileByCode(code);
-                if (!cloudProfile) return false;
-                setUser(cloudProfile);
-                saveUserProfile(cloudProfile);
-                triggerHaptic('success');
-                return true;
-              }}
+              onOpenSettings={() => setIsSettingsOpen(true)}
             />
           </div>
         )}
@@ -1828,7 +1835,8 @@ export function App() {
             >
               <Plus className="w-5 h-5 stroke-[3]" />
               <span>
-                {sportMode === 'basket' ? '🏀 ' : '⚽ '}Me apunto a{' '}
+                {sportMode === 'basket' ? '🏀 ' : '⚽ '}
+                {t('explore_join_btn')}{' '}
                 {selectedCourt.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}
               </span>
             </button>
@@ -1902,6 +1910,40 @@ export function App() {
       <InfoModal
         isOpen={isInfoOpen}
         onClose={() => setIsInfoOpen(false)}
+      />
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        user={user}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onOpenTutorial={() => {
+          setIsSettingsOpen(false);
+          setIsTutorialOpen(true);
+        }}
+        onOpenInfo={() => {
+          setIsSettingsOpen(false);
+          setIsInfoOpen(true);
+        }}
+        onUpdateUser={(updated) => {
+          setUser(updated);
+          saveUserProfile(updated);
+        }}
+        onSendReport={handleSendReport}
+        onRecoverByCode={async (code) => {
+          const cloudProfile = await fetchCloudProfileByCode(code);
+          if (!cloudProfile) return false;
+          setUser(cloudProfile);
+          saveUserProfile(cloudProfile);
+          triggerHaptic('success');
+          return true;
+        }}
+      />
+
+      <TutorialCarouselModal
+        isOpen={isTutorialOpen}
+        onClose={() => setIsTutorialOpen(false)}
       />
 
       <NotificationsModal

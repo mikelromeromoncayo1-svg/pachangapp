@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import type { DayOption } from '../utils/storage';
 import type { WeatherDay } from '../utils/weather';
+import { useI18n } from '../contexts/I18nContext';
 import { Map, LayoutGrid, Star } from 'lucide-react';
 
 const DAYS_SCROLL_KEY = 'pachangapp_days_carousel_scroll_v1';
@@ -26,6 +27,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
   onToggleFavoritesOnly,
   weatherByDate = {},
 }) => {
+  const { t } = useI18n();
   const daysScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -114,7 +116,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            <span>Lista</span>
+            <span>{t('explore_list')}</span>
           </button>
 
           <button
@@ -127,7 +129,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
             }`}
           >
             <Map className="w-3.5 h-3.5" />
-            <span>Mapa</span>
+            <span>{t('explore_map')}</span>
           </button>
         </div>
 
@@ -146,7 +148,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
               filterFavoritesOnly ? 'fill-amber-400 text-amber-400' : 'text-zinc-400'
             }`}
           />
-          <span className="truncate">Solo favoritas</span>
+          <span className="truncate">{t('explore_favorites_only')}</span>
         </button>
       </div>
     </div>

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ReliabilityTierId } from '../utils/tiers';
+import { loadPreferences } from '../utils/preferences';
 
 interface LivingCardCanvasProps {
   variant: 'tier' | 'matches';
@@ -61,12 +62,24 @@ export const LivingCardCanvas: React.FC<LivingCardCanvasProps> = ({
   matchesCount = 0,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [reducedMotion, setReducedMotion] = useState(() => loadPreferences().reducedMotion);
+
+  useEffect(() => {
+    const onPrefs = () => setReducedMotion(loadPreferences().reducedMotion);
+    window.addEventListener('pachangapp:prefs-changed', onPrefs);
+    return () => window.removeEventListener('pachangapp:prefs-changed', onPrefs);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    if (reducedMotion) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
 
     let rafId = 0;
     let width = 180;
@@ -400,7 +413,7 @@ export const LivingCardCanvas: React.FC<LivingCardCanvasProps> = ({
       cancelAnimationFrame(rafId);
       ro?.disconnect();
     };
-  }, [variant, tierId, matchesCount]);
+  }, [variant, tierId, matchesCount, reducedMotion]);
 
   return (
     <canvas

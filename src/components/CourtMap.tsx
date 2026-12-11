@@ -2,7 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { Court, PlayerRecord, SportType } from '../types';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Plus, Lock, Move } from 'lucide-react';
+import { Plus, Lock, Move, BatteryWarning } from 'lucide-react';
+import { useI18n } from '../contexts/I18nContext';
+
+interface BatteryManagerLike extends EventTarget {
+  level: number;
+  charging: boolean;
+}
 
 interface CourtMapProps {
   courts: Court[];
@@ -23,6 +29,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
   onOpenAddCourt,
   onViewportChange,
 }) => {
+  const { t, prefs } = useI18n();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
@@ -33,6 +40,52 @@ export const CourtMap: React.FC<CourtMapProps> = ({
   const [isMapLocked, setIsMapLocked] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(pointer: coarse)').matches : false
   );
+  const [batteryInfo, setBatteryInfo] = useState<{ level: number; charging: boolean } | null>(null);
+  const [dismissedBatteryWarn, setDismissedBatteryWarn] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('pachangapp_sat_battery_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  // Detectar batería baja del dispositivo (Battery Status API nativa, sin librerías)
+  useEffect(() => {
+    let batteryRef: BatteryManagerLike | null = null;
+    const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryManagerLike> };
+    if (typeof nav.getBattery !== 'function') return;
+
+    const updateBattery = () => {
+      if (!batteryRef) return;
+      setBatteryInfo({
+        level: Math.round(batteryRef.level * 100),
+        charging: batteryRef.charging,
+      });
+    };
+
+    nav
+      .getBattery()
+      .then((bat) => {
+        batteryRef = bat;
+        updateBattery();
+        bat.addEventListener('levelchange', updateBattery);
+        bat.addEventListener('chargingchange', updateBattery);
+      })
+      .catch(() => {});
+
+    return () => {
+      if (batteryRef) {
+        batteryRef.removeEventListener('levelchange', updateBattery);
+        batteryRef.removeEventListener('chargingchange', updateBattery);
+      }
+    };
+  }, []);
+
+  const isLowBattery = Boolean(batteryInfo && !batteryInfo.charging && batteryInfo.level <= 25);
+  const showSatelliteBatteryAlert =
+    mapLayerType === 'satellite' &&
+    !dismissedBatteryWarn &&
+    (isLowBattery || prefs.reducedMotion);
 
   // URL de capas de mapas 100% libres sin marcas de agua ni API keys:
   // - streets: OpenStreetMap (limpio, en español, sin API key)
@@ -267,7 +320,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
-            Satélite
+            {t('map_satellite')}
           </button>
           <button
             type="button"
@@ -278,7 +331,7 @@ export const CourtMap: React.FC<CourtMapProps> = ({
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
-            Callejero
+            {t('map_streets')}
           </button>
         </div>
 
@@ -289,20 +342,60 @@ export const CourtMap: React.FC<CourtMapProps> = ({
           className="pointer-events-auto px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-900 text-white border border-[var(--accent)]/50 shadow-xl backdrop-blur-md flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition active:scale-95 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-[var(--accent)] stroke-[3]" />
-          <span>Añadir Cancha</span>
+          <span>{t('map_add_court')}</span>
         </button>
       </div>
+
+      {/* Aviso de batería baja / modo ahorro en mapa Satélite */}
+      {showSatelliteBatteryAlert && (
+        <div className="absolute top-14 left-3 right-3 z-20 p-3 rounded-2xl bg-zinc-950/95 backdrop-blur-md border border-amber-400/60 shadow-2xl space-y-2 animate-tab-enter">
+          <div className="flex items-start gap-2">
+            <BatteryWarning className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                {isLowBattery
+                  ? `${t('map_low_battery_title')} (${batteryInfo?.level}%)`
+                  : t('map_battery_saver_title')}
+              </div>
+              <p className="text-[11px] text-zinc-200 leading-snug m-0 mt-0.5">
+                {t('map_satellite_warning')}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMapLayerType('streets')}
+              className="flex-1 py-1.5 px-2.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black font-black text-[10px] uppercase tracking-wider cursor-pointer"
+            >
+              {t('map_switch_streets')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDismissedBatteryWarn(true);
+                try {
+                  sessionStorage.setItem('pachangapp_sat_battery_dismissed', '1');
+                } catch {}
+              }}
+              className="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-bold text-[10px] uppercase tracking-wider cursor-pointer"
+            >
+              {t('map_keep_satellite')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Leyenda + botón bloquear/mover mapa en inferior izquierda */}
       <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2">
         <div className="p-2 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-zinc-800 text-[10px] text-zinc-300 flex items-center gap-2.5">
           <span className="flex items-center gap-1 font-bold">
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
-            Seleccionada
+            {t('map_selected')}
           </span>
           <span className="flex items-center gap-1 font-bold">
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-bright)] animate-pulse" />
-            En pista
+            {t('map_on_court')}
           </span>
         </div>
 
@@ -319,12 +412,12 @@ export const CourtMap: React.FC<CourtMapProps> = ({
           {isMapLocked ? (
             <>
               <Move className="w-3 h-3 text-[var(--accent)]" />
-              <span>Mover</span>
+              <span>{t('map_move')}</span>
             </>
           ) : (
             <>
               <Lock className="w-3 h-3" />
-              <span>Fijar</span>
+              <span>{t('map_lock')}</span>
             </>
           )}
         </button>

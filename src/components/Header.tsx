@@ -3,6 +3,7 @@ import type { SportType, UserProfile } from '../types';
 import { PachangLogo } from './PachangLogo';
 import { TierIcon } from './TierIcon';
 import { getReliabilityTier } from '../utils/tiers';
+import { useI18n } from '../contexts/I18nContext';
 import { Info, Sun, Moon, Bell } from 'lucide-react';
 
 interface HeaderProps {
@@ -26,6 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenInfo,
   onOpenProfile,
 }) => {
+  const { t } = useI18n();
   const isBasket = sportMode === 'basket';
   const tier = getReliabilityTier(user.reliabilityScore);
 
@@ -53,7 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </div>
             <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider m-0 mt-0.5 truncate">
-              {isBasket ? 'Street Basket · 3x3' : 'Street Fútbol · Sala'}
+              {isBasket ? t('header_sub_basket') : t('header_sub_futbol')}
             </p>
           </div>
         </div>
@@ -65,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onToggleTheme}
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
-            title={theme === 'dark' ? 'Cambiar a Modo Día' : 'Cambiar a Modo Noche'}
+            title={theme === 'dark' ? t('header_to_light') : t('header_to_dark')}
           >
             {theme === 'dark' ? (
               <Sun className="w-4 h-4 text-[#facc15]" />
@@ -79,7 +81,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenNotifications}
             className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
-            title="Notificaciones y avisos de puntos"
+            title={t('header_notifications')}
           >
             <Bell className="w-4 h-4 text-zinc-200" />
             {unreadNotifications > 0 && (
@@ -94,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenInfo}
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
-            title="Normas de juego y puntos de fiabilidad"
+            title={t('header_info')}
           >
             <Info className="w-4 h-4 text-[var(--accent)]" />
           </button>
