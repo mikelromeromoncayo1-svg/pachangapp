@@ -78,7 +78,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               </span>
             ) : (
               hasActiveCommitment && (
-                <span className="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
+                <span
+                  className="pointer-events-none absolute top-1 right-4 flex items-center justify-center w-3 h-3"
+                  aria-label="Cita activa"
+                >
+                  <span className="absolute inset-0 rounded-full bg-[var(--accent)] opacity-55 animate-ping" />
+                  <span className="relative w-2 h-2 rounded-full bg-[var(--accent)] ring-2 ring-[#090b0e] shadow-[0_0_10px_var(--accent)]" />
+                </span>
               )
             )}
             <CalendarCheck className={`w-5 h-5 transition-transform duration-200 ${activeTab === 'commitments' ? 'stroke-[2.6] scale-110' : 'stroke-[2]'}`} />

@@ -99,6 +99,22 @@ export const ProfileProCard: React.FC<ProfileProCardProps> = ({
     burst: 0,
   });
 
+  // Paleta metálica exacta para el marco/reflejo
+  const metal =
+    variant === 'tier'
+      ? TIER_METALS[tierId] || TIER_METALS.fire
+      : matchesCount >= 20
+      ? TIER_METALS.purple_fire
+      : matchesCount >= 6
+      ? TIER_METALS.cosmic
+      : {
+          tint: 'rgba(14, 165, 233, 0.32)',
+          glare: 'rgba(125, 211, 252, 0.45)',
+          border: 'rgba(56, 189, 248, 0.62)',
+          shadow: 'rgba(14, 165, 233, 0.36)',
+          foil: 'linear-gradient(125deg, transparent 20%, rgba(56,189,248,0.26) 46%, rgba(255,255,255,0.48) 50%, rgba(14,165,233,0.22) 55%, transparent 78%)',
+        };
+
   useEffect(() => {
     const onPrefs = () => setReducedMotion(loadPreferences().reducedMotion);
     window.addEventListener('pachangapp:prefs-changed', onPrefs);
@@ -146,15 +162,28 @@ export const ProfileProCard: React.FC<ProfileProCardProps> = ({
       }
 
       if (glareRef.current) {
-        const opacity = Math.min(0.85, (p.interacting ? 0.58 : 0.34) + p.burst * 0.45);
+        const opacity = Math.min(0.88, (p.interacting ? 0.62 : 0.36) + p.burst * 0.45);
         glareRef.current.style.opacity = opacity.toFixed(3);
-        glareRef.current.style.background = `radial-gradient(circle at ${p.gx.toFixed(1)}% ${p.gy.toFixed(1)}%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.16) 32%, transparent 68%)`;
+        if (variant === 'tier') {
+          // Prisma cónico giratorio + foco especular que emana desde detrás del escudo
+          const deg = (t * 48 + p.ry * 6) % 360;
+          glareRef.current.style.background = `conic-gradient(from ${deg.toFixed(1)}deg at ${p.gx.toFixed(1)}% ${p.gy.toFixed(1)}%, transparent 0deg, ${metal.glare} 42deg, rgba(255,255,255,0.55) 56deg, transparent 98deg, transparent 180deg, ${metal.glare} 222deg, transparent 278deg)`;
+        } else {
+          // Onda radial líquida asimétrica (estilo sonar de estadio sobre carbono)
+          const r1 = 18 + ((t * 28) % 58);
+          const r2 = 18 + (((t * 28) + 29) % 58);
+          glareRef.current.style.background = `radial-gradient(ellipse at ${p.gx.toFixed(1)}% ${p.gy.toFixed(1)}%, rgba(255,255,255,0.34) 0%, transparent 32%), radial-gradient(circle at 50% 50%, transparent ${r1.toFixed(1)}%, ${metal.glare} ${(r1 + 2.5).toFixed(1)}%, transparent ${(r1 + 7).toFixed(1)}%), radial-gradient(circle at 50% 50%, transparent ${r2.toFixed(1)}%, rgba(255,255,255,0.28) ${(r2 + 2).toFixed(1)}%, transparent ${(r2 + 6).toFixed(1)}%)`;
+        }
       }
 
       if (foilRef.current) {
-        const shift = (p.gx - 50) * 1.45;
-        foilRef.current.style.transform = `translateX(${shift.toFixed(1)}%)`;
-        foilRef.current.style.opacity = (p.interacting ? 0.85 : 0.52).toFixed(2);
+        // Perímetro cónico giratorio en el borde biselado (reemplaza la típica raya diagonal)
+        const angle = (t * 68 + p.ry * 5) % 360;
+        foilRef.current.style.background =
+          variant === 'tier'
+            ? `conic-gradient(from ${angle.toFixed(1)}deg at 50% 50%, transparent 0deg, ${metal.border} 40deg, #ffffff 55deg, ${metal.border} 70deg, transparent 120deg, transparent 180deg, ${metal.border} 225deg, #ffffff 238deg, transparent 295deg)`
+            : `conic-gradient(from ${(-angle * 0.85).toFixed(1)}deg at 50% 50%, transparent 0deg, ${metal.border} 30deg, #ffffff 42deg, transparent 85deg, transparent 180deg, ${metal.glare} 215deg, transparent 265deg)`;
+        foilRef.current.style.opacity = (p.interacting ? 0.95 : 0.72).toFixed(2);
       }
 
       if (contentRef.current) {
@@ -168,7 +197,7 @@ export const ProfileProCard: React.FC<ProfileProCardProps> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [reducedMotion, isPressed, variant]);
+  }, [reducedMotion, isPressed, variant, metal.border, metal.glare]);
 
   const updatePointer = (clientX: number, clientY: number) => {
     const el = cardRef.current;
@@ -204,22 +233,6 @@ export const ProfileProCard: React.FC<ProfileProCardProps> = ({
 
   const base = import.meta.env.BASE_URL || './';
   const bgUrl = variant === 'tier' ? `${base}cards/tier_bg.jpg` : `${base}cards/matches_bg.jpg`;
-
-  // Paleta metálica exacta para el marco/reflejo
-  const metal =
-    variant === 'tier'
-      ? TIER_METALS[tierId] || TIER_METALS.fire
-      : matchesCount >= 20
-      ? TIER_METALS.purple_fire
-      : matchesCount >= 6
-      ? TIER_METALS.cosmic
-      : {
-          tint: 'rgba(14, 165, 233, 0.32)',
-          glare: 'rgba(125, 211, 252, 0.45)',
-          border: 'rgba(56, 189, 248, 0.62)',
-          shadow: 'rgba(14, 165, 233, 0.36)',
-          foil: 'linear-gradient(125deg, transparent 20%, rgba(56,189,248,0.26) 46%, rgba(255,255,255,0.48) 50%, rgba(14,165,233,0.22) 55%, transparent 78%)',
-        };
 
   return (
     <div
@@ -263,24 +276,26 @@ export const ProfileProCard: React.FC<ProfileProCardProps> = ({
         }}
       />
 
-      {/* Capa 1: Banda Holo-Foil diagonal reactiva al ángulo 3D */}
+      {/* Capa 1: Anillo de luz perimetral cónico giratorio (recortado solo al borde interior) */}
       <div
         ref={foilRef}
-        className="pointer-events-none absolute -inset-y-2 -inset-x-10 will-change-transform"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] p-[2px] will-change-transform"
         style={{
-          background: metal.foil,
-          mixBlendMode: 'color-dodge',
-          opacity: 0.5,
+          WebkitMask:
+            'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          WebkitMaskComposite: 'xor',
+          maskComposite: 'exclude',
+          opacity: 0.72,
         }}
       />
 
-      {/* Capa 2: Reflejo especular puntual que sigue la inclinación */}
+      {/* Capa 2: Prisma cónico refractario (Fiabilidad) u Onda Radar Deportiva (Partidos) */}
       <div
         ref={glareRef}
         className="pointer-events-none absolute inset-0"
         style={{
-          mixBlendMode: 'overlay',
-          opacity: 0.35,
+          mixBlendMode: 'screen',
+          opacity: 0.36,
         }}
       />
 
