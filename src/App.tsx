@@ -1534,134 +1534,303 @@ export function App() {
         {/* ==================== TAB 2: MIS CITAS & CHAT ==================== */}
         {activeTab === 'commitments' && (
           <div className="space-y-4 animate-tab-enter">
-            {/* Tarjeta de Compromiso Activo + su Chat directo */}
+            {/* Tarjeta de Compromiso Activo ("Match Pass") + su Chat directo */}
             {userActiveCommitment ? (
-              <>
-                <div className="relative p-4 rounded-3xl bg-[#0c0f14] neon-headlight space-y-3 overflow-hidden">
-                  <div className="foil-sheen-layer" />
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-lg bg-[var(--accent)] text-black text-[10px] font-black uppercase tracking-wider">
-                      {(() => {
-                        const today = getTodayDateString();
-                        const tomorrow = days7[1]?.dateString;
-                        if (userActiveCommitment.targetDate === today) return 'Tu Cita · HOY';
-                        if (tomorrow && userActiveCommitment.targetDate === tomorrow) return 'Tu Cita · MAÑANA';
-                        return `Tu Cita · ${userActiveCommitment.targetDate.slice(8, 10)}/${userActiveCommitment.targetDate.slice(5, 7)}`;
-                      })()}
-                    </span>
-                    <span className="text-xs font-black text-white">
-                      {userActiveCommitment.sport === 'futbol' ? '⚽ Fútbol' : '🏀 Basket'}
-                    </span>
-                  </div>
+              (() => {
+                const todayStr = getTodayDateString();
+                const tomorrowStr = days7[1]?.dateString;
+                const dayBadge =
+                  userActiveCommitment.targetDate === todayStr
+                    ? lang === 'en'
+                      ? 'Your Game · TODAY'
+                      : 'Tu Cita · HOY'
+                    : tomorrowStr && userActiveCommitment.targetDate === tomorrowStr
+                    ? lang === 'en'
+                      ? 'Your Game · TOMORROW'
+                      : 'Tu Cita · MAÑANA'
+                    : `${lang === 'en' ? 'Your Game' : 'Tu Cita'} · ${userActiveCommitment.targetDate.slice(8, 10)}/${userActiveCommitment.targetDate.slice(5, 7)}`;
 
-                  <div>
-                    <h3 className="text-lg font-black text-white uppercase tracking-tight m-0">
-                      {activeCommitmentCourt.name}
-                    </h3>
-                    <p className="text-xs text-zinc-400 mt-0.5">
-                      {activeCommitmentCourt.neighborhood} • {activeCommitmentCourt.address}
-                    </p>
-                  </div>
+                // Cuenta atrás en vivo hasta la hora de la cita
+                const [cy, cm, cd] = userActiveCommitment.targetDate.split('-').map(Number);
+                const [ch, cmin] = userActiveCommitment.targetTime.split(':').map(Number);
+                const matchMs = new Date(cy, cm - 1, cd, ch, cmin, 0, 0).getTime();
+                const diffMin = Math.round((matchMs - Date.now()) / 60000);
+                const countdownText =
+                  diffMin > 60
+                    ? `${lang === 'en' ? 'In' : 'En'} ${Math.floor(diffMin / 60)}h ${diffMin % 60}m`
+                    : diffMin > 0
+                    ? `${lang === 'en' ? 'In' : 'En'} ${diffMin} min`
+                    : diffMin >= -120
+                    ? lang === 'en'
+                      ? 'LIVE NOW'
+                      : '¡EN JUEGO!'
+                    : lang === 'en'
+                    ? 'Finished'
+                    : 'Finalizado';
 
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800">
-                    <span className="text-xs text-zinc-300 font-bold flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-[var(--accent)]" />
-                      Hora prevista:
-                    </span>
-                    <span className="text-sm font-black text-[var(--accent)]">
-                      {userActiveCommitment.targetTime}
-                    </span>
-                  </div>
+                const matchWeather = weatherByDate[userActiveCommitment.targetDate];
+                const matchSquad = players.filter(
+                  (p) =>
+                    p.courtId === userActiveCommitment.courtId &&
+                    p.sport === userActiveCommitment.sport &&
+                    p.targetDate === userActiveCommitment.targetDate
+                );
+                const totalSquadCount = matchSquad.reduce(
+                  (sum, p) => sum + 1 + (p.extraFriends || 0),
+                  0
+                );
 
-                  {/* Botones de acción */}
-                  <div className="flex items-center gap-2 pt-1">
-                    <button
-                      onClick={() => setCancelModalTarget(userActiveCommitment)}
-                      className="w-1/2 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold transition border border-zinc-700 cursor-pointer"
-                    >
-                      Gestionar / Cancelar
-                    </button>
+                return (
+                  <>
+                    <div className="relative rounded-3xl bg-[#0c0f14] neon-headlight overflow-hidden">
+                      {/* Cabecera visual con foto real de la cancha */}
+                      <div className="relative h-28 w-full overflow-hidden">
+                        <img
+                          src={activeCommitmentCourt.photoUrl}
+                          alt={activeCommitmentCourt.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0c0f14] via-[#0c0f14]/55 to-black/30" />
 
-                    <button
-                      onClick={() => setGpsModalTarget(userActiveCommitment)}
-                      className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-lg transition active:scale-95 cursor-pointer"
-                    >
-                      Confirmar en Pista (GPS)
-                    </button>
-                  </div>
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                          <span className="px-2.5 py-1 rounded-lg bg-[var(--accent)] text-black text-[10px] font-black uppercase tracking-wider shadow-md">
+                            {dayBadge}
+                          </span>
+                          <span
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider backdrop-blur-md border keep-white ${
+                              diffMin <= 0 && diffMin >= -120
+                                ? 'bg-rose-500/85 text-white border-rose-300/60 animate-pulse'
+                                : 'bg-black/65 text-white border-white/20'
+                            }`}
+                          >
+                            ⏱ {countdownText}
+                          </span>
+                        </div>
 
-                  {/* Botón rápido para invitar amigos por WhatsApp a esta cita exacta */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const shareUrl = `${window.location.origin}${window.location.pathname}?court=${userActiveCommitment.courtId}&sport=${userActiveCommitment.sport}`;
-                      const emoji = userActiveCommitment.sport === 'basket' ? '🏀' : '⚽';
-                      const sportWord = userActiveCommitment.sport === 'basket' ? 'basket' : 'fútbol';
-                      const dayTxt =
-                        userActiveCommitment.targetDate === getTodayDateString()
-                          ? 'HOY'
-                          : userActiveCommitment.targetDate;
-                      const msg = `${emoji} ¡Me he apuntado a jugar al ${sportWord} en ${activeCommitmentCourt.name} (${dayTxt} a las ${userActiveCommitment.targetTime})! ¿Quién se baja? 👉 ${shareUrl}`;
-                      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-                    }}
-                    className="w-full py-2 px-3 rounded-xl bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] border border-[var(--accent)]/35 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>Invitar colegas a esta cita (WhatsApp)</span>
-                  </button>
-                </div>
+                        <div className="absolute bottom-2.5 left-4 right-4">
+                          <h3 className="text-lg font-black text-white keep-white uppercase tracking-tight m-0 truncate drop-shadow">
+                            {activeCommitmentCourt.name}
+                          </h3>
+                          <p className="text-[11px] text-zinc-200 keep-white/80 m-0 truncate">
+                            {activeCommitmentCourt.neighborhood} • {activeCommitmentCourt.address}
+                          </p>
+                        </div>
+                      </div>
 
-                {/* Chat directo de tu cita activa */}
-                <CourtChat
-                  courtId={userActiveCommitment.courtId}
-                  courtName={activeCommitmentCourt.name}
-                  sportMode={sportMode}
-                  user={user}
-                  messages={messages}
-                  courtPlayers={players}
-                  weather={weatherByDate[getTodayDateString()]}
-                  onSendMessage={handleSendMessage}
-                  onReportUser={(targetNick, msgText) =>
-                    handleSendReport({
-                      userId: user.id,
-                      userNick: user.nick,
-                      courtId: userActiveCommitment.courtId,
-                      category: 'mal_comportamiento',
-                      message: `Reporte en chat contra "${targetNick}": "${msgText}"`,
-                    })
-                  }
-                />
-              </>
+                      <div className="p-4 pt-3 space-y-3">
+                        {/* Info rápida: Hora + Clima + Compañeros apuntados */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="p-2.5 rounded-2xl bg-zinc-950/80 border border-zinc-800 flex items-center justify-between">
+                            <span className="text-[11px] text-zinc-400 font-bold flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5 text-[var(--accent)]" />
+                              {lang === 'en' ? 'Time' : 'Hora'}
+                            </span>
+                            <span className="text-sm font-black text-[var(--accent)]">
+                              {userActiveCommitment.targetTime}
+                            </span>
+                          </div>
+
+                          <div className="p-2.5 rounded-2xl bg-zinc-950/80 border border-zinc-800 flex items-center justify-between">
+                            <span className="text-[11px] text-zinc-400 font-bold">
+                              {matchWeather ? matchWeather.icon : '🌤️'} {lang === 'en' ? 'Weather' : 'Clima'}
+                            </span>
+                            <span className="text-xs font-black text-white">
+                              {matchWeather
+                                ? `${matchWeather.tempMax}°${matchWeather.rainProb >= 30 ? ` · 💧${matchWeather.rainProb}%` : ''}`
+                                : '—'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Pila de compañeros apuntados a esta misma cancha */}
+                        <div className="px-3 py-2 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="flex -space-x-2 shrink-0">
+                              {matchSquad.slice(0, 5).map((p) => (
+                                <div
+                                  key={p.id}
+                                  className="w-6 h-6 rounded-full bg-zinc-800 border-2 border-[#0c0f14] flex items-center justify-center overflow-hidden text-[11px]"
+                                  title={p.nick}
+                                >
+                                  {p.avatarUrl && p.avatarUrl.length > 4 ? (
+                                    <img src={p.avatarUrl} alt={p.nick} className="w-full h-full object-cover" />
+                                  ) : (
+                                    <span>{p.avatarUrl || '⚡'}</span>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                            <span className="text-[11px] font-bold text-zinc-300 truncate">
+                              {totalSquadCount}{' '}
+                              {lang === 'en'
+                                ? totalSquadCount === 1
+                                  ? 'player signed up'
+                                  : 'players signed up'
+                                : totalSquadCount === 1
+                                ? 'apuntado contigo'
+                                : 'apuntados en pista'}
+                            </span>
+                          </div>
+                          <a
+                            href={activeCommitmentCourt.mapsDirectUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[10px] font-black uppercase tracking-wider text-[var(--accent)] hover:underline shrink-0"
+                          >
+                            Maps ↗
+                          </a>
+                        </div>
+
+                        {/* Botones de acción principales */}
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => setCancelModalTarget(userActiveCommitment)}
+                            className="w-1/2 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold transition border border-zinc-700 cursor-pointer"
+                          >
+                            {lang === 'en' ? 'Manage / Cancel' : 'Gestionar / Cancelar'}
+                          </button>
+
+                          <button
+                            onClick={() => setGpsModalTarget(userActiveCommitment)}
+                            className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-lg transition active:scale-95 cursor-pointer"
+                          >
+                            {lang === 'en' ? 'Check-in (GPS)' : 'Confirmar GPS'}
+                          </button>
+                        </div>
+
+                        {/* Botón rápido para invitar amigos por WhatsApp */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const shareUrl = `${window.location.origin}${window.location.pathname}?court=${userActiveCommitment.courtId}&sport=${userActiveCommitment.sport}`;
+                            const emoji = userActiveCommitment.sport === 'basket' ? '🏀' : '⚽';
+                            const sportWord = userActiveCommitment.sport === 'basket' ? 'basket' : 'fútbol';
+                            const dayTxt =
+                              userActiveCommitment.targetDate === getTodayDateString()
+                                ? 'HOY'
+                                : userActiveCommitment.targetDate;
+                            const msg = `${emoji} ¡Me he apuntado a jugar al ${sportWord} en ${activeCommitmentCourt.name} (${dayTxt} a las ${userActiveCommitment.targetTime})! ¿Quién se baja? 👉 ${shareUrl}`;
+                            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                          }}
+                          className="w-full py-2 px-3 rounded-xl bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] border border-[var(--accent)]/35 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span>{lang === 'en' ? 'Invite friends (WhatsApp)' : 'Invitar colegas a esta cita (WhatsApp)'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Chat directo de tu cita activa */}
+                    <CourtChat
+                      courtId={userActiveCommitment.courtId}
+                      courtName={activeCommitmentCourt.name}
+                      sportMode={sportMode}
+                      user={user}
+                      messages={messages}
+                      courtPlayers={players}
+                      weather={weatherByDate[getTodayDateString()]}
+                      onSendMessage={handleSendMessage}
+                      onReportUser={(targetNick, msgText) =>
+                        handleSendReport({
+                          userId: user.id,
+                          userNick: user.nick,
+                          courtId: userActiveCommitment.courtId,
+                          category: 'mal_comportamiento',
+                          message: `Reporte en chat contra "${targetNick}": "${msgText}"`,
+                        })
+                      }
+                    />
+                  </>
+                );
+              })()
             ) : (
-              <div className="py-8 px-4 rounded-3xl bg-[#0c0f14] neon-headlight text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-zinc-900 flex items-center justify-center mx-auto text-2xl border border-zinc-800">
-                  {sportMode === 'basket' ? '🏀' : '⚽'}
-                </div>
-                <div>
-                  <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                    {lang === 'en'
-                      ? t('commitments_empty_title')
-                      : sportMode === 'basket'
-                      ? 'No tienes citas de Basket activas'
-                      : 'No tienes citas de Fútbol activas'}
-                  </h3>
-                  <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-1">
-                    {lang === 'en'
-                      ? t('commitments_empty_desc')
-                      : `Apúntate en "Explorar" o entra abajo en el chat de cualquier cancha de ${sportMode === 'basket' ? 'basket' : 'fútbol'}.`}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setActiveTab('explore')}
-                  className="px-5 py-2.5 bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition active:scale-95 cursor-pointer"
-                >
-                  {lang === 'en'
-                    ? t('commitments_go_explore')
-                    : sportMode === 'basket'
-                    ? 'Explorar Canchas de Basket'
-                    : 'Explorar Canchas de Fútbol'}
-                </button>
-              </div>
+              /* Radar de Partidos HOY cuando aún no tienes cita activa */
+              (() => {
+                const todayStr = getTodayDateString();
+                const rankedCourts = [...sportCourts]
+                  .map((c) => {
+                    const cPlayers = players.filter(
+                      (p) => p.courtId === c.id && p.sport === sportMode && p.targetDate === todayStr
+                    );
+                    const total = cPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0);
+                    return { court: c, total, players: cPlayers };
+                  })
+                  .sort((a, b) => b.total - a.total)
+                  .slice(0, 3);
+
+                return (
+                  <div className="p-4 rounded-3xl bg-[#0c0f14] neon-headlight space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-black uppercase tracking-wider text-white m-0">
+                          {lang === 'en'
+                            ? t('commitments_empty_title')
+                            : sportMode === 'basket'
+                            ? 'Sin cita de Basket activa'
+                            : 'Sin cita de Fútbol activa'}
+                        </h3>
+                        <p className="text-[11px] text-zinc-400 m-0 mt-0.5">
+                          {lang === 'en'
+                            ? 'Jump into a court right now in 1 tap:'
+                            : 'Apúntate en 1 toque a las pistas con movimiento hoy:'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('explore')}
+                        className="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-[10px] font-black uppercase text-[var(--accent)] border border-zinc-700 cursor-pointer shrink-0"
+                      >
+                        {t('nav_explore')}
+                      </button>
+                    </div>
+
+                    <div className="space-y-2">
+                      {rankedCourts.map(({ court: c, total }) => (
+                        <div
+                          key={c.id}
+                          className="p-2.5 rounded-2xl bg-zinc-950/80 border border-zinc-800/90 flex items-center justify-between gap-2.5"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <img
+                              src={c.photoUrl}
+                              alt={c.name}
+                              className="w-11 h-11 rounded-xl object-cover border border-zinc-700 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <span className="text-xs font-black text-white block truncate">
+                                {c.name.replace('Pistas de ', '').replace('Canchas de ', '').replace('Pistas Deportivas ', '')}
+                              </span>
+                              <span
+                                className={`text-[10px] font-bold block ${
+                                  total > 0 ? 'text-[var(--accent)]' : 'text-zinc-500'
+                                }`}
+                              >
+                                {total > 0
+                                  ? `🔥 ${total} ${lang === 'en' ? 'going today' : 'apuntados hoy'}`
+                                  : lang === 'en'
+                                  ? 'Be the first today'
+                                  : 'Sé el primero hoy'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedCourtId(c.id);
+                              setSelectedDate(todayStr);
+                              setIsJoinOpen(true);
+                            }}
+                            className="px-3 py-2 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black font-black text-[10px] uppercase tracking-wider shrink-0 cursor-pointer active:scale-95 transition"
+                          >
+                            {lang === 'en' ? 'Join' : 'Apuntarme'}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()
             )}
 
             {/* Chats de las demás canchas (desplegables con botón X) */}

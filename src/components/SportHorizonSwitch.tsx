@@ -125,18 +125,18 @@ export const SportHorizonSwitch: React.FC<SportHorizonSwitchProps> = ({
 
   return (
     <div className="relative pt-8">
+      {/* Resplandor neón SIN overflow-hidden arriba para que se difumine suave sin corte brusco */}
+      <div
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-2 w-44 h-16 rounded-full blur-2xl transition-colors duration-500 z-0"
+        style={{
+          background: isBasket
+            ? 'radial-gradient(ellipse at 50% 65%, rgba(249,115,22,0.42) 0%, rgba(249,115,22,0.12) 48%, transparent 75%)'
+            : 'radial-gradient(ellipse at 50% 65%, rgba(16,185,129,0.42) 0%, rgba(16,185,129,0.12) 48%, transparent 75%)',
+        }}
+      />
+
       {/* Cúpula superior con la curvatura del balón asomando justo encima de los botones */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-11 flex justify-center overflow-hidden z-10">
-        {/* Resplandor neón detrás del horizonte del balón */}
-        <div
-          className="absolute top-1.5 w-36 h-12 rounded-full blur-xl transition-colors duration-500"
-          style={{
-            background: isBasket
-              ? 'radial-gradient(circle, rgba(249,115,22,0.52) 0%, transparent 72%)'
-              : 'radial-gradient(circle, rgba(16,185,129,0.52) 0%, transparent 72%)',
-          }}
-        />
-
         {/* Botón interactivo del balón (también permite tocar el balón para cambiar de deporte) */}
         <button
           type="button"
@@ -150,11 +150,6 @@ export const SportHorizonSwitch: React.FC<SportHorizonSwitchProps> = ({
             src={displayedSport === 'basket' ? basketballSrc : footballSrc}
             alt={displayedSport === 'basket' ? 'Basket' : 'Fútbol'}
             className="w-full h-full rounded-full object-cover select-none will-change-transform"
-            style={{
-              boxShadow: isBasket
-                ? '0 0 18px rgba(249,115,22,0.45)'
-                : '0 0 18px rgba(16,185,129,0.45)',
-            }}
           />
 
           {/* Iluminación 3D fija de estadio (NO gira con el balón, da volumen esférico real) */}
