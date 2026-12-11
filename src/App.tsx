@@ -46,6 +46,7 @@ import { ReplaceModal } from './components/ReplaceModal';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { TutorialCarouselModal } from './components/TutorialCarouselModal';
+import { SportHorizonSwitch } from './components/SportHorizonSwitch';
 import { useI18n } from './contexts/I18nContext';
 import { loadPreferences } from './utils/preferences';
 
@@ -1162,34 +1163,9 @@ export function App() {
             </button>
           </div>
         )}
-        {/* Switch global Modo Fútbol (verde) ↔ Modo Basket (naranja) para Explorar y Mis Citas */}
+        {/* Switch global Modo Fútbol (verde) ↔ Modo Basket (naranja) con balón giratorio en cúpula */}
         {(activeTab === 'explore' || activeTab === 'commitments') && (
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0c0f14] border border-zinc-800 shadow-lg">
-            <button
-              type="button"
-              onClick={() => setSportMode('futbol')}
-              className={`py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                sportMode === 'futbol'
-                  ? 'bg-gradient-to-r from-[#10b981] to-emerald-600 text-black shadow-lg shadow-[#10b981]/25'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-            >
-              <span className="text-sm">⚽</span>
-              <span>{t('explore_sport_futbol')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSportMode('basket')}
-              className={`py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                sportMode === 'basket'
-                  ? 'bg-gradient-to-r from-[#f97316] to-orange-600 text-black shadow-lg shadow-[#f97316]/25'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-            >
-              <span className="text-sm">🏀</span>
-              <span>{t('explore_sport_basket')}</span>
-            </button>
-          </div>
+          <SportHorizonSwitch sportMode={sportMode} onSelectSport={setSportMode} />
         )}
 
         {/* ==================== TAB 1: EXPLORAR ==================== */}
