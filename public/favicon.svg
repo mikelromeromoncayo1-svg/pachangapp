@@ -4,13 +4,33 @@
       <stop offset="0%" stop-color="#0f141c" />
       <stop offset="100%" stop-color="#07090d" />
     </linearGradient>
-    <linearGradient id="p-grad" x1="12" y1="54" x2="52" y2="10" gradientUnits="userSpaceOnUse">
+    <linearGradient id="p-grad" x1="14" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#059669" />
-      <stop offset="30%" stop-color="#10b981" />
-      <stop offset="58%" stop-color="#f59e0b" />
+      <stop offset="32%" stop-color="#10b981" />
+      <stop offset="62%" stop-color="#f59e0b" />
       <stop offset="100%" stop-color="#f97316" />
     </linearGradient>
+    <radialGradient id="glow-g" cx="34%" cy="66%" r="42%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-o" cx="68%" cy="32%" r="42%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0" />
+    </radialGradient>
+    <filter id="soft-neon" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.6" />
+    </filter>
   </defs>
   <rect width="64" height="64" rx="15" fill="url(#bg-grad)" />
-  <path d="M 13.5 55 L 20.2 9 H 39.2 C 49.8 9 55.2 14.5 53.6 23.8 C 52.0 33.1 44.8 38.4 34.4 38.4 H 26.8 L 24.2 55 Z M 29.2 17.6 L 27.6 29.6 H 34.0 C 39.0 29.6 42.1 27.4 42.8 23.6 C 43.4 19.8 41.0 17.6 36.2 17.6 Z" fill-rule="evenodd" fill="url(#p-grad)" />
+  <rect width="64" height="64" rx="15" fill="url(#glow-g)" />
+  <rect width="64" height="64" rx="15" fill="url(#glow-o)" />
+  <path d="M 15.5 54.5 L 22.8 10.5 C 23.2 8.8 24.6 8 26.5 8 H 41.5 C 51.8 8 56.8 13.8 54.8 23.4 C 52.8 33.0 45.2 38.4 34.8 38.4 H 28.4 L 26.2 51.8 C 25.9 53.6 24.6 54.5 22.8 54.5 Z M 31.6 16.8 L 29.8 29.6 H 35.6 C 40.4 29.6 43.4 27.3 44.1 23.2 C 44.8 19.2 42.3 16.8 37.6 16.8 Z" fill-rule="evenodd" fill="url(#p-grad)" opacity="0.42" filter="url(#soft-neon)" />
+  <g transform="translate(-8.5, 2.2)" opacity="0.16">
+    <path d="M 15.5 54.5 L 22.8 10.5 C 23.2 8.8 24.6 8 26.5 8 H 41.5 C 51.8 8 56.8 13.8 54.8 23.4 C 52.8 33.0 45.2 38.4 34.8 38.4 H 28.4 L 26.2 51.8 C 25.9 53.6 24.6 54.5 22.8 54.5 Z M 31.6 16.8 L 29.8 29.6 H 35.6 C 40.4 29.6 43.4 27.3 44.1 23.2 C 44.8 19.2 42.3 16.8 37.6 16.8 Z" fill-rule="evenodd" fill="url(#p-grad)" />
+  </g>
+  <g transform="translate(-4.4, 1.1)" opacity="0.34">
+    <path d="M 15.5 54.5 L 22.8 10.5 C 23.2 8.8 24.6 8 26.5 8 H 41.5 C 51.8 8 56.8 13.8 54.8 23.4 C 52.8 33.0 45.2 38.4 34.8 38.4 H 28.4 L 26.2 51.8 C 25.9 53.6 24.6 54.5 22.8 54.5 Z M 31.6 16.8 L 29.8 29.6 H 35.6 C 40.4 29.6 43.4 27.3 44.1 23.2 C 44.8 19.2 42.3 16.8 37.6 16.8 Z" fill-rule="evenodd" fill="url(#p-grad)" />
+  </g>
+  <path d="M 15.5 54.5 L 22.8 10.5 C 23.2 8.8 24.6 8 26.5 8 H 41.5 C 51.8 8 56.8 13.8 54.8 23.4 C 52.8 33.0 45.2 38.4 34.8 38.4 H 28.4 L 26.2 51.8 C 25.9 53.6 24.6 54.5 22.8 54.5 Z M 31.6 16.8 L 29.8 29.6 H 35.6 C 40.4 29.6 43.4 27.3 44.1 23.2 C 44.8 19.2 42.3 16.8 37.6 16.8 Z" fill-rule="evenodd" fill="url(#p-grad)" />
 </svg>
