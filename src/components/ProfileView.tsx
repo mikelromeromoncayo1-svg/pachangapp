@@ -143,8 +143,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         <div className="flex items-center gap-4">
-          {/* Avatar con botón de galería */}
-          <div className="relative group shrink-0">
+          {/* Avatar interactivo con botón de galería */}
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            className="relative group shrink-0 cursor-pointer"
+            title={t('profile_change_photo')}
+          >
             <div className="w-18 h-18 rounded-3xl overflow-hidden bg-zinc-800 border-2 border-[var(--accent)] shadow-xl flex items-center justify-center text-3xl">
               {user.avatarUrl.length > 4 ? (
                 <img
@@ -196,15 +200,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </button>
               </div>
             </form>
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="mt-2 text-[11px] font-black uppercase text-[var(--accent)] hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              <Camera className="w-3.5 h-3.5" />
-              {t('profile_change_photo')}
-            </button>
           </div>
         </div>
 

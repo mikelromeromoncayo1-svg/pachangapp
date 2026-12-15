@@ -54,6 +54,7 @@ export interface UserProfile {
   recoveryCode?: string; // código único ej. PACH-7K9M-2B para recuperar perfil y puntos
   googleId?: string; // ID de usuario de Google (Supabase Auth)
   googleEmail?: string; // correo de Google vinculado
+  followingNicks?: string[]; // lista de colegas seguidos (en minúsculas)
 }
 
 export interface ReportItem {
@@ -82,10 +83,12 @@ export interface ChatMessage {
 
 export interface AppNotification {
   id: string;
-  type: 'penalty' | 'points' | 'cancel' | 'info';
+  type: 'penalty' | 'points' | 'cancel' | 'info' | 'mvp_vote';
   title: string;
   message: string;
   pointsDelta?: number;
   createdAt: number;
   read: boolean;
+  mvpCandidates?: string[];
+  mvpVotedFor?: string;
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { AppNotification } from '../types';
-import { Bell, X, CheckCheck, Trash2, AlertTriangle, Flame, Info } from 'lucide-react';
+import { Bell, X, CheckCheck, Trash2, AlertTriangle, Flame, Info, Trophy } from 'lucide-react';
 
 interface NotificationsModalProps {
   isOpen: boolean;
@@ -9,6 +9,7 @@ interface NotificationsModalProps {
   onMarkRead: (id: string) => void;
   onMarkAllRead: () => void;
   onClearAll: () => void;
+  onVoteMvp?: (notifId: string, candidateNick: string) => void;
 }
 
 function formatNotifTime(ts: number): string {
@@ -30,6 +31,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   onMarkRead,
   onMarkAllRead,
   onClearAll,
+  onVoteMvp,
 }) => {
   if (!isOpen) return null;
 
@@ -112,16 +114,20 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
             notifications.map((notif) => {
               const isPenalty = notif.type === 'penalty' || (notif.pointsDelta !== undefined && notif.pointsDelta < 0);
               const isPositive = notif.type === 'points' && (notif.pointsDelta ?? 0) > 0;
+              const isMvp = notif.type === 'mvp_vote';
 
               return (
-                <button
+                <div
                   key={notif.id}
-                  type="button"
-                  onClick={() => onMarkRead(notif.id)}
-                  className={`w-full text-left p-3 rounded-2xl border transition cursor-pointer flex items-start gap-2.5 ${
+                  onClick={() => !isMvp && onMarkRead(notif.id)}
+                  className={`w-full text-left p-3 rounded-2xl border transition flex items-start gap-2.5 ${
+                    !isMvp ? 'cursor-pointer' : ''
+                  } ${
                     !notif.read
                       ? isPenalty
                         ? 'bg-rose-500/10 border-rose-500/45 shadow-md'
+                        : isMvp
+                        ? 'bg-amber-500/10 border-amber-400/50 shadow-md'
                         : 'bg-[var(--accent)]/10 border-[var(--accent)]/45 shadow-md'
                       : 'bg-zinc-900/70 border-zinc-800/80 opacity-75 hover:opacity-100'
                   }`}
@@ -131,6 +137,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                     className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                       isPenalty
                         ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                        : isMvp
+                        ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
                         : isPositive
                         ? 'bg-fuchsia-500/15 text-[#e879f9] border border-fuchsia-500/30'
                         : 'bg-zinc-800 text-[var(--accent)] border border-zinc-700'
@@ -138,6 +146,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                   >
                     {isPenalty ? (
                       <AlertTriangle className="w-4 h-4" />
+                    ) : isMvp ? (
+                      <Trophy className="w-4 h-4" />
                     ) : isPositive ? (
                       <Flame className="w-4 h-4 fill-[#d946ef] text-[#e879f9]" />
                     ) : (
@@ -172,18 +182,46 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                       {notif.message}
                     </p>
 
+                    {/* Votación interactiva de MVP (#38) */}
+                    {isMvp && notif.mvpCandidates && notif.mvpCandidates.length > 0 && (
+                      <div className="pt-1.5 space-y-1.5">
+                        {notif.mvpVotedFor ? (
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[11px] font-black">
+                            <Trophy className="w-3.5 h-3.5 text-amber-300" />
+                            <span>Votaste MVP a {notif.mvpVotedFor}</span>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5">
+                            {notif.mvpCandidates.map((cand) => (
+                              <button
+                                key={cand}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onVoteMvp?.(notif.id, cand);
+                                }}
+                                className="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-amber-400 hover:text-black border border-amber-400/40 text-amber-200 text-[11px] font-black transition cursor-pointer active:scale-95"
+                              >
+                                🏆 {cand}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between pt-0.5">
                       <span className="text-[10px] text-zinc-500 font-semibold">
                         {formatNotifTime(notif.createdAt)}
                       </span>
-                      {!notif.read && (
+                      {!notif.read && !isMvp && (
                         <span className="text-[9px] font-bold uppercase tracking-wider text-rose-400">
                           Toca para marcar leída
                         </span>
                       )}
                     </div>
                   </div>
-                </button>
+                </div>
               );
             })
           )}

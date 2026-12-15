@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import type {
   Court,
   PlayerRecord,
@@ -48,9 +48,11 @@ import { SettingsModal } from './components/SettingsModal';
 import { TutorialCarouselModal } from './components/TutorialCarouselModal';
 import { SportHorizonSwitch } from './components/SportHorizonSwitch';
 import { MatchCapacityBar } from './components/MatchCapacityBar';
+import { RankUpModal } from './components/RankUpModal';
 import { useI18n } from './contexts/I18nContext';
 import { loadPreferences } from './utils/preferences';
 import { downloadMatchIcs } from './utils/calendar';
+import { getReliabilityTier, type ReliabilityTier } from './utils/tiers';
 
 const CourtMap = lazy(() =>
   import('./components/CourtMap').then((m) => ({ default: m.CourtMap }))
@@ -159,6 +161,7 @@ export function App() {
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
   const [gpsNearbyDistance, setGpsNearbyDistance] = useState<number | null>(null);
   const [gpsBannerDismissed, setGpsBannerDismissed] = useState(false);
+  const [rankUpState, setRankUpState] = useState<{ tier: ReliabilityTier; score: number } | null>(null);
 
   // Modo Día / Noche / Sistema persistido en localStorage
   const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'system'>(() => {
@@ -1052,10 +1055,14 @@ export function App() {
     saveStoredPlayers(updatedPlayers);
     savePendingCommitments(loadPendingCommitments().filter((item) => item.id !== playerId));
 
+    const prevTier = getReliabilityTier(user.reliabilityScore);
+    const nextScore = Math.max(0, user.reliabilityScore + pointsDelta);
+    const nextTier = getReliabilityTier(nextScore);
+
     const currentCount = user.courtStats[courtId] || 0;
     const updatedUser: UserProfile = {
       ...user,
-      reliabilityScore: Math.max(0, user.reliabilityScore + pointsDelta),
+      reliabilityScore: nextScore,
       courtStats: {
         ...user.courtStats,
         [courtId]: currentCount + 1,
@@ -1064,6 +1071,12 @@ export function App() {
     setUser(updatedUser);
     saveUserProfile(updatedUser);
 
+    // Celebración cinemática (#13) si sube a un escudo metálico superior
+    if (nextTier.minPoints > prevTier.minPoints) {
+      setRankUpState({ tier: nextTier, score: nextScore });
+      triggerHaptic('success');
+    }
+
     const courtName = courts.find((c) => c.id === courtId)?.name || 'la pista';
     pushNotification({
       type: 'points',
@@ -1071,6 +1084,54 @@ export function App() {
       message: `Confirmaste tu llegada en ${courtName}. ¡Buen partido!`,
       pointsDelta,
     });
+
+    // Notificación de voto MVP (#38) si hubo otros jugadores apuntados en esa pista hoy
+    const todayStr = getTodayDateString();
+    const teammates = Array.from(
+      new Set(
+        updatedPlayers
+          .filter(
+            (p) =>
+              p.courtId === courtId &&
+              p.targetDate === todayStr &&
+              p.nick.trim().toLowerCase() !== normalizedUserNick
+          )
+          .map((p) => p.nick.trim())
+      )
+    ).slice(0, 6);
+
+    if (teammates.length > 0) {
+      pushNotification({
+        type: 'mvp_vote',
+        title: `¿Quién fue el MVP en ${courtName.replace('Pistas de ', '').replace('Canchas de ', '')}?`,
+        message: 'Elige a un compañero de hoy por su buen rollo o partidazo:',
+        mvpCandidates: teammates,
+      });
+    }
+  };
+
+  // Seguir / dejar de seguir colegas (#39)
+  const handleToggleFollow = (targetNick: string) => {
+    const norm = targetNick.trim().toLowerCase();
+    const current = user.followingNicks || [];
+    const exists = current.includes(norm);
+    const nextFollowing = exists ? current.filter((n) => n !== norm) : [...current, norm];
+    const updatedUser: UserProfile = { ...user, followingNicks: nextFollowing };
+    setUser(updatedUser);
+    saveUserProfile(updatedUser);
+    triggerHaptic('tick');
+  };
+
+  // Registrar voto MVP en la campanita (#38)
+  const handleVoteMvp = (notifId: string, candidateNick: string) => {
+    setNotifications((prev) => {
+      const next = prev.map((n) =>
+        n.id === notifId ? { ...n, mvpVotedFor: candidateNick, read: true } : n
+      );
+      saveNotifications(next);
+      return next;
+    });
+    triggerHaptic('success');
   };
 
   const handleSendMessage = (msg: ChatMessage) => {
@@ -1194,6 +1255,68 @@ export function App() {
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [userActiveCommitment?.id, userActiveCommitment?.targetDate, activeCommitmentCourt.id]);
+
+  // Botón físico Atrás en Android/móvil: cierra el modal superior en vez de sacar de la app
+  const openModalCount =
+    (isTutorialOpen ? 1 : 0) +
+    (isInfoOpen ? 1 : 0) +
+    (isSettingsOpen ? 1 : 0) +
+    (isNotificationsOpen ? 1 : 0) +
+    (isJoinOpen ? 1 : 0) +
+    (isAddCourtOpen ? 1 : 0) +
+    (gpsModalTarget ? 1 : 0) +
+    (cancelModalTarget ? 1 : 0) +
+    (pendingNewCommitment ? 1 : 0) +
+    (rankUpState ? 1 : 0);
+
+  const prevModalCountRef = useRef(0);
+  useEffect(() => {
+    if (openModalCount > prevModalCountRef.current) {
+      try {
+        window.history.pushState({ pachangModal: openModalCount }, '');
+      } catch {}
+    }
+    prevModalCountRef.current = openModalCount;
+  }, [openModalCount]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (rankUpState) {
+        setRankUpState(null);
+      } else if (isTutorialOpen) {
+        setIsTutorialOpen(false);
+      } else if (isInfoOpen) {
+        setIsInfoOpen(false);
+      } else if (isSettingsOpen) {
+        setIsSettingsOpen(false);
+      } else if (isNotificationsOpen) {
+        setIsNotificationsOpen(false);
+      } else if (gpsModalTarget) {
+        setGpsModalTarget(null);
+      } else if (cancelModalTarget) {
+        setCancelModalTarget(null);
+      } else if (pendingNewCommitment) {
+        setPendingNewCommitment(null);
+      } else if (isAddCourtOpen) {
+        setIsAddCourtOpen(false);
+      } else if (isJoinOpen) {
+        setIsJoinOpen(false);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [
+    rankUpState,
+    isTutorialOpen,
+    isInfoOpen,
+    isSettingsOpen,
+    isNotificationsOpen,
+    gpsModalTarget,
+    cancelModalTarget,
+    pendingNewCommitment,
+    isAddCourtOpen,
+    isJoinOpen,
+  ]);
 
   if (!isRegistered) {
     return (
@@ -1517,6 +1640,8 @@ export function App() {
                         player={player}
                         courtName={selectedCourt.name}
                         isCurrentUser={player.nick.trim().toLowerCase() === normalizedUserNick}
+                        isFollowing={(user.followingNicks || []).includes(player.nick.trim().toLowerCase())}
+                        onToggleFollow={handleToggleFollow}
                         onConfirmAtLocation={(p) => setGpsModalTarget(p)}
                         onOpenCancelModal={(p) => setCancelModalTarget(p)}
                         onOpenInfo={() => setIsInfoOpen(true)}
@@ -2265,6 +2390,13 @@ export function App() {
         onMarkRead={handleMarkNotifRead}
         onMarkAllRead={handleMarkAllNotifsRead}
         onClearAll={handleClearAllNotifs}
+        onVoteMvp={handleVoteMvp}
+      />
+
+      <RankUpModal
+        newTier={rankUpState?.tier || null}
+        newScore={rankUpState?.score || user.reliabilityScore}
+        onClose={() => setRankUpState(null)}
       />
 
       {gpsModalTarget && (

@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import type { PlayerRecord } from '../types';
 import { getReliabilityTier, getPlayedBadgeClass } from '../utils/tiers';
 import { TierIcon } from './TierIcon';
-import { CheckCircle2, Clock, Award, Info, MessageSquare, XCircle, Users, Flag } from 'lucide-react';
+import { CheckCircle2, Clock, Award, Info, MessageSquare, XCircle, Users, Flag, UserPlus, UserCheck } from 'lucide-react';
 
 interface PlayerCardProps {
   player: PlayerRecord;
   courtName: string;
   isCurrentUser: boolean;
+  isFollowing?: boolean;
+  onToggleFollow?: (nick: string) => void;
   onConfirmAtLocation: (player: PlayerRecord) => void;
   onOpenCancelModal?: (player: PlayerRecord) => void;
   onOpenInfo: () => void;
@@ -17,6 +19,8 @@ interface PlayerCardProps {
 export const PlayerCard: React.FC<PlayerCardProps> = ({
   player,
   isCurrentUser,
+  isFollowing = false,
+  onToggleFollow,
   onConfirmAtLocation,
   onOpenCancelModal,
   onOpenInfo,
@@ -80,6 +84,30 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                 <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[var(--accent)] text-black">
                   TÚ
                 </span>
+              )}
+              {!isCurrentUser && onToggleFollow && (
+                <button
+                  type="button"
+                  onClick={() => onToggleFollow(player.nick)}
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border transition cursor-pointer ${
+                    isFollowing
+                      ? 'bg-amber-400/20 text-amber-300 border-amber-400/45'
+                      : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-white'
+                  }`}
+                  title={isFollowing ? 'Dejar de seguir colega' : 'Añadir a colegas'}
+                >
+                  {isFollowing ? (
+                    <>
+                      <UserCheck className="w-2.5 h-2.5" />
+                      <span>Colega</span>
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-2.5 h-2.5" />
+                      <span>Seguir</span>
+                    </>
+                  )}
+                </button>
               )}
             </div>
 

@@ -62,6 +62,7 @@ export const CourtChat: React.FC<CourtChatProps> = ({
   const [reportTarget, setReportTarget] = useState<{ id: string; nick: string; text: string } | null>(null);
   const [reportReason, setReportReason] = useState('');
   const lastSendTimeRef = useRef<number>(0);
+  const messagesListRef = useRef<HTMLDivElement>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
   // Filtrar mensajes de esta cancha y deporte activo
@@ -75,7 +76,10 @@ export const CourtChat: React.FC<CourtChatProps> = ({
   });
 
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesListRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [courtMessages.length]);
 
   const handleSend = (textToSend?: string) => {
@@ -161,7 +165,10 @@ export const CourtChat: React.FC<CourtChatProps> = ({
       {/* Lista de mensajes con fondo dinámico de pista + montañas según hora y clima */}
       <div className="relative flex-1 overflow-hidden">
         <CourtChatBackdrop sportMode={sportMode} weather={weather} />
-        <div className="relative z-10 h-full p-3.5 overflow-y-auto space-y-2.5">
+        <div
+          ref={messagesListRef}
+          className="relative z-10 h-full p-3.5 overflow-y-auto space-y-2.5"
+        >
         {courtMessages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-4 text-zinc-400">
             <span className="text-2xl mb-1">💬</span>
