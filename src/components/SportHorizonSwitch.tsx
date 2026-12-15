@@ -136,13 +136,13 @@ export const SportHorizonSwitch: React.FC<SportHorizonSwitchProps> = ({
       />
 
       {/* Cúpula superior con la curvatura del balón asomando justo encima de los botones */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-11 flex justify-center overflow-hidden z-10">
-        {/* Botón interactivo del balón (también permite tocar el balón para cambiar de deporte) */}
+      <div className="pointer-events-none absolute inset-x-0 -top-2 h-[52px] flex justify-center overflow-hidden z-10">
+        {/* Botón interactivo del balón (margen superior de 10px para que nunca se recorte al escalar/girar) */}
         <button
           type="button"
           onClick={() => onSelectSport(isBasket ? 'futbol' : 'basket')}
           aria-label={isBasket ? t('explore_sport_futbol') : t('explore_sport_basket')}
-          className="pointer-events-auto relative top-1 w-[112px] h-[112px] rounded-full cursor-pointer focus:outline-none group"
+          className="pointer-events-auto relative top-2.5 w-[112px] h-[112px] rounded-full cursor-pointer focus:outline-none group"
         >
           {/* Esfera giratoria real */}
           <img

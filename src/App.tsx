@@ -163,11 +163,11 @@ export function App() {
   const [gpsBannerDismissed, setGpsBannerDismissed] = useState(false);
   const [rankUpState, setRankUpState] = useState<{ tier: ReliabilityTier; score: number } | null>(null);
 
-  // Modo Día / Noche / Sistema persistido en localStorage
-  const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'system'>(() => {
+  // Modo Día / Noche / AMOLED / Sistema persistido en localStorage
+  const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'system' | 'amoled'>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_THEME_KEY);
-      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+      if (saved === 'light' || saved === 'dark' || saved === 'system' || saved === 'amoled') return saved;
       return 'dark';
     } catch {
       return 'dark';
@@ -189,7 +189,13 @@ export function App() {
   }, []);
 
   const theme: 'dark' | 'light' =
-    themeMode === 'system' ? (systemPrefersLight ? 'light' : 'dark') : themeMode;
+    themeMode === 'system'
+      ? systemPrefersLight
+        ? 'light'
+        : 'dark'
+      : themeMode === 'light'
+      ? 'light'
+      : 'dark';
 
   // Modo Deporte (Fútbol = verde / Basket = naranja) persistido en localStorage
   const [sportMode, setSportModeState] = useState<SportType>(() => {
@@ -204,6 +210,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('light', theme === 'light');
+    document.documentElement.classList.toggle('amoled', themeMode === 'amoled');
     try {
       localStorage.setItem(STORAGE_THEME_KEY, themeMode);
     } catch {}
@@ -1059,10 +1066,33 @@ export function App() {
     const nextScore = Math.max(0, user.reliabilityScore + pointsDelta);
     const nextTier = getReliabilityTier(nextScore);
 
+    // Calcular racha semanal (#35)
+    const getWeekKey = (d: Date) => {
+      const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = utc.getUTCDay() || 7;
+      utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((utc.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+      return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    };
+    const nowDate = new Date();
+    const thisWeek = getWeekKey(nowDate);
+    const prevWeek = getWeekKey(new Date(nowDate.getTime() - 7 * 86400000));
+    let nextStreak = user.weeklyStreak || 0;
+    if (user.lastPlayedWeek === thisWeek) {
+      nextStreak = Math.max(1, nextStreak);
+    } else if (user.lastPlayedWeek === prevWeek) {
+      nextStreak = nextStreak + 1;
+    } else {
+      nextStreak = 1;
+    }
+
     const currentCount = user.courtStats[courtId] || 0;
     const updatedUser: UserProfile = {
       ...user,
       reliabilityScore: nextScore,
+      weeklyStreak: nextStreak,
+      lastPlayedWeek: thisWeek,
       courtStats: {
         ...user.courtStats,
         [courtId]: currentCount + 1,

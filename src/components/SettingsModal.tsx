@@ -28,8 +28,8 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: UserProfile;
-  themeMode: 'dark' | 'light' | 'system';
-  onSelectThemeMode: (mode: 'dark' | 'light' | 'system') => void;
+  themeMode: 'dark' | 'light' | 'system' | 'amoled';
+  onSelectThemeMode: (mode: 'dark' | 'light' | 'system' | 'amoled') => void;
   onOpenTutorial: () => void;
   onOpenInfo: () => void;
   onUpdateUser: (updated: UserProfile) => void;
@@ -255,10 +255,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
 
-            {/* Tema Día / Noche / Sistema */}
+            {/* Tema Día / Noche / AMOLED / Sistema */}
             <div className="space-y-2 pt-2 border-t border-zinc-800/70">
               <span className="text-xs font-bold text-zinc-200 block">{t('settings_theme')}</span>
-              <div className="grid grid-cols-3 gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+              <div className="grid grid-cols-4 gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
                 <button
                   type="button"
                   onClick={() => {
@@ -267,7 +267,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onSelectThemeMode('dark');
                     }
                   }}
-                  className={`py-1.5 px-2 rounded-lg text-[11px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+                  className={`py-1.5 px-1.5 rounded-lg text-[10px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
                     themeMode === 'dark'
                       ? 'bg-zinc-700 text-white shadow-sm'
                       : 'text-zinc-400 hover:text-white'
@@ -279,12 +279,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    if (themeMode !== 'amoled') {
+                      triggerHaptic('tick');
+                      onSelectThemeMode('amoled');
+                    }
+                  }}
+                  className={`py-1.5 px-1.5 rounded-lg text-[10px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+                    themeMode === 'amoled'
+                      ? 'bg-black text-white border border-zinc-600 shadow-sm'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <span className="truncate">OLED</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     if (themeMode !== 'light') {
                       triggerHaptic('tick');
                       onSelectThemeMode('light');
                     }
                   }}
-                  className={`py-1.5 px-2 rounded-lg text-[11px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+                  className={`py-1.5 px-1.5 rounded-lg text-[10px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
                     themeMode === 'light'
                       ? 'bg-amber-400 text-black shadow-sm'
                       : 'text-zinc-400 hover:text-white'
@@ -301,7 +317,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onSelectThemeMode('system');
                     }
                   }}
-                  className={`py-1.5 px-2 rounded-lg text-[11px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+                  className={`py-1.5 px-1.5 rounded-lg text-[10px] font-black flex items-center justify-center gap-1 transition cursor-pointer ${
                     themeMode === 'system'
                       ? 'bg-[var(--accent)] text-black shadow-sm'
                       : 'text-zinc-400 hover:text-white'

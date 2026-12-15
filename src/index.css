@@ -1107,3 +1107,36 @@ html.light .bg-\[var\(--accent\)\],
 html.light .bg-amber-400 {
   color: #090b0e !important;
 }
+
+/* Micro-animación de campanita con notificaciones sin leer (#23) */
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(15deg); }
+  24% { transform: rotate(-13deg); }
+  36% { transform: rotate(9deg); }
+  48% { transform: rotate(-7deg); }
+  60% { transform: rotate(0deg); }
+}
+
+.animate-bell-ring {
+  transform-origin: top center;
+  animation: bellRing 2.6s ease-in-out infinite;
+}
+
+/* Tema AMOLED Negro Puro (#33) */
+html.amoled,
+html.amoled body {
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+
+html.amoled header,
+html.amoled nav {
+  background-color: rgba(0, 0, 0, 0.96) !important;
+}
+
+html.amoled .bg-\[\#0c0f14\],
+html.amoled .bg-zinc-950,
+html.amoled .bg-zinc-900 {
+  background-color: #050507 !important;
+}

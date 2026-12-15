@@ -55,6 +55,8 @@ export interface UserProfile {
   googleId?: string; // ID de usuario de Google (Supabase Auth)
   googleEmail?: string; // correo de Google vinculado
   followingNicks?: string[]; // lista de colegas seguidos (en minúsculas)
+  weeklyStreak?: number; // racha de semanas seguidas confirmando GPS
+  lastPlayedWeek?: string; // clave de semana ISO ej. "2026-W50"
 }
 
 export interface ReportItem {

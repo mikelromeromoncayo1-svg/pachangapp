@@ -88,6 +88,9 @@ export const ProfileProCard: React.FC<ProfileProCardProps> = ({
   // Estado físico mutable para 60fps sin re-renders de React
   const physRef = useRef({
     interacting: false,
+    gyroActive: false,
+    gyroRx: 0,
+    gyroRy: 0,
     targetRx: 0,
     targetRy: 0,
     rx: 0,
@@ -121,6 +124,27 @@ export const ProfileProCard: React.FC<ProfileProCardProps> = ({
     return () => window.removeEventListener('pachangapp:prefs-changed', onPrefs);
   }, []);
 
+  // Giroscopio real del móvil (#14): inclina las tarjetas 3D al mover físicamente el teléfono
+  useEffect(() => {
+    if (reducedMotion || typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
+      return;
+    }
+
+    const onOrientation = (ev: DeviceOrientationEvent) => {
+      if (ev.gamma === null || ev.beta === null) return;
+      const p = physRef.current;
+      p.gyroActive = true;
+      // gamma: inclinación izquierda/derecha (-45..45), beta: adelante/atrás (reposo ~45° en mano)
+      const clampedGamma = Math.max(-30, Math.min(30, ev.gamma));
+      const clampedBeta = Math.max(-25, Math.min(25, ev.beta - 45));
+      p.gyroRy = (clampedGamma / 30) * 14;
+      p.gyroRx = -(clampedBeta / 25) * 11;
+    };
+
+    window.addEventListener('deviceorientation', onOrientation, true);
+    return () => window.removeEventListener('deviceorientation', onOrientation, true);
+  }, [reducedMotion]);
+
   useEffect(() => {
     if (reducedMotion) {
       if (cardRef.current) cardRef.current.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg)';
@@ -141,11 +165,19 @@ export const ProfileProCard: React.FC<ProfileProCardProps> = ({
       const p = physRef.current;
 
       if (!p.interacting) {
-        // Respiración 3D ambiental natural (Lissajous suave)
-        p.targetRy = Math.sin(t * 0.85) * 5.2;
-        p.targetRx = Math.cos(t * 0.65) * 4.0;
-        p.targetGx = 50 + Math.sin(t * 0.85) * 32;
-        p.targetGy = 42 + Math.cos(t * 0.65) * 24;
+        if (p.gyroActive) {
+          // Seguir la inclinación física real del móvil con suavizado
+          p.targetRy = p.gyroRy;
+          p.targetRx = p.gyroRx;
+          p.targetGx = 50 + (p.gyroRy / 14) * 38;
+          p.targetGy = 45 - (p.gyroRx / 11) * 32;
+        } else {
+          // Respiración 3D ambiental natural (Lissajous suave)
+          p.targetRy = Math.sin(t * 0.85) * 5.2;
+          p.targetRx = Math.cos(t * 0.65) * 4.0;
+          p.targetGx = 50 + Math.sin(t * 0.85) * 32;
+          p.targetGy = 42 + Math.cos(t * 0.65) * 24;
+        }
       }
 
       // Amortiguación de muelle suave (spring lerp)

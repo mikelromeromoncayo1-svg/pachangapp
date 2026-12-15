@@ -83,7 +83,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 flex items-center justify-center cursor-pointer"
             title={t('header_notifications')}
           >
-            <Bell className="w-4 h-4 text-zinc-200" />
+            <Bell className={`w-4 h-4 text-zinc-200 ${unreadNotifications > 0 ? 'animate-bell-ring text-amber-300' : ''}`} />
             {unreadNotifications > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white keep-white text-[9px] font-black flex items-center justify-center leading-none shadow-md ring-2 ring-[#090b0e]">
                 {unreadNotifications > 9 ? '9+' : unreadNotifications}

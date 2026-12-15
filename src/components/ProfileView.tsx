@@ -6,6 +6,7 @@ import { ProfileProCard } from './ProfileProCard';
 import { getReliabilityTier, getPlayedBadgeClass, getNextReliabilityProgress } from '../utils/tiers';
 import { useI18n } from '../contexts/I18nContext';
 import { triggerHaptic } from '../utils/haptics';
+import { sharePlayerCard } from '../utils/shareCard';
 import {
   Camera,
   Award,
@@ -13,6 +14,8 @@ import {
   Check,
   Trash2,
   Settings,
+  Flame,
+  Share2,
 } from 'lucide-react';
 
 interface ProfileViewProps {
@@ -40,9 +43,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onRemovePlayerAvatar,
   onOpenSettings,
 }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [nick, setNick] = useState(user.nick);
   const [isSavedNotice, setIsSavedNotice] = useState(false);
+  const [sharingCard, setSharingCard] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -283,6 +287,51 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               }}
             />
           </div>
+        </div>
+
+        {/* Racha semanal (#35) + Botón Compartir Carta Coleccionable (#19) */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="px-3 py-2.5 rounded-2xl bg-zinc-950/75 border border-zinc-800/90 flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/35 flex items-center justify-center shrink-0">
+              <Flame className="w-4 h-4 text-orange-400" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-black text-white leading-tight">
+                {user.weeklyStreak || 0}{' '}
+                {lang === 'en'
+                  ? (user.weeklyStreak || 0) === 1
+                    ? 'week'
+                    : 'weeks'
+                  : (user.weeklyStreak || 0) === 1
+                  ? 'semana'
+                  : 'semanas'}
+              </div>
+              <div className="text-[10px] text-zinc-400 truncate">
+                {lang === 'en' ? 'Weekly streak' : 'Racha activa'}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={sharingCard}
+            onClick={async () => {
+              setSharingCard(true);
+              triggerHaptic('tap');
+              await sharePlayerCard(user);
+              setSharingCard(false);
+            }}
+            className="px-3 py-2.5 rounded-2xl bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 border border-[var(--accent)]/40 flex items-center justify-center gap-1.5 text-xs font-black text-[var(--accent)] uppercase tracking-wider transition active:scale-95 cursor-pointer disabled:opacity-50"
+          >
+            <Share2 className="w-4 h-4 shrink-0" />
+            <span className="truncate">
+              {sharingCard
+                ? '...'
+                : lang === 'en'
+                ? 'Share Card'
+                : 'Mi Carta'}
+            </span>
+          </button>
         </div>
       </div>
 
