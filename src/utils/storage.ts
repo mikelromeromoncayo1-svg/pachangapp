@@ -77,6 +77,8 @@ export function syncOfficialCourts(list: Court[]): Court[] {
         name: official.name,
         neighborhood: official.neighborhood,
         address: official.address,
+        lighting: official.lighting,
+        sports: official.sports,
       };
     }
     if (c.isCustom && c.photoUrl && c.photoUrl.includes('cuatrovientos')) {
