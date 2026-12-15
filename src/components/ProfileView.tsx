@@ -23,6 +23,7 @@ interface ProfileViewProps {
   onUpdateUser: (updated: UserProfile) => void;
   onResolveReport: (reportId: string) => void;
   onDeleteCourt: (courtId: string) => void;
+  onApproveCourt?: (courtId: string) => void;
   onRemovePlayerAvatar?: (nick: string, userId?: string) => void;
   onOpenSettings: () => void;
 }
@@ -35,6 +36,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onUpdateUser,
   onResolveReport,
   onDeleteCourt,
+  onApproveCourt,
   onRemovePlayerAvatar,
   onOpenSettings,
 }) => {
@@ -418,21 +420,41 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <span className="font-bold text-white text-sm block">{c.name}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-white text-sm">{c.name}</span>
+                          {c.approvalStatus === 'pending' && (
+                            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-black uppercase">
+                              Pendiente
+                            </span>
+                          )}
+                        </div>
                         <span className="text-[10px] text-[#10b981] font-black uppercase">
                           {c.neighborhood}
                         </span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteCourtConfirm(c)}
-                        className="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition cursor-pointer"
-                        title="Rechazar y eliminar esta cancha"
-                      >
-                        <Trash2 className="w-3 h-3 text-rose-400" />
-                        <span>Rechazar</span>
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {c.approvalStatus === 'pending' && onApproveCourt && (
+                          <button
+                            type="button"
+                            onClick={() => onApproveCourt(c.id)}
+                            className="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition cursor-pointer"
+                            title="Aprobar y hacer pública esta cancha"
+                          >
+                            <Check className="w-3 h-3 text-emerald-400" />
+                            <span>Aprobar</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCourtConfirm(c)}
+                          className="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition cursor-pointer"
+                          title="Rechazar y eliminar esta cancha"
+                        >
+                          <Trash2 className="w-3 h-3 text-rose-400" />
+                          <span>Rechazar</span>
+                        </button>
+                      </div>
                     </div>
 
                     <p className="text-[11px] text-zinc-400 m-0">

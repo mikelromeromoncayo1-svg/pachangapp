@@ -19,6 +19,9 @@ export interface Court {
   mapsDirectUrl: string;
   isCustom?: boolean;
   createdBy?: string;
+  createdByUserId?: string;
+  /** Canchas creadas por usuarios nacen en 'pending' hasta que el DEV las apruebe */
+  approvalStatus?: 'pending' | 'approved';
 }
 
 export interface PlayerRecord {

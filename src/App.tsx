@@ -47,8 +47,10 @@ import { OnboardingScreen } from './components/OnboardingScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { TutorialCarouselModal } from './components/TutorialCarouselModal';
 import { SportHorizonSwitch } from './components/SportHorizonSwitch';
+import { MatchCapacityBar } from './components/MatchCapacityBar';
 import { useI18n } from './contexts/I18nContext';
 import { loadPreferences } from './utils/preferences';
+import { downloadMatchIcs } from './utils/calendar';
 
 const CourtMap = lazy(() =>
   import('./components/CourtMap').then((m) => ({ default: m.CourtMap }))
@@ -69,7 +71,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { fetchPamplonaWeather, type WeatherDay } from './utils/weather';
-import { isExpired } from './utils/geo';
+import { isExpired, calculateDistanceMeters } from './utils/geo';
 import { triggerHaptic } from './utils/haptics';
 import {
   isCloudEnabled,
@@ -155,6 +157,8 @@ export function App() {
   const { t, lang } = useI18n();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
+  const [gpsNearbyDistance, setGpsNearbyDistance] = useState<number | null>(null);
+  const [gpsBannerDismissed, setGpsBannerDismissed] = useState(false);
 
   // Modo Día / Noche / Sistema persistido en localStorage
   const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'system'>(() => {
@@ -711,8 +715,18 @@ export function App() {
     ? Math.ceil((userLastConfirmed.confirmedAt + FOUR_HOURS_MS - Date.now()) / (1000 * 60 * 60))
     : 0;
 
-  // Canchas del deporte activo y filtro de favoritas
-  const sportCourts = courts.filter((c) => c.sports.includes(sportMode));
+  // Canchas del deporte activo (las creadas por usuarios en estado 'pending' solo las ve su creador y el DEV)
+  const sportCourts = courts.filter((c) => {
+    if (!c.sports.includes(sportMode)) return false;
+    if (c.approvalStatus === 'pending') {
+      return (
+        user.isDeveloper ||
+        (c.createdByUserId && c.createdByUserId === user.id) ||
+        (c.createdBy && c.createdBy.trim().toLowerCase() === normalizedUserNick)
+      );
+    }
+    return true;
+  });
   const visibleCourts = filterFavoritesOnly
     ? sportCourts.filter((c) => user.favoriteCourtIds.includes(c.id))
     : sportCourts;
@@ -796,28 +810,33 @@ export function App() {
     saveUserProfile(updatedUser);
   };
 
-  // Añadir cancha
+  // Añadir cancha (nace pendiente de revisión DEV salvo que la cree el propio DEV)
   const handleAddCourt = (newCourt: Court) => {
-    const updated = [newCourt, ...courts];
+    const courtWithModeration: Court = {
+      ...newCourt,
+      createdByUserId: user.id,
+      approvalStatus: user.isDeveloper ? 'approved' : 'pending',
+    };
+    const updated = [courtWithModeration, ...courts];
     setCourts(updated);
     saveStoredCourts(updated);
-    setSelectedCourtId(newCourt.id);
+    setSelectedCourtId(courtWithModeration.id);
+    upsertCloudCourt(courtWithModeration);
 
     // Notificación automática al buzón del desarrollador
     const autoReport: ReportItem = {
       id: 'rep_' + Date.now(),
       userId: user.id,
       userNick: user.nick,
-      courtId: newCourt.id,
+      courtId: courtWithModeration.id,
       category: 'sugerencia',
-      message: `¡Nueva cancha añadida! "${newCourt.name}" en ${newCourt.neighborhood}. Creada por ${user.nick}.`,
+      message: `¡Nueva cancha pendiente de aprobación! "${courtWithModeration.name}" en ${courtWithModeration.neighborhood}. Creada por ${user.nick}.`,
       createdAt: Date.now(),
       status: 'pendiente',
     };
     const updatedReports = [autoReport, ...reports];
     setReports(updatedReports);
     saveStoredReports(updatedReports);
-    upsertCloudCourt(newCourt);
     upsertCloudReport(autoReport);
   };
 
@@ -1117,6 +1136,65 @@ export function App() {
     ? courts.find((c) => c.id === userActiveCommitment.courtId) || selectedCourt
     : selectedCourt;
 
+  // Moderación DEV: aprobar una cancha pendiente para que sea pública para todos
+  const handleApproveCourt = (courtId: string) => {
+    const updated = courts.map((c) => {
+      if (c.id === courtId) {
+        const next: Court = { ...c, approvalStatus: 'approved' };
+        upsertCloudCourt(next);
+        return next;
+      }
+      return c;
+    });
+    setCourts(updated);
+    saveStoredCourts(updated);
+    triggerHaptic('success');
+  };
+
+  // Detección silenciosa en radio GPS (<= 150m) si tienes cita hoy y permiso concedido
+  useEffect(() => {
+    if (!userActiveCommitment || userActiveCommitment.targetDate !== getTodayDateString()) {
+      setGpsNearbyDistance(null);
+      return;
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+
+    const checkProximity = () => {
+      const checkPos = () => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const dist = calculateDistanceMeters(
+              pos.coords.latitude,
+              pos.coords.longitude,
+              activeCommitmentCourt.coordinates.lat,
+              activeCommitmentCourt.coordinates.lng
+            );
+            setGpsNearbyDistance(dist <= 150 ? dist : null);
+          },
+          () => {},
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
+        );
+      };
+
+      // Solo consultar automáticamente si el usuario ya concedió permiso (no molestar con popups)
+      if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+        navigator.permissions
+          .query({ name: 'geolocation' as PermissionName })
+          .then((status) => {
+            if (status.state === 'granted') checkPos();
+          })
+          .catch(() => {});
+      }
+    };
+
+    checkProximity();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') checkProximity();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [userActiveCommitment?.id, userActiveCommitment?.targetDate, activeCommitmentCourt.id]);
+
   if (!isRegistered) {
     return (
       <OnboardingScreen
@@ -1149,6 +1227,37 @@ export function App() {
       />
 
       <main className="flex-1 max-w-xl w-full mx-auto px-3 sm:px-4 py-3 space-y-4">
+        {/* Aviso automático cuando el usuario está dentro del radio GPS (<= 150m) de su cita */}
+        {userActiveCommitment && gpsNearbyDistance !== null && !gpsBannerDismissed && (
+          <div className="px-3.5 py-2.5 rounded-2xl bg-[var(--accent)]/15 border-2 border-[var(--accent)] text-white text-xs font-bold flex items-center justify-between gap-2 shadow-lg animate-tab-enter">
+            <div className="min-w-0">
+              <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--accent)]">
+                📍 {lang === 'en' ? `You're at the court (${gpsNearbyDistance}m)!` : `¡Estás en la pista (${gpsNearbyDistance}m)!`}
+              </span>
+              <span className="text-[11px] text-zinc-200 truncate block">
+                {activeCommitmentCourt.name}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setGpsModalTarget(userActiveCommitment)}
+                className="px-3 py-1.5 rounded-xl bg-[var(--accent)] text-black font-black text-[10px] uppercase tracking-wider cursor-pointer active:scale-95"
+              >
+                {lang === 'en' ? 'Check in' : 'Confirmar'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setGpsBannerDismissed(true)}
+                className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                aria-label="Cerrar"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Aviso discreto si caducó alguna cita sin confirmar GPS (-5 pts) */}
         {noShowNotice && (
           <div className="px-3.5 py-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold flex items-start justify-between gap-2">
@@ -1298,6 +1407,22 @@ export function App() {
                       {sortedPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)} PERS.
                     </span>
                   </div>
+
+                  {/* Aviso discreto si la cancha está pendiente de aprobación DEV */}
+                  {selectedCourt.approvalStatus === 'pending' && (
+                    <div className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[10px] font-bold">
+                      ⏳ {lang === 'en' ? 'Pending admin verification (only visible to you for now)' : 'Pendiente de verificación (de momento solo visible para ti)'}
+                    </div>
+                  )}
+
+                  {/* Indicador visual de cabezas 3D (apuntados vs vacías + confirmados con visto) */}
+                  <MatchCapacityBar
+                    sportMode={sportMode}
+                    totalSignedUp={sortedPlayers.reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)}
+                    confirmedCount={sortedPlayers
+                      .filter((p) => p.status === 'confirmed')
+                      .reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)}
+                  />
 
                   <div className="flex items-center justify-between gap-2">
                     {/* Botón WhatsApp: "Falta gente" */}
@@ -1681,6 +1806,16 @@ export function App() {
                           </a>
                         </div>
 
+                        {/* Barra de cabezas 3D en tu Match Pass */}
+                        <MatchCapacityBar
+                          sportMode={userActiveCommitment.sport}
+                          totalSignedUp={totalSquadCount}
+                          confirmedCount={matchSquad
+                            .filter((p) => p.status === 'confirmed')
+                            .reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)}
+                          compact={true}
+                        />
+
                         {/* Botones de acción principales */}
                         <div className="flex items-center gap-2">
                           <button
@@ -1698,25 +1833,44 @@ export function App() {
                           </button>
                         </div>
 
-                        {/* Botón rápido para invitar amigos por WhatsApp */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const shareUrl = `${window.location.origin}${window.location.pathname}?court=${userActiveCommitment.courtId}&sport=${userActiveCommitment.sport}`;
-                            const emoji = userActiveCommitment.sport === 'basket' ? '🏀' : '⚽';
-                            const sportWord = userActiveCommitment.sport === 'basket' ? 'basket' : 'fútbol';
-                            const dayTxt =
-                              userActiveCommitment.targetDate === getTodayDateString()
-                                ? 'HOY'
-                                : userActiveCommitment.targetDate;
-                            const msg = `${emoji} ¡Me he apuntado a jugar al ${sportWord} en ${activeCommitmentCourt.name} (${dayTxt} a las ${userActiveCommitment.targetTime})! ¿Quién se baja? 👉 ${shareUrl}`;
-                            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-                          }}
-                          className="w-full py-2 px-3 rounded-xl bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] border border-[var(--accent)]/35 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
-                        >
-                          <Share2 className="w-3.5 h-3.5" />
-                          <span>{lang === 'en' ? 'Invite friends (WhatsApp)' : 'Invitar colegas a esta cita (WhatsApp)'}</span>
-                        </button>
+                        {/* Acciones rápidas: Añadir a Calendario (.ics) + Invitar por WhatsApp */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic('tap');
+                              downloadMatchIcs({
+                                court: activeCommitmentCourt,
+                                sport: userActiveCommitment.sport,
+                                targetDate: userActiveCommitment.targetDate,
+                                targetTime: userActiveCommitment.targetTime,
+                              });
+                            }}
+                            className="py-2 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+                          >
+                            <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <span>{lang === 'en' ? 'Calendar' : 'Calendario'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const shareUrl = `${window.location.origin}${window.location.pathname}?court=${userActiveCommitment.courtId}&sport=${userActiveCommitment.sport}`;
+                              const emoji = userActiveCommitment.sport === 'basket' ? '🏀' : '⚽';
+                              const sportWord = userActiveCommitment.sport === 'basket' ? 'basket' : 'fútbol';
+                              const dayTxt =
+                                userActiveCommitment.targetDate === getTodayDateString()
+                                  ? 'HOY'
+                                  : userActiveCommitment.targetDate;
+                              const msg = `${emoji} ¡Me he apuntado a jugar al ${sportWord} en ${activeCommitmentCourt.name} (${dayTxt} a las ${userActiveCommitment.targetTime})! ¿Quién se baja? 👉 ${shareUrl}`;
+                              window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                            }}
+                            className="py-2 px-2.5 rounded-xl bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] border border-[var(--accent)]/35 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+                          >
+                            <Share2 className="w-3.5 h-3.5" />
+                            <span>WhatsApp</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -1980,6 +2134,7 @@ export function App() {
               }}
               onResolveReport={handleResolveReport}
               onDeleteCourt={handleDeleteCourt}
+              onApproveCourt={handleApproveCourt}
               onRemovePlayerAvatar={handleRemovePlayerAvatar}
               onOpenSettings={() => setIsSettingsOpen(true)}
             />
