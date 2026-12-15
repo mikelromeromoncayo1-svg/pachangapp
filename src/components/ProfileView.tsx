@@ -16,6 +16,7 @@ import {
   Settings,
   Flame,
   Share2,
+  Trophy,
 } from 'lucide-react';
 
 interface ProfileViewProps {
@@ -334,6 +335,97 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Vitrina de Logros / Medallas (#37) */}
+      {(() => {
+        const hasApprovedCourt = courts.some(
+          (c) =>
+            c.isCustom &&
+            c.approvalStatus !== 'pending' &&
+            ((c.createdByUserId && c.createdByUserId === user.id) ||
+              (c.createdBy && c.createdBy.trim().toLowerCase() === user.nick.trim().toLowerCase()))
+        );
+        const achievements = [
+          {
+            id: 'debut',
+            icon: '👟',
+            title: lang === 'en' ? 'First Game' : 'Debutante',
+            desc: '1+ GPS',
+            unlocked: totalPlayed >= 1,
+          },
+          {
+            id: 'streak',
+            icon: '🔥',
+            title: lang === 'en' ? 'Streak' : 'Constancia',
+            desc: lang === 'en' ? '2+ wks' : '2+ sems',
+            unlocked: (user.weeklyStreak || 0) >= 2,
+          },
+          {
+            id: 'veteran',
+            icon: '🏅',
+            title: lang === 'en' ? 'Regular' : 'Habitual',
+            desc: '5+ GPS',
+            unlocked: totalPlayed >= 5,
+          },
+          {
+            id: 'gold',
+            icon: '👑',
+            title: lang === 'en' ? 'Gold+' : 'Oro+',
+            desc: '120+ PTS',
+            unlocked: user.reliabilityScore >= 120,
+          },
+          {
+            id: 'creator',
+            icon: '📍',
+            title: lang === 'en' ? 'Builder' : 'Creador',
+            desc: lang === 'en' ? '1 court' : '1 pista',
+            unlocked: hasApprovedCourt,
+          },
+          {
+            id: 'squad',
+            icon: '🤝',
+            title: lang === 'en' ? 'Squad' : 'Embajador',
+            desc: lang === 'en' ? '2+ friends' : '2+ colegas',
+            unlocked: (user.followingNicks?.length || 0) >= 2,
+          },
+        ];
+        const unlockedCount = achievements.filter((a) => a.unlocked).length;
+
+        return (
+          <div className="p-4 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-black uppercase tracking-wider text-zinc-300 m-0 flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                {lang === 'en' ? 'Achievements' : 'Logros'}
+              </h3>
+              <span className="text-[10px] font-black text-[var(--accent)]">
+                {unlockedCount}/{achievements.length}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {achievements.map((ach) => (
+                <div
+                  key={ach.id}
+                  className={`p-2.5 rounded-2xl border text-center transition ${
+                    ach.unlocked
+                      ? 'bg-zinc-950/90 border-[var(--accent)]/45 shadow-sm'
+                      : 'bg-zinc-950/40 border-zinc-800/70 opacity-45 grayscale'
+                  }`}
+                >
+                  <div className="text-xl leading-none">{ach.icon}</div>
+                  <div className="text-[10px] font-black text-white mt-1.5 truncate">
+                    {ach.title}
+                  </div>
+                  <div className="text-[9px] font-bold text-zinc-400 truncate">
+                    {ach.desc}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Historial de Canchas Jugadas Confirmadas */}
       <div className="p-4 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-2.5">

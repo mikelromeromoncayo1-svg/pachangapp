@@ -18,7 +18,8 @@ export const TRANSLATIONS = {
     // Explorar
     explore_list: 'Lista',
     explore_map: 'Mapa',
-    explore_favorites_only: 'Solo favoritas',
+    explore_favorites_only: 'Favoritas',
+    explore_lights_only: 'Focos',
     explore_join_btn: 'Me apunto a',
     explore_sport_futbol: 'Fútbol',
     explore_sport_basket: 'Basket',
@@ -157,7 +158,8 @@ export const TRANSLATIONS = {
     // Explore
     explore_list: 'List',
     explore_map: 'Map',
-    explore_favorites_only: 'Favorites only',
+    explore_favorites_only: 'Favorites',
+    explore_lights_only: 'Lights',
     explore_join_btn: 'Join at',
     explore_sport_futbol: 'Football',
     explore_sport_basket: 'Basket',

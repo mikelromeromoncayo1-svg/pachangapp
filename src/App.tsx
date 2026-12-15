@@ -49,6 +49,7 @@ import { TutorialCarouselModal } from './components/TutorialCarouselModal';
 import { SportHorizonSwitch } from './components/SportHorizonSwitch';
 import { MatchCapacityBar } from './components/MatchCapacityBar';
 import { RankUpModal } from './components/RankUpModal';
+import { PlayerMiniProfileModal } from './components/PlayerMiniProfileModal';
 import { useI18n } from './contexts/I18nContext';
 import { loadPreferences } from './utils/preferences';
 import { downloadMatchIcs } from './utils/calendar';
@@ -162,6 +163,8 @@ export function App() {
   const [gpsNearbyDistance, setGpsNearbyDistance] = useState<number | null>(null);
   const [gpsBannerDismissed, setGpsBannerDismissed] = useState(false);
   const [rankUpState, setRankUpState] = useState<{ tier: ReliabilityTier; score: number } | null>(null);
+  const [miniProfilePlayer, setMiniProfilePlayer] = useState<PlayerRecord | null>(null);
+  const [filterLightingOnly, setFilterLightingOnly] = useState<boolean>(false);
 
   // Modo Día / Noche / AMOLED / Sistema persistido en localStorage
   const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'system' | 'amoled'>(() => {
@@ -737,9 +740,11 @@ export function App() {
     }
     return true;
   });
-  const visibleCourts = filterFavoritesOnly
-    ? sportCourts.filter((c) => user.favoriteCourtIds.includes(c.id))
-    : sportCourts;
+  const visibleCourts = sportCourts.filter((c) => {
+    if (filterFavoritesOnly && !user.favoriteCourtIds.includes(c.id)) return false;
+    if (filterLightingOnly && !c.lighting) return false;
+    return true;
+  });
 
   const selectedCourt =
     sportCourts.find((c) => c.id === selectedCourtId) ||
@@ -1297,7 +1302,8 @@ export function App() {
     (gpsModalTarget ? 1 : 0) +
     (cancelModalTarget ? 1 : 0) +
     (pendingNewCommitment ? 1 : 0) +
-    (rankUpState ? 1 : 0);
+    (rankUpState ? 1 : 0) +
+    (miniProfilePlayer ? 1 : 0);
 
   const prevModalCountRef = useRef(0);
   useEffect(() => {
@@ -1313,6 +1319,8 @@ export function App() {
     const onPopState = () => {
       if (rankUpState) {
         setRankUpState(null);
+      } else if (miniProfilePlayer) {
+        setMiniProfilePlayer(null);
       } else if (isTutorialOpen) {
         setIsTutorialOpen(false);
       } else if (isInfoOpen) {
@@ -1337,6 +1345,7 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, [
     rankUpState,
+    miniProfilePlayer,
     isTutorialOpen,
     isInfoOpen,
     isSettingsOpen,
@@ -1443,6 +1452,8 @@ export function App() {
                 onSelectViewMode={setViewMode}
                 filterFavoritesOnly={filterFavoritesOnly}
                 onToggleFavoritesOnly={() => setFilterFavoritesOnly(!filterFavoritesOnly)}
+                filterLightingOnly={filterLightingOnly}
+                onToggleLightingOnly={() => setFilterLightingOnly((prev) => !prev)}
                 weatherByDate={weatherByDate}
               />
             </div>
@@ -1577,6 +1588,27 @@ export function App() {
                       .reduce((sum, p) => sum + 1 + (p.extraFriends || 0), 0)}
                   />
 
+                  {/* Indicador destacado de Balón asegurado (#3) */}
+                  {sortedPlayers.length > 0 && (() => {
+                    const ballCarrier = sortedPlayers.find((p) => p.hasBall);
+                    const ballEmoji = sportMode === 'basket' ? '🏀' : '⚽';
+                    return ballCarrier ? (
+                      <div className="px-2.5 py-1.5 rounded-xl bg-[var(--accent)]/12 border border-[var(--accent)]/35 text-[var(--accent)] text-[11px] font-black flex items-center justify-between gap-2">
+                        <span>
+                          {ballEmoji}{' '}
+                          {lang === 'en'
+                            ? `Ball secured by ${ballCarrier.nick}`
+                            : `Balón asegurado (por ${ballCarrier.nick})`}
+                        </span>
+                        <span className="text-[9px] uppercase tracking-wider opacity-85">OK</span>
+                      </div>
+                    ) : (
+                      <div className="px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
+                        ⚠️ {lang === 'en' ? 'No one confirmed a ball yet' : 'Nadie ha marcado que lleva balón aún'}
+                      </div>
+                    );
+                  })()}
+
                   <div className="flex items-center justify-between gap-2">
                     {/* Botón WhatsApp: "Falta gente" */}
                     <button
@@ -1672,6 +1704,7 @@ export function App() {
                         isCurrentUser={player.nick.trim().toLowerCase() === normalizedUserNick}
                         isFollowing={(user.followingNicks || []).includes(player.nick.trim().toLowerCase())}
                         onToggleFollow={handleToggleFollow}
+                        onOpenMiniProfile={setMiniProfilePlayer}
                         onConfirmAtLocation={(p) => setGpsModalTarget(p)}
                         onOpenCancelModal={(p) => setCancelModalTarget(p)}
                         onOpenInfo={() => setIsInfoOpen(true)}
@@ -1862,7 +1895,13 @@ export function App() {
 
                 return (
                   <>
-                    <div className="relative rounded-3xl bg-[#0c0f14] neon-headlight overflow-hidden">
+                    <div
+                      className={`relative rounded-3xl bg-[#0c0f14] neon-headlight overflow-hidden transition-shadow ${
+                        diffMin <= 15 && diffMin >= -120
+                          ? 'ring-2 ring-[var(--accent)] shadow-[0_0_28px_rgba(var(--accent-rgb),0.45)]'
+                          : ''
+                      }`}
+                    >
                       {/* Cabecera visual con foto real de la cancha */}
                       <div className="relative h-28 w-full overflow-hidden">
                         <img
@@ -2427,6 +2466,25 @@ export function App() {
         newTier={rankUpState?.tier || null}
         newScore={rankUpState?.score || user.reliabilityScore}
         onClose={() => setRankUpState(null)}
+      />
+
+      <PlayerMiniProfileModal
+        player={miniProfilePlayer}
+        courtName={selectedCourt.name}
+        isCurrentUser={
+          Boolean(
+            miniProfilePlayer &&
+              miniProfilePlayer.nick.trim().toLowerCase() === normalizedUserNick
+          )
+        }
+        isFollowing={
+          Boolean(
+            miniProfilePlayer &&
+              (user.followingNicks || []).includes(miniProfilePlayer.nick.trim().toLowerCase())
+          )
+        }
+        onToggleFollow={handleToggleFollow}
+        onClose={() => setMiniProfilePlayer(null)}
       />
 
       {gpsModalTarget && (

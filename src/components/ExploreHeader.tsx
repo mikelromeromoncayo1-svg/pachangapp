@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import type { DayOption } from '../utils/storage';
 import type { WeatherDay } from '../utils/weather';
 import { useI18n } from '../contexts/I18nContext';
-import { Map, LayoutGrid, Star } from 'lucide-react';
+import { Map, LayoutGrid, Star, Lightbulb } from 'lucide-react';
 
 const DAYS_SCROLL_KEY = 'pachangapp_days_carousel_scroll_v1';
 
@@ -14,6 +14,8 @@ interface ExploreHeaderProps {
   onSelectViewMode: (mode: 'cards' | 'map') => void;
   filterFavoritesOnly: boolean;
   onToggleFavoritesOnly: () => void;
+  filterLightingOnly?: boolean;
+  onToggleLightingOnly?: () => void;
   weatherByDate?: Record<string, WeatherDay>;
 }
 
@@ -25,6 +27,8 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
   onSelectViewMode,
   filterFavoritesOnly,
   onToggleFavoritesOnly,
+  filterLightingOnly = false,
+  onToggleLightingOnly,
   weatherByDate = {},
 }) => {
   const { t } = useI18n();
@@ -133,23 +137,45 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
           </button>
         </div>
 
-        {/* Chip de filtro: Solo Favoritas */}
-        <button
-          type="button"
-          onClick={onToggleFavoritesOnly}
-          className={`px-3 py-2 rounded-2xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 truncate ${
-            filterFavoritesOnly
-              ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-sm'
-              : 'bg-[#0f1318] text-zinc-400 border border-zinc-800 hover:text-zinc-200'
-          }`}
-        >
-          <Star
-            className={`w-3.5 h-3.5 shrink-0 ${
-              filterFavoritesOnly ? 'fill-amber-400 text-amber-400' : 'text-zinc-400'
+        {/* Chips de filtro: Con focos + Solo favoritas (compactos para 360px sin desborde) */}
+        <div className="flex items-center gap-1.5 min-w-0">
+          {onToggleLightingOnly && (
+            <button
+              type="button"
+              onClick={onToggleLightingOnly}
+              className={`px-2.5 py-2 rounded-2xl text-[11px] font-bold transition cursor-pointer flex items-center gap-1 shrink-0 ${
+                filterLightingOnly
+                  ? 'bg-sky-400/20 text-sky-300 border border-sky-400/45 shadow-sm'
+                  : 'bg-[#0f1318] text-zinc-400 border border-zinc-800 hover:text-zinc-200'
+              }`}
+              title={t('explore_lights_only')}
+            >
+              <Lightbulb
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  filterLightingOnly ? 'text-sky-300' : 'text-zinc-400'
+                }`}
+              />
+              <span className="hidden xs:inline sm:inline">{t('explore_lights_only')}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onToggleFavoritesOnly}
+            className={`px-2.5 py-2 rounded-2xl text-[11px] font-bold transition cursor-pointer flex items-center gap-1 truncate ${
+              filterFavoritesOnly
+                ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-sm'
+                : 'bg-[#0f1318] text-zinc-400 border border-zinc-800 hover:text-zinc-200'
             }`}
-          />
-          <span className="truncate">{t('explore_favorites_only')}</span>
-        </button>
+          >
+            <Star
+              className={`w-3.5 h-3.5 shrink-0 ${
+                filterFavoritesOnly ? 'fill-amber-400 text-amber-400' : 'text-zinc-400'
+              }`}
+            />
+            <span className="truncate">{t('explore_favorites_only')}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

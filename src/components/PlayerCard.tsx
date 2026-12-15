@@ -10,6 +10,7 @@ interface PlayerCardProps {
   isCurrentUser: boolean;
   isFollowing?: boolean;
   onToggleFollow?: (nick: string) => void;
+  onOpenMiniProfile?: (player: PlayerRecord) => void;
   onConfirmAtLocation: (player: PlayerRecord) => void;
   onOpenCancelModal?: (player: PlayerRecord) => void;
   onOpenInfo: () => void;
@@ -21,6 +22,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
   isCurrentUser,
   isFollowing = false,
   onToggleFollow,
+  onOpenMiniProfile,
   onConfirmAtLocation,
   onOpenCancelModal,
   onOpenInfo,
@@ -50,7 +52,12 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
       <div className="flex items-start justify-between gap-3">
         {/* Left: Avatar & Nick */}
         <div className="flex items-center gap-3">
-          <div className="relative">
+          <button
+            type="button"
+            onClick={() => onOpenMiniProfile?.(player)}
+            className="relative cursor-pointer focus:outline-none text-left"
+            title={`Ver perfil de ${player.nick}`}
+          >
             {player.avatarUrl && player.avatarUrl.length > 4 ? (
               <img
                 src={player.avatarUrl}
@@ -73,13 +80,17 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
             <span className="absolute -bottom-1 -right-1 text-xs bg-black rounded-lg px-1 py-0.5 border border-zinc-700 font-bold">
               {player.sport === 'futbol' ? '⚽' : '🏀'}
             </span>
-          </div>
+          </button>
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-black text-white text-sm tracking-wide">
+              <button
+                type="button"
+                onClick={() => onOpenMiniProfile?.(player)}
+                className="font-black text-white text-sm tracking-wide hover:text-[var(--accent)] transition cursor-pointer bg-transparent border-0 p-0"
+              >
                 {player.nick}
-              </span>
+              </button>
               {isCurrentUser && (
                 <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[var(--accent)] text-black">
                   TÚ
