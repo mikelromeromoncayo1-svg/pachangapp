@@ -4,11 +4,11 @@ interface PachangLogoProps {
   className?: string;
 }
 
-// Monograma P atlético en 3D con ojo generoso para el núcleo/balón luminoso
+// Monograma P atlético en 3D con ojo diseñado para alojar el balón híbrido fútbol/basket
 const P_OUTER =
-  'M 20.6 9.5 H 41.2 C 52.6 9.5 58.0 15.8 55.8 25.4 C 53.6 35.0 45.8 40.4 34.8 40.4 H 26.8 L 24.4 54.5 H 14.2 L 20.6 9.5 Z';
+  'M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z';
 const P_HOLE =
-  'M 30.2 16.4 L 28.4 33.4 H 36.2 C 42.6 33.4 46.8 30.2 47.7 24.9 C 48.6 19.6 45.2 16.4 39.0 16.4 Z';
+  'M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z';
 const P_FULL = `${P_OUTER} ${P_HOLE}`;
 
 export const PachangLogo: React.FC<PachangLogoProps> = ({ className = 'w-10 h-10' }) => {
@@ -62,21 +62,30 @@ export const PachangLogo: React.FC<PachangLogoProps> = ({ className = 'w-10 h-10
           <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
         </radialGradient>
 
-        {/* Halo y esfera 3D del balón luminoso en el ojo de la P */}
-        <radialGradient id={`ball-halo-${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.65" />
-          <stop offset="45%" stopColor="#34d399" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`ball-core-${uid}`} cx="36%" cy="32%" r="68%">
+        {/* Gradientes 3D del balón híbrido (Fútbol abajo-izq / Basket arriba-der) */}
+        <radialGradient id={`ball-fut-${uid}`} cx="34%" cy="30%" r="72%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="48%" stopColor="#e2f8f0" />
-          <stop offset="82%" stopColor="#fcd34d" />
-          <stop offset="100%" stopColor="#f97316" />
+          <stop offset="52%" stopColor="#e2e8f0" />
+          <stop offset="85%" stopColor="#94a3b8" />
+          <stop offset="100%" stopColor="#475569" />
+        </radialGradient>
+        <radialGradient id={`ball-bask-${uid}`} cx="38%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#fed7aa" />
+          <stop offset="42%" stopColor="#f97316" />
+          <stop offset="82%" stopColor="#c2410c" />
+          <stop offset="100%" stopColor="#7c2d12" />
+        </radialGradient>
+        <radialGradient id={`ball-shade-${uid}`} cx="32%" cy="28%" r="70%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
+          <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.42" />
         </radialGradient>
 
         <clipPath id={`ball-clip-${uid}`}>
-          <circle cx="38.5" cy="24.9" r="5.5" />
+          <circle cx="38.5" cy="24.9" r="8.2" />
+        </clipPath>
+        <clipPath id={`ball-bask-clip-${uid}`}>
+          <polygon points="31.5,17.9 48.0,15.5 48.0,34.0 45.5,31.9" />
         </clipPath>
 
         {/* Sombra profunda para elevar la P en 3D sobre la cancha */}
@@ -121,12 +130,63 @@ export const PachangLogo: React.FC<PachangLogoProps> = ({ className = 'w-10 h-10
         <path d={P_FULL} fillRule="evenodd" fill={`url(#p-grad-${uid})`} />
       </g>
 
-      {/* 4. Sombra proyectada 3D sobre el fondo */}
+      {/* 4. Balón deportivo híbrido 3D ocupando el hueco interior de la P */}
+      <g clipPath={`url(#ball-clip-${uid})`}>
+        {/* Mitad Fútbol (base blanca perlada + pentágonos y costuras clásicas) */}
+        <circle cx="38.5" cy="24.9" r="8.2" fill={`url(#ball-fut-${uid})`} />
+        <g fill="#0f172a">
+          {/* Pentágono principal inferior-izquierdo */}
+          <polygon points="34.9,24.4 37.3,23.2 38.6,25.5 36.9,27.8 34.4,26.9" />
+          {/* Pentágono parcial borde izquierdo */}
+          <polygon points="29.8,22.0 31.8,21.5 32.3,23.8 30.6,25.4 29.4,24.2" />
+          {/* Pentágono parcial inferior */}
+          <polygon points="34.2,31.2 36.7,30.4 38.5,32.2 36.8,33.8 33.8,33.2" />
+          {/* Pentágono parcial superior-izquierdo */}
+          <polygon points="31.5,17.2 34.1,16.8 34.8,19.0 32.5,20.1 30.8,18.9" />
+        </g>
+        <g stroke="#1e293b" strokeWidth="0.72" strokeLinecap="round" opacity="0.75">
+          <line x1="34.9" y1="24.4" x2="32.3" y2="23.8" />
+          <line x1="37.3" y1="23.2" x2="34.8" y2="19.0" />
+          <line x1="36.9" y1="27.8" x2="36.7" y2="30.4" />
+          <line x1="34.4" y1="26.9" x2="32.1" y2="29.6" />
+          <line x1="38.6" y1="25.5" x2="41.4" y2="27.8" />
+        </g>
+
+        {/* Mitad Basket (arriba-derecha naranja 3D + canales curvos clásicos) */}
+        <g clipPath={`url(#ball-bask-clip-${uid})`}>
+          <circle cx="38.5" cy="24.9" r="8.2" fill={`url(#ball-bask-${uid})`} />
+          <g stroke="#291004" strokeWidth="1.05" strokeLinecap="round" fill="none" opacity="0.82">
+            <path d="M 35.2 16.5 Q 40.8 21.6 46.8 25.0" />
+            <path d="M 44.5 17.5 Q 40.8 22.8 40.2 29.2" />
+            <path d="M 46.6 19.6 Q 43.2 23.0 46.0 28.4" />
+          </g>
+        </g>
+
+        {/* Línea divisoria diagonal energética entre Fútbol y Basket */}
+        <line x1="31.8" y1="18.2" x2="45.2" y2="31.6" stroke="#090d14" strokeWidth="1.15" opacity="0.75" />
+        <line x1="32.1" y1="17.9" x2="45.5" y2="31.3" stroke="#ffffff" strokeWidth="0.65" opacity="0.65" />
+
+        {/* Volumen esférico 3D + reflejo especular */}
+        <circle cx="38.5" cy="24.9" r="8.2" fill={`url(#ball-shade-${uid})`} />
+        <ellipse
+          cx="35.6"
+          cy="21.2"
+          rx="2.3"
+          ry="1.3"
+          transform="rotate(-28 35.6 21.2)"
+          fill="#ffffff"
+          opacity="0.72"
+        />
+      </g>
+      {/* Aro oscuro sutil alrededor del balón para profundidad dentro del hueco */}
+      <circle cx="38.5" cy="24.9" r="8.2" stroke="#05070a" strokeWidth="0.9" opacity="0.7" />
+
+      {/* 5. Sombra proyectada 3D de la P sobre el fondo */}
       <g transform="translate(2.6, 3.8)" opacity="0.78" filter={`url(#drop-3d-${uid})`}>
         <path d={P_FULL} fillRule="evenodd" fill="#000000" />
       </g>
 
-      {/* 5. Extrusión 3D (grosor sólido detrás de la P) */}
+      {/* 6. Extrusión 3D (grosor sólido detrás de la P) */}
       <g transform="translate(2.0, 2.2)">
         <path d={P_FULL} fillRule="evenodd" fill={`url(#p-depth-${uid})`} />
       </g>
@@ -134,7 +194,7 @@ export const PachangLogo: React.FC<PachangLogoProps> = ({ className = 'w-10 h-10
         <path d={P_FULL} fillRule="evenodd" fill={`url(#p-depth-${uid})`} />
       </g>
 
-      {/* 6. Cara frontal de la P 100% nítida + brillo especular 3D */}
+      {/* 7. Cara frontal de la P 100% nítida + brillo especular 3D */}
       <path d={P_FULL} fillRule="evenodd" fill={`url(#p-grad-${uid})`} />
       <path d={P_FULL} fillRule="evenodd" fill={`url(#p-sheen-${uid})`} />
       <path
@@ -144,32 +204,6 @@ export const PachangLogo: React.FC<PachangLogoProps> = ({ className = 'w-10 h-10
         strokeOpacity="0.3"
         strokeWidth="0.7"
       />
-
-      {/* 7. Núcleo / Balón luminoso minimalista en el hueco interior de la P */}
-      <circle cx="38.5" cy="24.9" r="9.6" fill={`url(#ball-halo-${uid})`} />
-      {/* Mini estela de velocidad del núcleo */}
-      <g stroke="#ffffff" strokeLinecap="round" opacity="0.55">
-        <line x1="30.0" y1="22.8" x2="32.6" y2="22.8" strokeWidth="0.8" />
-        <line x1="29.4" y1="25.1" x2="32.2" y2="25.1" strokeWidth="1.0" />
-        <line x1="30.4" y1="27.4" x2="32.7" y2="27.4" strokeWidth="0.7" />
-      </g>
-      {/* Esfera 3D luminosa */}
-      <circle cx="38.5" cy="24.9" r="5.5" fill={`url(#ball-core-${uid})`} />
-      {/* Costuras minimalistas híbridas fútbol/basket */}
-      <g
-        clipPath={`url(#ball-clip-${uid})`}
-        stroke="#090d14"
-        strokeOpacity="0.56"
-        strokeWidth="0.95"
-        strokeLinecap="round"
-        fill="none"
-      >
-        <path d="M 33.2 22.3 Q 38.5 25.0 43.8 27.6" />
-        <path d="M 40.2 19.0 Q 37.5 24.9 36.8 30.8" />
-        <path d="M 34.4 28.4 Q 38.0 24.5 42.9 21.0" />
-      </g>
-      {/* Reflejo especular sobre el balón */}
-      <circle cx="36.6" cy="22.8" r="1.35" fill="#ffffff" opacity="0.85" />
     </svg>
   );
 };
