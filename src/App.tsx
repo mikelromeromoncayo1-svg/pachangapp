@@ -1474,14 +1474,16 @@ export function App() {
         )}
         {/* Switch global Modo Fútbol (verde) ↔ Modo Basket (naranja) con balón giratorio en cúpula */}
         {(activeTab === 'explore' || activeTab === 'commitments') && (
-          <SportHorizonSwitch sportMode={sportMode} onSelectSport={setSportMode} />
+          <div data-tour="sport-switch">
+            <SportHorizonSwitch sportMode={sportMode} onSelectSport={setSportMode} />
+          </div>
         )}
 
         {/* ==================== TAB 1: EXPLORAR ==================== */}
         {activeTab === 'explore' && (
           <div className="space-y-4 animate-tab-enter">
             {/* Header de Exploración en tarjeta con borde blanco neón estilo faro */}
-            <div className="p-3 rounded-3xl bg-[#0c0f14] neon-headlight">
+            <div data-tour="explore-filters" className="p-3 rounded-3xl bg-[#0c0f14] neon-headlight">
               <ExploreHeader
                 days={days7}
                 selectedDate={selectedDate}
@@ -1540,6 +1542,7 @@ export function App() {
             )}
 
             {/* Vista MAPA vs Vista TARJETAS */}
+            <div data-tour="court-selector">
             {viewMode === 'map' ? (
               <Suspense
                 fallback={
@@ -1568,6 +1571,7 @@ export function App() {
                 onResetFavorites={() => setFilterFavoritesOnly(false)}
               />
             )}
+            </div>
 
             {/* Bloque UNIFICADO con borde blanco neón estilo faro (Cancha + Apuntados + Chat) con caída en eje Z al cambiar */}
             <div
@@ -1776,6 +1780,7 @@ export function App() {
                 return (
                   <button
                     type="button"
+                    data-tour="court-chat"
                     onClick={() => {
                       if (userActiveCommitment?.courtId !== selectedCourt.id) {
                         setOpenOtherChatCourtId(selectedCourt.id);
@@ -1884,7 +1889,7 @@ export function App() {
 
         {/* ==================== TAB 2: MIS CITAS & CHAT ==================== */}
         {activeTab === 'commitments' && (
-          <div className="space-y-4 animate-tab-enter">
+          <div data-tour="commitments-area" className="space-y-4 animate-tab-enter">
             {/* Tarjeta de Compromiso Activo ("Match Pass") + su Chat directo */}
             {userActiveCommitment ? (
               (() => {
@@ -2381,6 +2386,7 @@ export function App() {
         <div className="fixed bottom-[68px] inset-x-0 z-30 px-4 pointer-events-none">
           <div className="max-w-xl mx-auto">
             <button
+              data-tour="join-btn"
               disabled={Boolean(isCooldownActive && selectedDate === getTodayDateString())}
               onClick={() => setIsJoinOpen(true)}
               className="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-dark)] hover:brightness-110 text-black font-display font-black text-sm uppercase tracking-wider shadow-2xl shadow-[rgba(var(--accent-rgb),0.32)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
@@ -2474,7 +2480,11 @@ export function App() {
             user={user}
             themeMode={themeMode}
             onSelectThemeMode={setThemeMode}
-            onOpenTutorial={() => setIsTutorialOpen(true)}
+            onOpenTutorial={() => {
+              setIsSettingsOpen(false);
+              setActiveTab('explore');
+              setIsTutorialOpen(true);
+            }}
             onOpenInfo={() => setIsInfoOpen(true)}
             onUpdateUser={(updated) => {
               setUser(updated);
@@ -2495,6 +2505,8 @@ export function App() {
         {isTutorialOpen && (
           <TutorialCarouselModal
             isOpen={true}
+            activeTab={activeTab}
+            onNavigateTab={setActiveTab}
             onClose={() => {
               try {
                 localStorage.setItem(STORAGE_TUTORIAL_SEEN_KEY, '1');

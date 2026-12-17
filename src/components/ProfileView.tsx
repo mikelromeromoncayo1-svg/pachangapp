@@ -135,6 +135,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </span>
           <button
             type="button"
+            data-tour="profile-settings"
             onClick={() => {
               triggerHaptic('tap');
               onOpenSettings();
@@ -216,7 +217,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         )}
 
         {/* Puntos y Nivel de Fiabilidad — Tarjetas físicas 3D estilo EA FC / Pokémon TCG */}
-        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800/80">
+        <div data-tour="profile-cards" className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800/80">
           <ProfileProCard variant="tier" tierId={tier.id}>
             <div className="text-[10px] font-black uppercase tracking-widest text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
               {t('profile_reliability')}
