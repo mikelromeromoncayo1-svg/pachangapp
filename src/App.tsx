@@ -35,25 +35,50 @@ import { CourtHero } from './components/CourtHero';
 import { PlayerCard } from './components/PlayerCard';
 import { CourtChat } from './components/CourtChat';
 import { CourtChatBackdrop } from './components/CourtChatBackdrop';
-import { ProfileView } from './components/ProfileView';
 import { BottomNav, type ActiveTab } from './components/BottomNav';
-import { JoinModal } from './components/JoinModal';
-import { InfoModal } from './components/InfoModal';
-import { NotificationsModal } from './components/NotificationsModal';
-import { GpsModal } from './components/GpsModal';
-import { CancelModal } from './components/CancelModal';
-import { ReplaceModal } from './components/ReplaceModal';
-import { OnboardingScreen } from './components/OnboardingScreen';
-import { SettingsModal } from './components/SettingsModal';
-import { TutorialCarouselModal } from './components/TutorialCarouselModal';
 import { SportHorizonSwitch } from './components/SportHorizonSwitch';
 import { MatchCapacityBar } from './components/MatchCapacityBar';
-import { RankUpModal } from './components/RankUpModal';
-import { PlayerMiniProfileModal } from './components/PlayerMiniProfileModal';
 import { useI18n } from './contexts/I18nContext';
 import { loadPreferences } from './utils/preferences';
 import { downloadMatchIcs } from './utils/calendar';
 import { getReliabilityTier, type ReliabilityTier } from './utils/tiers';
+
+const ProfileView = lazy(() =>
+  import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const JoinModal = lazy(() =>
+  import('./components/JoinModal').then((m) => ({ default: m.JoinModal }))
+);
+const InfoModal = lazy(() =>
+  import('./components/InfoModal').then((m) => ({ default: m.InfoModal }))
+);
+const NotificationsModal = lazy(() =>
+  import('./components/NotificationsModal').then((m) => ({ default: m.NotificationsModal }))
+);
+const GpsModal = lazy(() =>
+  import('./components/GpsModal').then((m) => ({ default: m.GpsModal }))
+);
+const CancelModal = lazy(() =>
+  import('./components/CancelModal').then((m) => ({ default: m.CancelModal }))
+);
+const ReplaceModal = lazy(() =>
+  import('./components/ReplaceModal').then((m) => ({ default: m.ReplaceModal }))
+);
+const OnboardingScreen = lazy(() =>
+  import('./components/OnboardingScreen').then((m) => ({ default: m.OnboardingScreen }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const TutorialCarouselModal = lazy(() =>
+  import('./components/TutorialCarouselModal').then((m) => ({ default: m.TutorialCarouselModal }))
+);
+const RankUpModal = lazy(() =>
+  import('./components/RankUpModal').then((m) => ({ default: m.RankUpModal }))
+);
+const PlayerMiniProfileModal = lazy(() =>
+  import('./components/PlayerMiniProfileModal').then((m) => ({ default: m.PlayerMiniProfileModal }))
+);
 
 const CourtMap = lazy(() =>
   import('./components/CourtMap').then((m) => ({ default: m.CourtMap }))
@@ -1370,18 +1395,20 @@ export function App() {
 
   if (!isRegistered) {
     return (
-      <OnboardingScreen
-        courts={courts}
-        onComplete={(newProfile, preferredSport) => {
-          setUser(newProfile);
-          saveUserProfile(newProfile);
-          setSportMode(preferredSport === 'basket' ? 'basket' : 'futbol');
-          if (newProfile.favoriteCourtIds[0]) {
-            setSelectedCourtId(newProfile.favoriteCourtIds[0]);
-          }
-          setIsRegistered(true);
-        }}
-      />
+      <Suspense fallback={null}>
+        <OnboardingScreen
+          courts={courts}
+          onComplete={(newProfile, preferredSport) => {
+            setUser(newProfile);
+            saveUserProfile(newProfile);
+            setSportMode(preferredSport === 'basket' ? 'basket' : 'futbol');
+            if (newProfile.favoriteCourtIds[0]) {
+              setSelectedCourtId(newProfile.favoriteCourtIds[0]);
+            }
+            setIsRegistered(true);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -2298,7 +2325,8 @@ export function App() {
         {/* ==================== TAB 3: PERFIL & DESARROLLADOR ==================== */}
         {activeTab === 'profile' && (
           <div className="animate-tab-enter">
-            <ProfileView
+            <Suspense fallback={null}>
+              <ProfileView
               user={user}
               courts={courts}
               players={players}
@@ -2343,6 +2371,7 @@ export function App() {
               onRemovePlayerAvatar={handleRemovePlayerAvatar}
               onOpenSettings={() => setIsSettingsOpen(true)}
             />
+            </Suspense>
           </div>
         )}
       </main>
@@ -2375,50 +2404,52 @@ export function App() {
         unreadChatCount={totalUnreadChatsForSport}
       />
 
-      {/* Modales */}
-      <JoinModal
-        isOpen={isJoinOpen}
-        onClose={() => {
-          setIsJoinOpen(false);
-          setJoinDefaultTime(undefined);
-        }}
-        court={selectedCourt}
-        defaultSport={sportMode}
-        defaultTime={joinDefaultTime}
-        selectedDate={selectedDate}
-        selectedDateLabel={selectedDateLabel}
-        user={user}
-        onJoin={handleJoinRequested}
-      />
+      {/* Modales (cargados bajo demanda) */}
+      <Suspense fallback={null}>
+        {isJoinOpen && (
+          <JoinModal
+            isOpen={true}
+            onClose={() => {
+              setIsJoinOpen(false);
+              setJoinDefaultTime(undefined);
+            }}
+            court={selectedCourt}
+            defaultSport={sportMode}
+            defaultTime={joinDefaultTime}
+            selectedDate={selectedDate}
+            selectedDateLabel={selectedDateLabel}
+            user={user}
+            onJoin={handleJoinRequested}
+          />
+        )}
 
-      {pendingNewCommitment && userActiveCommitment && (
-        <ReplaceModal
-          isOpen={true}
-          onClose={() => setPendingNewCommitment(null)}
-          existingCommitment={userActiveCommitment}
-          existingCourt={activeCommitmentCourt}
-          newCourt={courts.find((c) => c.id === pendingNewCommitment.courtId) || selectedCourt}
-          newTime={pendingNewCommitment.targetTime}
-          onConfirmReplace={() => {
-            executeJoin(pendingNewCommitment);
-            setPendingNewCommitment(null);
-          }}
-        />
-      )}
+        {pendingNewCommitment && userActiveCommitment && (
+          <ReplaceModal
+            isOpen={true}
+            onClose={() => setPendingNewCommitment(null)}
+            existingCommitment={userActiveCommitment}
+            existingCourt={activeCommitmentCourt}
+            newCourt={courts.find((c) => c.id === pendingNewCommitment.courtId) || selectedCourt}
+            newTime={pendingNewCommitment.targetTime}
+            onConfirmReplace={() => {
+              executeJoin(pendingNewCommitment);
+              setPendingNewCommitment(null);
+            }}
+          />
+        )}
 
-      {cancelModalTarget && (
-        <CancelModal
-          isOpen={true}
-          onClose={() => setCancelModalTarget(null)}
-          player={cancelModalTarget}
-          court={courts.find((c) => c.id === cancelModalTarget.courtId) || selectedCourt}
-          onConfirmCancel={handleConfirmCancel}
-          onChangeTime={handleChangeTime}
-        />
-      )}
+        {cancelModalTarget && (
+          <CancelModal
+            isOpen={true}
+            onClose={() => setCancelModalTarget(null)}
+            player={cancelModalTarget}
+            court={courts.find((c) => c.id === cancelModalTarget.courtId) || selectedCourt}
+            onConfirmCancel={handleConfirmCancel}
+            onChangeTime={handleChangeTime}
+          />
+        )}
 
-      {isAddCourtOpen && (
-        <Suspense fallback={null}>
+        {isAddCourtOpen && (
           <AddCourtModal
             isOpen={true}
             onClose={() => setIsAddCourtOpen(false)}
@@ -2427,92 +2458,98 @@ export function App() {
             initialCenter={mapViewport.center}
             initialZoom={mapViewport.zoom}
           />
-        </Suspense>
-      )}
+        )}
 
-      <InfoModal
-        isOpen={isInfoOpen}
-        onClose={() => setIsInfoOpen(false)}
-      />
+        {isInfoOpen && (
+          <InfoModal
+            isOpen={true}
+            onClose={() => setIsInfoOpen(false)}
+          />
+        )}
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        user={user}
-        themeMode={themeMode}
-        onSelectThemeMode={setThemeMode}
-        onOpenTutorial={() => setIsTutorialOpen(true)}
-        onOpenInfo={() => setIsInfoOpen(true)}
-        onUpdateUser={(updated) => {
-          setUser(updated);
-          saveUserProfile(updated);
-        }}
-        onSendReport={handleSendReport}
-        onRecoverByCode={async (code) => {
-          const cloudProfile = await fetchCloudProfileByCode(code);
-          if (!cloudProfile) return false;
-          setUser(cloudProfile);
-          saveUserProfile(cloudProfile);
-          triggerHaptic('success');
-          return true;
-        }}
-      />
+        {isSettingsOpen && (
+          <SettingsModal
+            isOpen={true}
+            onClose={() => setIsSettingsOpen(false)}
+            user={user}
+            themeMode={themeMode}
+            onSelectThemeMode={setThemeMode}
+            onOpenTutorial={() => setIsTutorialOpen(true)}
+            onOpenInfo={() => setIsInfoOpen(true)}
+            onUpdateUser={(updated) => {
+              setUser(updated);
+              saveUserProfile(updated);
+            }}
+            onSendReport={handleSendReport}
+            onRecoverByCode={async (code) => {
+              const cloudProfile = await fetchCloudProfileByCode(code);
+              if (!cloudProfile) return false;
+              setUser(cloudProfile);
+              saveUserProfile(cloudProfile);
+              triggerHaptic('success');
+              return true;
+            }}
+          />
+        )}
 
-      <TutorialCarouselModal
-        isOpen={isTutorialOpen}
-        onClose={() => {
-          try {
-            localStorage.setItem(STORAGE_TUTORIAL_SEEN_KEY, '1');
-          } catch {}
-          setIsTutorialOpen(false);
-        }}
-      />
+        {isTutorialOpen && (
+          <TutorialCarouselModal
+            isOpen={true}
+            onClose={() => {
+              try {
+                localStorage.setItem(STORAGE_TUTORIAL_SEEN_KEY, '1');
+              } catch {}
+              setIsTutorialOpen(false);
+            }}
+          />
+        )}
 
-      <NotificationsModal
-        isOpen={isNotificationsOpen}
-        onClose={() => setIsNotificationsOpen(false)}
-        notifications={notifications}
-        onMarkRead={handleMarkNotifRead}
-        onMarkAllRead={handleMarkAllNotifsRead}
-        onClearAll={handleClearAllNotifs}
-        onVoteMvp={handleVoteMvp}
-      />
+        {isNotificationsOpen && (
+          <NotificationsModal
+            isOpen={true}
+            onClose={() => setIsNotificationsOpen(false)}
+            notifications={notifications}
+            onMarkRead={handleMarkNotifRead}
+            onMarkAllRead={handleMarkAllNotifsRead}
+            onClearAll={handleClearAllNotifs}
+            onVoteMvp={handleVoteMvp}
+          />
+        )}
 
-      <RankUpModal
-        newTier={rankUpState?.tier || null}
-        newScore={rankUpState?.score || user.reliabilityScore}
-        onClose={() => setRankUpState(null)}
-      />
+        {rankUpState && (
+          <RankUpModal
+            newTier={rankUpState.tier}
+            newScore={rankUpState.score}
+            onClose={() => setRankUpState(null)}
+          />
+        )}
 
-      <PlayerMiniProfileModal
-        player={miniProfilePlayer}
-        courtName={selectedCourt.name}
-        isCurrentUser={
-          Boolean(
-            miniProfilePlayer &&
+        {miniProfilePlayer && (
+          <PlayerMiniProfileModal
+            player={miniProfilePlayer}
+            courtName={selectedCourt.name}
+            isCurrentUser={Boolean(
               miniProfilePlayer.nick.trim().toLowerCase() === normalizedUserNick
-          )
-        }
-        isFollowing={
-          Boolean(
-            miniProfilePlayer &&
+            )}
+            isFollowing={Boolean(
               (user.followingNicks || []).includes(miniProfilePlayer.nick.trim().toLowerCase())
-          )
-        }
-        onToggleFollow={handleToggleFollow}
-        onClose={() => setMiniProfilePlayer(null)}
-      />
+            )}
+            onToggleFollow={handleToggleFollow}
+            onClose={() => setMiniProfilePlayer(null)}
+          />
+        )}
 
-      {gpsModalTarget && (
-        <GpsModal
-          isOpen={true}
-          onClose={() => setGpsModalTarget(null)}
-          player={gpsModalTarget}
-          court={courts.find((c) => c.id === gpsModalTarget.courtId) || selectedCourt}
-          isDeveloper={user.isDeveloper}
-          onConfirmSuccess={handleConfirmGpsSuccess}
-        />
-      )}
+        {gpsModalTarget && (
+          <GpsModal
+            isOpen={true}
+            onClose={() => setGpsModalTarget(null)}
+            player={gpsModalTarget}
+            court={courts.find((c) => c.id === gpsModalTarget.courtId) || selectedCourt}
+            isDeveloper={user.isDeveloper}
+            onConfirmSuccess={handleConfirmGpsSuccess}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
