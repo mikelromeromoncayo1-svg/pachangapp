@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { SportType } from '../types';
 import { useI18n } from '../contexts/I18nContext';
 import { loadPreferences } from '../utils/preferences';
@@ -11,19 +11,18 @@ interface SportHorizonSwitchProps {
 
 /**
  * Switcher Fútbol ↔ Basket con cúpula superior de balón 3D real:
- * - Muestra la curvatura superior del balón activo encima de los botones.
- * - Al cambiar de deporte, el balón acelera girando a toda velocidad con motion-blur,
- *   se transforma en el otro balón en el pico de velocidad y desacelera con inercia
- *   hasta quedar asentado en el nuevo deporte.
+ * - Ambas texturas están montadas y precargadas en GPU (sin re-render ni filter:blur por frame)
+ *   para mantener 60fps constantes incluso en móviles modestos.
  */
 export const SportHorizonSwitch: React.FC<SportHorizonSwitchProps> = ({
   sportMode,
   onSelectSport,
 }) => {
   const { t } = useI18n();
-  const [displayedSport, setDisplayedSport] = useState<SportType>(sportMode);
   const prevSportRef = useRef<SportType>(sportMode);
-  const ballImgRef = useRef<HTMLImageElement>(null);
+  const ballWrapRef = useRef<HTMLDivElement>(null);
+  const futbolImgRef = useRef<HTMLImageElement>(null);
+  const basketImgRef = useRef<HTMLImageElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number>(0);
   const angleRef = useRef<number>(0);
@@ -32,42 +31,42 @@ export const SportHorizonSwitch: React.FC<SportHorizonSwitchProps> = ({
   const footballSrc = `${base}balls/football.png`;
   const basketballSrc = `${base}balls/basketball.png`;
 
-  // Precargar ambos balones para que el morph a máxima velocidad sea instantáneo (0 parpadeo)
+  // Sincronizar opacidad inicial sin animación
   useEffect(() => {
-    const img1 = new Image();
-    img1.src = footballSrc;
-    const img2 = new Image();
-    img2.src = basketballSrc;
-  }, [footballSrc, basketballSrc]);
+    if (futbolImgRef.current) {
+      futbolImgRef.current.style.opacity = sportMode === 'futbol' ? '1' : '0';
+    }
+    if (basketImgRef.current) {
+      basketImgRef.current.style.opacity = sportMode === 'basket' ? '1' : '0';
+    }
+  }, []);
 
   useEffect(() => {
     if (prevSportRef.current === sportMode) return;
-    const fromSport = prevSportRef.current;
     prevSportRef.current = sportMode;
 
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
 
+    const toBasket = sportMode === 'basket';
+
     if (loadPreferences().reducedMotion) {
-      setDisplayedSport(sportMode);
+      if (futbolImgRef.current) futbolImgRef.current.style.opacity = toBasket ? '0' : '1';
+      if (basketImgRef.current) basketImgRef.current.style.opacity = toBasket ? '1' : '0';
       return;
     }
 
-    // Dirección natural: hacia derecha (+1) al ir a Basket, hacia izquierda (-1) al ir a Fútbol
-    const dir = sportMode === 'basket' ? 1 : -1;
+    const dir = toBasket ? 1 : -1;
     const startAngle = angleRef.current;
     const totalSpin = dir * 1080; // 3 vueltas completas con aceleración y frenada física
-    const duration = 820; // ms
+    const duration = 760; // ms
     const startTime = performance.now();
-    let swapped = false;
-
-    setDisplayedSport(fromSport);
+    let hapticFired = false;
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
       const u = Math.min(1, elapsed / duration);
 
       // Curva física: aceleración rápida + frenada progresiva con inercia
-      // Derivada (velocidad angular) alcanza su pico máximo justo alrededor de u = 0.44
       const eased =
         u < 0.44
           ? 0.5 * Math.pow(u / 0.44, 2.35)
@@ -80,34 +79,44 @@ export const SportHorizonSwitch: React.FC<SportHorizonSwitchProps> = ({
 
       // Velocidad normalizada (0 en reposo, 1 en el pico máximo de giro)
       const speed = Math.sin(Math.pow(u, 0.85) * Math.PI);
-      const blurPx = Math.max(0, (speed - 0.25) * 4.4);
-      const stretch = 1 + speed * 0.035;
+      const stretch = 1 + speed * 0.032;
 
-      // En el pico de máxima velocidad hacemos el morph al nuevo balón
-      if (!swapped && u >= 0.44) {
-        swapped = true;
-        setDisplayedSport(sportMode);
+      // Crossfade puro en GPU entre ambos balones en el pico de velocidad (sin re-render)
+      const blend = u < 0.36 ? 0 : u > 0.52 ? 1 : (u - 0.36) / 0.16;
+      const basketOpacity = toBasket ? blend : 1 - blend;
+      const futbolOpacity = 1 - basketOpacity;
+
+      if (!hapticFired && u >= 0.44) {
+        hapticFired = true;
         triggerHaptic('tick');
       }
 
-      if (ballImgRef.current) {
-        ballImgRef.current.style.transform = `rotate(${currentAngle.toFixed(1)}deg) scale(${stretch.toFixed(3)})`;
-        ballImgRef.current.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(2)}px) brightness(${(1 + speed * 0.18).toFixed(2)})` : 'none';
+      if (ballWrapRef.current) {
+        ballWrapRef.current.style.transform = `translate3d(0, 0, 0) rotate(${currentAngle.toFixed(1)}deg) scale(${stretch.toFixed(3)})`;
       }
-
+      if (futbolImgRef.current) {
+        futbolImgRef.current.style.opacity = futbolOpacity.toFixed(3);
+      }
+      if (basketImgRef.current) {
+        basketImgRef.current.style.opacity = basketOpacity.toFixed(3);
+      }
       if (flashRef.current) {
-        const flashOpacity = Math.max(0, (speed - 0.45) * 1.15);
+        const flashOpacity = Math.max(0, (speed - 0.42) * 1.05);
         flashRef.current.style.opacity = flashOpacity.toFixed(3);
       }
 
       if (u < 1) {
         rafRef.current = requestAnimationFrame(animate);
       } else {
-        // Normalizar ángulo limpio para evitar números gigantes
         angleRef.current = currentAngle % 360;
-        if (ballImgRef.current) {
-          ballImgRef.current.style.transform = `rotate(${angleRef.current.toFixed(1)}deg) scale(1)`;
-          ballImgRef.current.style.filter = 'none';
+        if (ballWrapRef.current) {
+          ballWrapRef.current.style.transform = `translate3d(0, 0, 0) rotate(${angleRef.current.toFixed(1)}deg) scale(1)`;
+        }
+        if (futbolImgRef.current) {
+          futbolImgRef.current.style.opacity = toBasket ? '0' : '1';
+        }
+        if (basketImgRef.current) {
+          basketImgRef.current.style.opacity = toBasket ? '1' : '0';
         }
         if (flashRef.current) {
           flashRef.current.style.opacity = '0';
@@ -137,20 +146,33 @@ export const SportHorizonSwitch: React.FC<SportHorizonSwitchProps> = ({
 
       {/* Cúpula superior con la curvatura del balón asomando justo encima de los botones */}
       <div className="pointer-events-none absolute inset-x-0 -top-2 h-[52px] flex justify-center overflow-hidden z-10">
-        {/* Botón interactivo del balón (margen superior de 10px para que nunca se recorte al escalar/girar) */}
         <button
           type="button"
           onClick={() => onSelectSport(isBasket ? 'futbol' : 'basket')}
           aria-label={isBasket ? t('explore_sport_futbol') : t('explore_sport_basket')}
           className="pointer-events-auto relative top-2.5 w-[112px] h-[112px] rounded-full cursor-pointer focus:outline-none group"
         >
-          {/* Esfera giratoria real */}
-          <img
-            ref={ballImgRef}
-            src={displayedSport === 'basket' ? basketballSrc : footballSrc}
-            alt={displayedSport === 'basket' ? 'Basket' : 'Fútbol'}
-            className="w-full h-full rounded-full object-cover select-none will-change-transform"
-          />
+          {/* Contenedor giratorio acelerado por GPU (ambos balones ya decodificados) */}
+          <div
+            ref={ballWrapRef}
+            className="relative w-full h-full rounded-full will-change-transform"
+            style={{ transform: 'translate3d(0, 0, 0)' }}
+          >
+            <img
+              ref={futbolImgRef}
+              src={footballSrc}
+              alt="Fútbol"
+              decoding="async"
+              className="absolute inset-0 w-full h-full rounded-full object-cover select-none"
+            />
+            <img
+              ref={basketImgRef}
+              src={basketballSrc}
+              alt="Basket"
+              decoding="async"
+              className="absolute inset-0 w-full h-full rounded-full object-cover select-none"
+            />
+          </div>
 
           {/* Iluminación 3D fija de estadio (NO gira con el balón, da volumen esférico real) */}
           <div
