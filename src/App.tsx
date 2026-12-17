@@ -571,6 +571,8 @@ export function App() {
     (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as { standalone?: boolean }).standalone === true);
   const isIos =
     typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isMobileBrowser =
+    typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -1427,6 +1429,58 @@ export function App() {
       />
 
       <main className="flex-1 max-w-xl w-full mx-auto px-3 sm:px-4 py-3 space-y-4">
+        {/* Banner superior visible para descargar/instalar la App (solo si NO está abierta ya como App instalada) */}
+        {!isStandalone && !installBannerDismissed && (installPrompt || isMobileBrowser) && (
+          <div className="px-3.5 py-2.5 rounded-2xl bg-[var(--accent)]/15 border-2 border-[var(--accent)]/70 flex items-center justify-between gap-2.5 shadow-lg animate-tab-enter">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-[var(--accent)] text-black flex items-center justify-center shrink-0 shadow">
+                <Download className="w-4 h-4 stroke-[2.5]" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-[11px] font-black uppercase tracking-wider text-white leading-tight">
+                  {lang === 'en' ? 'Install PachangAPP' : 'Descarga PachangAPP'}
+                </span>
+                <span className="block text-[10px] text-zinc-200 leading-snug">
+                  {installPrompt
+                    ? lang === 'en'
+                      ? 'Add to your home screen in 1 tap'
+                      : 'Añádela a tu móvil en 1 toque'
+                    : isIos
+                    ? lang === 'en'
+                      ? 'Tap Share (↑) → Add to Home Screen'
+                      : 'Pulsa Compartir (↑) → Añadir a pantalla de inicio'
+                    : lang === 'en'
+                    ? 'Tap menu (⋮) → Install app / Add to home'
+                    : 'Pulsa menú (⋮) → Instalar app / Añadir a inicio'}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {installPrompt && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('success');
+                    handleInstallPwa();
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer shadow"
+                >
+                  {lang === 'en' ? 'Install' : 'Instalar'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={dismissInstallBanner}
+                className="p-1.5 rounded-lg text-zinc-300 hover:text-white cursor-pointer"
+                title="Ocultar aviso"
+                aria-label="Ocultar aviso"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Aviso automático cuando el usuario está dentro del radio GPS (<= 150m) de su cita */}
         {userActiveCommitment && gpsNearbyDistance !== null && !gpsBannerDismissed && (
           <div className="px-3.5 py-2.5 rounded-2xl bg-[var(--accent)]/15 border-2 border-[var(--accent)] text-white text-xs font-bold flex items-center justify-between gap-2 shadow-lg animate-tab-enter">
@@ -1505,39 +1559,6 @@ export function App() {
                 <span>
                   Has confirmado asistencia recientemente. Podrás apuntarte a otra pachanga en <strong>{cooldownRemainingHours} horas</strong>.
                 </span>
-              </div>
-            )}
-
-            {/* Banner discreto para instalar como App en el móvil */}
-            {!isStandalone && !installBannerDismissed && (installPrompt || isIos) && (
-              <div className="px-3 py-2.5 rounded-2xl bg-[var(--accent)]/12 border border-[var(--accent)]/30 flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Download className="w-4 h-4 text-[var(--accent)] shrink-0" />
-                  <span className="text-zinc-200 font-medium truncate">
-                    {installPrompt
-                      ? 'Instala PachangAPP en tu móvil'
-                      : 'iPhone: pulsa Compartir → Añadir a inicio'}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {installPrompt && (
-                    <button
-                      type="button"
-                      onClick={handleInstallPwa}
-                      className="px-2.5 py-1 rounded-xl bg-[var(--accent)] text-black font-black text-[10px] uppercase cursor-pointer"
-                    >
-                      Instalar
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={dismissInstallBanner}
-                    className="p-1 text-zinc-400 hover:text-white cursor-pointer"
-                    title="Ocultar aviso"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
               </div>
             )}
 
