@@ -3,7 +3,6 @@ import type { UserProfile, ReportItem } from '../types';
 import { useI18n } from '../contexts/I18nContext';
 import { signInWithGoogle, signOutGoogle } from '../utils/supabase';
 import { triggerHaptic } from '../utils/haptics';
-import { checkForAppUpdate, applyAppUpdate } from '../utils/updater';
 import {
   X,
   Globe,
@@ -23,7 +22,6 @@ import {
   CheckCircle2,
   ChevronRight,
   ChevronDown,
-  RefreshCw,
 } from 'lucide-react';
 
 interface SettingsModalProps {
@@ -61,7 +59,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [googleBusy, setGoogleBusy] = useState(false);
 
   const [showInstallGuide, setShowInstallGuide] = useState(false);
-  const [updateCheckStatus, setUpdateCheckStatus] = useState<'idle' | 'checking' | 'available' | 'uptodate'>('idle');
   const [showFeedback, setShowFeedback] = useState(false);
   const [reportCategory, setReportCategory] = useState<ReportItem['category']>('sugerencia');
   const [reportMessage, setReportMessage] = useState('');
@@ -573,82 +570,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <ChevronRight className="w-4 h-4 text-zinc-500 shrink-0" />
             </button>
-
-            {/* Buscar actualizaciones en la app instalada */}
-            <div className="rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden">
-              <button
-                type="button"
-                disabled={updateCheckStatus === 'checking'}
-                onClick={async () => {
-                  triggerHaptic('tap');
-                  if (updateCheckStatus === 'available') {
-                    applyAppUpdate();
-                    return;
-                  }
-                  setUpdateCheckStatus('checking');
-                  const hasNew = await checkForAppUpdate();
-                  setUpdateCheckStatus(hasNew ? 'available' : 'uptodate');
-                  if (hasNew) triggerHaptic('success');
-                }}
-                className="w-full p-2.5 hover:bg-zinc-800/90 flex items-center justify-between gap-2 text-left cursor-pointer disabled:opacity-60"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <RefreshCw
-                    className={`w-4 h-4 text-[var(--accent)] shrink-0 ${
-                      updateCheckStatus === 'checking' ? 'animate-spin' : ''
-                    }`}
-                  />
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-white">
-                      {updateCheckStatus === 'available'
-                        ? lang === 'en'
-                          ? 'New version ready — Tap to update'
-                          : '¡Nueva versión lista! Pulsa para actualizar'
-                        : lang === 'en'
-                        ? 'Check for app updates'
-                        : 'Buscar actualizaciones'}
-                    </div>
-                    <div className="text-[10px] text-zinc-400 truncate">
-                      {updateCheckStatus === 'checking'
-                        ? lang === 'en'
-                          ? 'Checking server...'
-                          : 'Comprobando última versión...'
-                        : updateCheckStatus === 'uptodate'
-                        ? lang === 'en'
-                          ? 'You are on the latest version ✓'
-                          : 'Ya tienes la última versión ✓'
-                        : lang === 'en'
-                        ? 'Update without uninstalling the app'
-                        : 'Actualiza sin desinstalar ni volver a Google'}
-                    </div>
-                  </div>
-                </div>
-                {updateCheckStatus === 'available' ? (
-                  <span className="px-2 py-1 rounded-lg bg-[var(--accent)] text-black font-black text-[10px] uppercase shrink-0">
-                    {lang === 'en' ? 'Update' : 'Actualizar'}
-                  </span>
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-zinc-500 shrink-0" />
-                )}
-              </button>
-              {updateCheckStatus === 'uptodate' && (
-                <div className="px-3 pb-2.5 pt-1 border-t border-zinc-800/80 flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-zinc-400">
-                    {lang === 'en' ? 'Still seeing old cache?' : '¿Sigues viendo algo antiguo?'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('tick');
-                      applyAppUpdate();
-                    }}
-                    className="text-[10px] font-black text-[var(--accent)] hover:underline cursor-pointer"
-                  >
-                    {lang === 'en' ? 'Force reload' : 'Forzar recarga'}
-                  </button>
-                </div>
-              )}
-            </div>
 
             {/* Instalar en móvil */}
             <div className="rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden">

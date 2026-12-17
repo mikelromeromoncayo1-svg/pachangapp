@@ -133,6 +133,19 @@ export const CourtMap: React.FC<CourtMapProps> = ({
       });
 
       mapInstanceRef.current = map;
+
+      // Recalcular dimensiones tras el montaje/animación para evitar mapa en blanco
+      const t1 = window.setTimeout(() => map.invalidateSize(), 80);
+      const t2 = window.setTimeout(() => map.invalidateSize(), 350);
+
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+        map.remove();
+        mapInstanceRef.current = null;
+        tileLayerRef.current = null;
+        markersRef.current = {};
+      };
     }
   }, []);
 
