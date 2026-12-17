@@ -1140,3 +1140,43 @@ html.amoled .bg-zinc-950,
 html.amoled .bg-zinc-900 {
   background-color: #050507 !important;
 }
+
+/* Animaciones nativas para las mini-demos estilo vídeo del Tutorial */
+@keyframes tutTapRipple {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  70% { transform: scale(1.7); opacity: 0; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+@keyframes tutRadarPing {
+  0% { transform: scale(0.65); opacity: 0.85; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes tutHandTap {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(-2px, -2px) scale(0.86); }
+  65% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes tutFloatUp {
+  0% { transform: translateY(6px); opacity: 0; }
+  20%, 80% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-4px); opacity: 0; }
+}
+
+.animate-tut-ripple {
+  animation: tutTapRipple 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-tut-radar {
+  animation: tutRadarPing 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-tut-hand {
+  animation: tutHandTap 1.6s ease-in-out infinite;
+}
+
+.animate-tut-float {
+  animation: tutFloatUp 2.6s ease-in-out infinite;
+}

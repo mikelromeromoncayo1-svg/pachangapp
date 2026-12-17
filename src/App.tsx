@@ -103,6 +103,7 @@ const STORAGE_SPORT_MODE_KEY = 'pachangapp_sport_mode_v1';
 const STORAGE_PENDING_COMMITMENTS_KEY = 'pachangapp_pending_commitments_v1';
 const STORAGE_NOTIFICATIONS_KEY = 'pachangapp_notifications_v1';
 const STORAGE_CHAT_SEEN_KEY = 'pachangapp_chat_seen_v1';
+const STORAGE_TUTORIAL_SEEN_KEY = 'pachangapp_tutorial_seen_v2';
 
 function loadChatSeenMap(): Record<string, number> {
   try {
@@ -260,6 +261,16 @@ export function App() {
 
   // Datos base
   const [isRegistered, setIsRegistered] = useState<boolean>(hasRegisteredProfile);
+
+  // Abrir automáticamente el recorrido interactivo al iniciar la app la primera vez tras registrarse
+  useEffect(() => {
+    if (!isRegistered) return;
+    try {
+      if (localStorage.getItem(STORAGE_TUTORIAL_SEEN_KEY) !== '1') {
+        setIsTutorialOpen(true);
+      }
+    } catch {}
+  }, [isRegistered]);
   const [courts, setCourts] = useState<Court[]>(loadStoredCourts);
   const [players, setPlayers] = useState<PlayerRecord[]>(loadStoredPlayers);
   const [user, setUser] = useState<UserProfile>(loadUserProfile);
@@ -2449,7 +2460,12 @@ export function App() {
 
       <TutorialCarouselModal
         isOpen={isTutorialOpen}
-        onClose={() => setIsTutorialOpen(false)}
+        onClose={() => {
+          try {
+            localStorage.setItem(STORAGE_TUTORIAL_SEEN_KEY, '1');
+          } catch {}
+          setIsTutorialOpen(false);
+        }}
       />
 
       <NotificationsModal
