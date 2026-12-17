@@ -166,8 +166,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ courts, onCo
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-11 h-11 rounded-2xl bg-[#07090d] border border-white/30 flex items-center justify-center shadow-lg">
-                <PachangLogo className="w-9 h-9" />
+              <div className="w-11 h-11 rounded-2xl bg-[#07090d] border border-white/30 flex items-center justify-center shadow-lg overflow-hidden">
+                <PachangLogo className="w-full h-full" />
               </div>
               <div>
                 <h1 className="font-display text-lg font-extrabold text-white tracking-tight uppercase m-0 leading-none">

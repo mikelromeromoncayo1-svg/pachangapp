@@ -37,7 +37,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Brand: PachangAPP */}
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-10 h-10 shrink-0 rounded-xl bg-[#07090d] flex items-center justify-center border border-white/30 shadow-[0_0_16px_rgba(255,255,255,0.16)] relative overflow-hidden">
-            <PachangLogo className="w-9 h-9" />
+            <PachangLogo className="w-full h-full" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
