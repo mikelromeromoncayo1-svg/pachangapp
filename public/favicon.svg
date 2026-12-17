@@ -3,23 +3,17 @@
     <clipPath id="rounded-bg">
       <rect width="64" height="64" rx="15" />
     </clipPath>
-    <clipPath id="ball-clip">
-      <circle cx="38.5" cy="24.9" r="8.2" />
-    </clipPath>
-    <clipPath id="ball-bask-clip">
-      <polygon points="31.5,17.9 48.0,15.5 48.0,34.0 45.5,31.9" />
-    </clipPath>
     <linearGradient id="bg-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0d1117" />
       <stop offset="100%" stop-color="#05070a" />
     </linearGradient>
-    <linearGradient id="p-grad" x1="14" y1="54" x2="55" y2="10" gradientUnits="userSpaceOnUse">
+    <linearGradient id="p-grad" x1="12" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#059669" />
       <stop offset="30%" stop-color="#10b981" />
       <stop offset="62%" stop-color="#f59e0b" />
       <stop offset="100%" stop-color="#f97316" />
     </linearGradient>
-    <linearGradient id="p-depth" x1="14" y1="54" x2="55" y2="10" gradientUnits="userSpaceOnUse">
+    <linearGradient id="p-depth" x1="12" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#022c22" />
       <stop offset="35%" stop-color="#065f46" />
       <stop offset="70%" stop-color="#9a3412" />
@@ -37,23 +31,6 @@
     <radialGradient id="glow-o" cx="74%" cy="28%" r="46%">
       <stop offset="0%" stop-color="#f97316" stop-opacity="0.28" />
       <stop offset="100%" stop-color="#f97316" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="ball-fut" cx="34%" cy="30%" r="72%">
-      <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="52%" stop-color="#e2e8f0" />
-      <stop offset="85%" stop-color="#94a3b8" />
-      <stop offset="100%" stop-color="#475569" />
-    </radialGradient>
-    <radialGradient id="ball-bask" cx="38%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="#fed7aa" />
-      <stop offset="42%" stop-color="#f97316" />
-      <stop offset="82%" stop-color="#c2410c" />
-      <stop offset="100%" stop-color="#7c2d12" />
-    </radialGradient>
-    <radialGradient id="ball-shade" cx="32%" cy="28%" r="70%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
-      <stop offset="55%" stop-color="#ffffff" stop-opacity="0" />
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.42" />
     </radialGradient>
     <filter id="drop-3d" x="-25%" y="-25%" width="155%" height="155%">
       <feGaussianBlur stdDeviation="2.4" />
@@ -80,52 +57,23 @@
       <line x1="57.2" y1="29" x2="57.2" y2="35" />
       <circle cx="55.4" cy="32" r="1.4" />
     </g>
-    <g transform="translate(-8.8, 1.4)" opacity="0.15" filter="url(#speed-blur)">
-      <path d="M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z" fill-rule="evenodd" fill="url(#p-grad)" />
+    <g transform="translate(-8.6, 1.4)" opacity="0.16" filter="url(#speed-blur)">
+      <path d="M 24.6 10.5 H 48.2 C 53.5 10.5 55.8 13.4 54.2 18.8 L 51.2 28.8 C 49.7 33.8 46.2 36.4 40.4 36.4 H 29.6 L 28.4 38.0 L 30.0 38.4 L 24.2 51.4 L 11.4 55.2 L 16.8 39.0 L 18.3 38.4 L 17.5 37.0 L 24.6 10.5 Z M 32.8 17.6 L 34.1 18.9 L 30.7 29.2 H 38.4 C 40.4 29.2 41.6 28.2 42.2 26.2 L 43.9 20.5 C 44.4 18.6 43.6 17.6 41.6 17.6 Z" fill-rule="evenodd" fill="url(#p-grad)" />
     </g>
-    <g transform="translate(-4.6, 0.7)" opacity="0.32" filter="url(#speed-blur)">
-      <path d="M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z" fill-rule="evenodd" fill="url(#p-grad)" />
+    <g transform="translate(-4.4, 0.7)" opacity="0.34" filter="url(#speed-blur)">
+      <path d="M 24.6 10.5 H 48.2 C 53.5 10.5 55.8 13.4 54.2 18.8 L 51.2 28.8 C 49.7 33.8 46.2 36.4 40.4 36.4 H 29.6 L 28.4 38.0 L 30.0 38.4 L 24.2 51.4 L 11.4 55.2 L 16.8 39.0 L 18.3 38.4 L 17.5 37.0 L 24.6 10.5 Z M 32.8 17.6 L 34.1 18.9 L 30.7 29.2 H 38.4 C 40.4 29.2 41.6 28.2 42.2 26.2 L 43.9 20.5 C 44.4 18.6 43.6 17.6 41.6 17.6 Z" fill-rule="evenodd" fill="url(#p-grad)" />
     </g>
-    <g clip-path="url(#ball-clip)">
-      <circle cx="38.5" cy="24.9" r="8.2" fill="url(#ball-fut)" />
-      <g fill="#0f172a">
-        <polygon points="34.9,24.4 37.3,23.2 38.6,25.5 36.9,27.8 34.4,26.9" />
-        <polygon points="29.8,22.0 31.8,21.5 32.3,23.8 30.6,25.4 29.4,24.2" />
-        <polygon points="34.2,31.2 36.7,30.4 38.5,32.2 36.8,33.8 33.8,33.2" />
-        <polygon points="31.5,17.2 34.1,16.8 34.8,19.0 32.5,20.1 30.8,18.9" />
-      </g>
-      <g stroke="#1e293b" stroke-width="0.72" stroke-linecap="round" opacity="0.75">
-        <line x1="34.9" y1="24.4" x2="32.3" y2="23.8" />
-        <line x1="37.3" y1="23.2" x2="34.8" y2="19.0" />
-        <line x1="36.9" y1="27.8" x2="36.7" y2="30.4" />
-        <line x1="34.4" y1="26.9" x2="32.1" y2="29.6" />
-        <line x1="38.6" y1="25.5" x2="41.4" y2="27.8" />
-      </g>
-      <g clip-path="url(#ball-bask-clip)">
-        <circle cx="38.5" cy="24.9" r="8.2" fill="url(#ball-bask)" />
-        <g stroke="#291004" stroke-width="1.05" stroke-linecap="round" fill="none" opacity="0.82">
-          <path d="M 35.2 16.5 Q 40.8 21.6 46.8 25.0" />
-          <path d="M 44.5 17.5 Q 40.8 22.8 40.2 29.2" />
-          <path d="M 46.6 19.6 Q 43.2 23.0 46.0 28.4" />
-        </g>
-      </g>
-      <line x1="31.8" y1="18.2" x2="45.2" y2="31.6" stroke="#090d14" stroke-width="1.15" opacity="0.75" />
-      <line x1="32.1" y1="17.9" x2="45.5" y2="31.3" stroke="#ffffff" stroke-width="0.65" opacity="0.65" />
-      <circle cx="38.5" cy="24.9" r="8.2" fill="url(#ball-shade)" />
-      <ellipse cx="35.6" cy="21.2" rx="2.3" ry="1.3" transform="rotate(-28 35.6 21.2)" fill="#ffffff" opacity="0.72" />
-    </g>
-    <circle cx="38.5" cy="24.9" r="8.2" stroke="#05070a" stroke-width="0.9" opacity="0.7" />
     <g transform="translate(2.6, 3.8)" opacity="0.78" filter="url(#drop-3d)">
-      <path d="M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z" fill-rule="evenodd" fill="#000000" />
+      <path d="M 24.6 10.5 H 48.2 C 53.5 10.5 55.8 13.4 54.2 18.8 L 51.2 28.8 C 49.7 33.8 46.2 36.4 40.4 36.4 H 29.6 L 28.4 38.0 L 30.0 38.4 L 24.2 51.4 L 11.4 55.2 L 16.8 39.0 L 18.3 38.4 L 17.5 37.0 L 24.6 10.5 Z M 32.8 17.6 L 34.1 18.9 L 30.7 29.2 H 38.4 C 40.4 29.2 41.6 28.2 42.2 26.2 L 43.9 20.5 C 44.4 18.6 43.6 17.6 41.6 17.6 Z" fill-rule="evenodd" fill="#000000" />
     </g>
     <g transform="translate(2.0, 2.2)">
-      <path d="M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z" fill-rule="evenodd" fill="url(#p-depth)" />
+      <path d="M 24.6 10.5 H 48.2 C 53.5 10.5 55.8 13.4 54.2 18.8 L 51.2 28.8 C 49.7 33.8 46.2 36.4 40.4 36.4 H 29.6 L 28.4 38.0 L 30.0 38.4 L 24.2 51.4 L 11.4 55.2 L 16.8 39.0 L 18.3 38.4 L 17.5 37.0 L 24.6 10.5 Z M 32.8 17.6 L 34.1 18.9 L 30.7 29.2 H 38.4 C 40.4 29.2 41.6 28.2 42.2 26.2 L 43.9 20.5 C 44.4 18.6 43.6 17.6 41.6 17.6 Z" fill-rule="evenodd" fill="url(#p-depth)" />
     </g>
     <g transform="translate(1.0, 1.1)">
-      <path d="M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z" fill-rule="evenodd" fill="url(#p-depth)" />
+      <path d="M 24.6 10.5 H 48.2 C 53.5 10.5 55.8 13.4 54.2 18.8 L 51.2 28.8 C 49.7 33.8 46.2 36.4 40.4 36.4 H 29.6 L 28.4 38.0 L 30.0 38.4 L 24.2 51.4 L 11.4 55.2 L 16.8 39.0 L 18.3 38.4 L 17.5 37.0 L 24.6 10.5 Z M 32.8 17.6 L 34.1 18.9 L 30.7 29.2 H 38.4 C 40.4 29.2 41.6 28.2 42.2 26.2 L 43.9 20.5 C 44.4 18.6 43.6 17.6 41.6 17.6 Z" fill-rule="evenodd" fill="url(#p-depth)" />
     </g>
-    <path d="M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z" fill-rule="evenodd" fill="url(#p-grad)" />
-    <path d="M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z" fill-rule="evenodd" fill="url(#p-sheen)" />
-    <path d="M 20.4 9.2 H 41.2 C 52.8 9.2 58.2 15.6 56.0 25.2 C 53.8 34.8 46.0 40.4 34.8 40.4 H 26.8 L 24.4 54.8 H 14.0 L 20.4 9.2 Z M 29.8 16.0 L 28.0 33.8 H 37.0 C 43.2 33.8 47.4 30.3 48.2 24.9 C 49.0 19.5 45.4 16.0 39.2 16.0 Z" fill-rule="evenodd" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.7" />
+    <path d="M 24.6 10.5 H 48.2 C 53.5 10.5 55.8 13.4 54.2 18.8 L 51.2 28.8 C 49.7 33.8 46.2 36.4 40.4 36.4 H 29.6 L 28.4 38.0 L 30.0 38.4 L 24.2 51.4 L 11.4 55.2 L 16.8 39.0 L 18.3 38.4 L 17.5 37.0 L 24.6 10.5 Z M 32.8 17.6 L 34.1 18.9 L 30.7 29.2 H 38.4 C 40.4 29.2 41.6 28.2 42.2 26.2 L 43.9 20.5 C 44.4 18.6 43.6 17.6 41.6 17.6 Z" fill-rule="evenodd" fill="url(#p-grad)" />
+    <path d="M 24.6 10.5 H 48.2 C 53.5 10.5 55.8 13.4 54.2 18.8 L 51.2 28.8 C 49.7 33.8 46.2 36.4 40.4 36.4 H 29.6 L 28.4 38.0 L 30.0 38.4 L 24.2 51.4 L 11.4 55.2 L 16.8 39.0 L 18.3 38.4 L 17.5 37.0 L 24.6 10.5 Z M 32.8 17.6 L 34.1 18.9 L 30.7 29.2 H 38.4 C 40.4 29.2 41.6 28.2 42.2 26.2 L 43.9 20.5 C 44.4 18.6 43.6 17.6 41.6 17.6 Z" fill-rule="evenodd" fill="url(#p-sheen)" />
+    <path d="M 24.6 10.5 H 48.2 C 53.5 10.5 55.8 13.4 54.2 18.8 L 51.2 28.8 C 49.7 33.8 46.2 36.4 40.4 36.4 H 29.6 L 28.4 38.0 L 30.0 38.4 L 24.2 51.4 L 11.4 55.2 L 16.8 39.0 L 18.3 38.4 L 17.5 37.0 L 24.6 10.5 Z M 32.8 17.6 L 34.1 18.9 L 30.7 29.2 H 38.4 C 40.4 29.2 41.6 28.2 42.2 26.2 L 43.9 20.5 C 44.4 18.6 43.6 17.6 41.6 17.6 Z" fill-rule="evenodd" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.7" />
   </g>
 </svg>
