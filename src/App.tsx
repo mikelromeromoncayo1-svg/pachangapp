@@ -101,6 +101,7 @@ import {
 import { fetchPamplonaWeather, type WeatherDay } from './utils/weather';
 import { isExpired, calculateDistanceMeters } from './utils/geo';
 import { triggerHaptic } from './utils/haptics';
+import { registerAppServiceWorker, checkForAppUpdate, applyAppUpdate } from './utils/updater';
 import {
   isCloudEnabled,
   supabase,
@@ -186,6 +187,42 @@ export function App() {
   const { t, lang } = useI18n();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
+  const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [updatingApp, setUpdatingApp] = useState(false);
+
+  // Registro de Service Worker y detección automática de actualizaciones para la app instalada
+  useEffect(() => {
+    // Limpiar parámetro temporal ?u= tras actualizar
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('u')) {
+        url.searchParams.delete('u');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      }
+    } catch {}
+
+    registerAppServiceWorker(() => setUpdateAvailable(true));
+
+    const runCheck = () => {
+      checkForAppUpdate().then((hasNew) => {
+        if (hasNew) setUpdateAvailable(true);
+      });
+    };
+
+    runCheck();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') runCheck();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', runCheck);
+    const timer = window.setInterval(runCheck, 5 * 60 * 1000);
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', runCheck);
+      window.clearInterval(timer);
+    };
+  }, []);
   const [gpsNearbyDistance, setGpsNearbyDistance] = useState<number | null>(null);
   const [gpsBannerDismissed, setGpsBannerDismissed] = useState(false);
   const [rankUpState, setRankUpState] = useState<{ tier: ReliabilityTier; score: number } | null>(null);
@@ -1427,6 +1464,40 @@ export function App() {
       />
 
       <main className="flex-1 max-w-xl w-full mx-auto px-3 sm:px-4 py-3 space-y-4">
+        {/* Banner automático de nueva versión disponible (sin desinstalar la app) */}
+        {updateAvailable && (
+          <div className="px-3.5 py-2.5 rounded-2xl bg-[var(--accent)]/15 border-2 border-[var(--accent)] text-white text-xs font-bold flex items-center justify-between gap-2 shadow-lg animate-tab-enter">
+            <div className="min-w-0">
+              <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--accent)]">
+                🚀 {lang === 'en' ? 'New update available!' : '¡Nueva actualización lista!'}
+              </span>
+              <span className="text-[11px] text-zinc-200 truncate block">
+                {lang === 'en'
+                  ? 'Tap to load the latest version right here.'
+                  : 'Pulsa para actualizar la app sin desinstalar.'}
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={updatingApp}
+              onClick={() => {
+                triggerHaptic('success');
+                setUpdatingApp(true);
+                applyAppUpdate();
+              }}
+              className="px-3 py-1.5 rounded-xl bg-[var(--accent)] text-black font-black text-[11px] uppercase tracking-wider shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              {updatingApp
+                ? lang === 'en'
+                  ? 'Updating...'
+                  : 'Actualizando...'
+                : lang === 'en'
+                ? 'Update'
+                : 'Actualizar'}
+            </button>
+          </div>
+        )}
+
         {/* Aviso automático cuando el usuario está dentro del radio GPS (<= 150m) de su cita */}
         {userActiveCommitment && gpsNearbyDistance !== null && !gpsBannerDismissed && (
           <div className="px-3.5 py-2.5 rounded-2xl bg-[var(--accent)]/15 border-2 border-[var(--accent)] text-white text-xs font-bold flex items-center justify-between gap-2 shadow-lg animate-tab-enter">
